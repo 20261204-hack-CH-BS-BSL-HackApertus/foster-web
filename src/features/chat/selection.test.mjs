@@ -5,7 +5,9 @@ import organizerPdf from "../../../public/evidence/organizer-pdf/score.json" wit
 import supplierAssessment from "../../../public/evidence/supplier-holdout/assessment.json" with { type: "json" };
 import { supplierAssessmentCard } from "./supplier-evidence.ts";
 import kaggle from "../../../public/evidence/kaggle/public-score.json" with { type: "json" };
-import { officialPdfCard, organizerT4Card, publicScoreCard } from "./evidence-copy.ts";
+import { kaggleHistoryCard, officialPdfCard, organizerT4Card, publicScoreCard } from "./evidence-copy.ts";
+import { kaggleMethodName, kaggleResults } from "../dashboard/kaggle-results.ts";
+import { kaggleLinks } from "./kaggle-links.ts";
 import { isChatEvent, isEvidenceSource } from "./protocol.ts";
 import { selectEvidence } from "./selection.ts";
 
@@ -39,6 +41,11 @@ test("questions in all supported locales select their measured sources", () => {
     ["How many suppliers are in the dataset?", "dataset", undefined],
     ["What was our competition score?", "benchmark", "kaggle-public"],
     ["What is our publicly recorded Kaggle score and rank?", "benchmark", "kaggle-public"],
+    ["List the Kaggle submissions", "benchmark", "kaggle-public"],
+    ["¿Cuáles son los envíos a Kaggle?", "benchmark", "kaggle-public"],
+    ["Welche Einreichungen gab es bei Kaggle?", "benchmark", "kaggle-public"],
+    ["Quelles sont nos soumissions Kaggle ?", "benchmark", "kaggle-public"],
+    ["Quali sono gli invii a Kaggle?", "benchmark", "kaggle-public"],
     ["What did the H200 adapter do for our Kaggle project?", "benchmark", "native"],
     ["Compara Kaggle con los ocho PDF etiquetados del organizador", "benchmark", "kaggle-comparison"],
     ["Wann wurde unser Kaggle-Rang abgerufen?", "benchmark", "kaggle-public"],
@@ -123,6 +130,39 @@ test("public leaderboard and labeled control projections preserve independent me
     assert(paired.note.includes(heldClaim) && paired.note.includes(correctlyHeld));
     assert.equal(single.rows.some(row => row.label === paid || row.label === held), false);
   }
+});
+
+test("Kaggle history keeps dated team standings, individual scores and original labeled controls distinct", () => {
+  for (const locale of ["en", "es", "de", "fr", "it"]) {
+    const name = method => kaggleMethodName(locale, method);
+    const card = kaggleHistoryCard(locale, kaggleResults, name, kaggleLinks[locale].original, organizerPdf);
+    assert.equal(isChatEvent({ type: "evidence", evidence: card }), true);
+    assert.equal(card.source.url, "/evidence/kaggle/public-score.json");
+    assert.equal(card.source.title, kaggleLinks[locale].original);
+    assert.equal(card.rows[1].value, kaggleResults.public_leaderboard.score);
+    assert.equal(card.rows[3].value, kaggleResults.public_leaderboard.observed_utc);
+    assert.deepEqual(card.rows.slice(6, 8).map(row => row.value), ["0 / 8", "8 / 8"]);
+    for (const entry of kaggleResults.submissions) {
+      assert(card.rows.some(row => row.label.includes(`#${entry.ref} · ${name(entry.method)}`) && (entry.public_score == null || row.value === entry.public_score)));
+    }
+  }
+
+  const board = { score: "0.80000", rank: 2, ranked_teams: 7, tied: false, observed_utc: "2024-01-01T10:00:00Z" };
+  const final = { score: "0.60000", rank: 4, ranked_teams: 7, tied: true, observed_utc: "2024-01-02T10:00:00Z" };
+  const fixture = { team: "Fictional", public_leaderboard: board, private_leaderboard: final, submissions: [
+    { ref: 1, method: "A", public_score: "0.80000", private_score: "0.60000" },
+    { ref: 2, method: "B", public_score: "0.70000", private_score: null },
+  ] };
+  const card = kaggleHistoryCard("en", fixture, method => method, "Original receipt");
+  assert.equal(isChatEvent({ type: "evidence", evidence: card }), true);
+  assert.deepEqual(card.rows.map(row => row.value), [
+    "Fictional", "0.80000", "2 / 7", board.observed_utc, "0.60000", "4 / 7 · Kaggle reports a tied rank.", final.observed_utc,
+    "0.80000", "0.60000", "0.70000",
+  ]);
+  assert.equal(card.rows.filter(row => row.label.includes("#2")).length, 1);
+  const pendingFixture = { ...fixture, private_leaderboard: null, submissions: fixture.submissions.map(entry => ({ ...entry, private_score: null })) };
+  const pending = kaggleHistoryCard("en", pendingFixture, method => method, "Original receipt");
+  assert.equal(pending.rows[4].value, "Unavailable in the receipt");
 });
 
 test("supplier holdout cards show observed gains and failed release criteria separately in each language", () => {

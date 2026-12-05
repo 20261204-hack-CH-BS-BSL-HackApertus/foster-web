@@ -149,7 +149,7 @@ export default function ChatPanel({ locale }: { locale: Locale }) {
       <p className={styles.question}><span className={styles.speaker}>{copy.you}</span>{turn.question}</p>
       <div className={styles.response}>
         <span className={styles.speaker}>Foster</span>
-        {turn.cards.map(card => <EvidenceCard key={card.id} evidence={card} />)}
+        {turn.cards.map(card => <EvidenceCard key={card.id} evidence={card} locale={locale} />)}
         {turn.answer && <p className={styles.answer}>{turn.answer}</p>}
         {turn.traces.length > 0 && <details className={styles.trace}><summary>{copy.trace} ({turn.traces.length})</summary><ol className={styles.traceList}>{turn.traces.map((trace, i) => <li key={`${trace.at}-${i}`}><time className={styles.timing} dateTime={trace.at}>{new Date(trace.at).toLocaleTimeString(locale)}</time> · {copy[trace.step]} · {copy[trace.state]}</li>)}</ol></details>}
         <div role="status" aria-live="polite">

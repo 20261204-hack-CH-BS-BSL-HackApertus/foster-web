@@ -1,7 +1,9 @@
-import { isEvidenceSource, type Evidence } from "./protocol";
+import { isEvidenceSource, type Evidence, type Locale } from "./protocol";
+import { kaggleLinks, submissionsUrl } from "./kaggle-links";
 import styles from "./EvidenceCard.module.css";
 
-export default function EvidenceCard({ evidence }: { evidence: Evidence }) {
+export default function EvidenceCard({ evidence, locale }: { evidence: Evidence; locale: Locale }) {
+  const showKaggleHistory = (evidence.id === "kaggle-public" || evidence.id === "kaggle-comparison") && evidence.source.url === "/evidence/kaggle/public-score.json";
   return (
     <article className={styles.card} aria-label={evidence.title}>
       <h3>{evidence.title}</h3>
@@ -14,6 +16,11 @@ export default function EvidenceCard({ evidence }: { evidence: Evidence }) {
         ))}
       </dl>
       <p>{evidence.note}</p>
+      {showKaggleHistory && (
+        <a href={submissionsUrl} rel="noopener noreferrer" target="_blank">
+          {kaggleLinks[locale].history} <span aria-hidden="true">↗</span>
+        </a>
+      )}
       {isEvidenceSource(evidence.source.url) && (
         <a href={evidence.source.url} rel="noopener noreferrer" target="_blank">
           {evidence.source.title} <span aria-hidden="true">↗</span>

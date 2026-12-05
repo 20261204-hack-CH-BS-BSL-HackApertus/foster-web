@@ -1,4 +1,5 @@
 import type { Evidence, Locale } from "./protocol";
+import type { KaggleResults } from "../dashboard/kaggle-results";
 
 const en = {
   dataset: "Artificialy invoice dataset",
@@ -190,7 +191,7 @@ export function officialPdfCard(locale: Locale, score: OfficialPdfScore): Eviden
   };
 }
 
-type PublicScore = { team: string; public_score: string; rank?: number | null; ranked_teams?: number; tied?: boolean; observed_utc: string };
+type PublicScore = { team: string; public_score: string; rank?: number | null; ranked_teams?: number | null; tied?: boolean | null; observed_utc: string };
 const publicScoreCopy = {
   en: ["Kaggle public leaderboard", "Kaggle and eight labeled organizer PDFs", "Team", "Public score", "Public rank", "Observed (UTC)", "Unavailable in the receipt", "The score is the team’s published Kaggle public result at the recorded time.", "The organizer scored eight selected labeled training PDFs separately. Their product score and held predictions appear below."],
   es: ["Clasificación pública de Kaggle", "Kaggle y ocho PDF etiquetados del organizador", "Equipo", "Puntuación pública", "Puesto público", "Hora de consulta (UTC)", "Sin dato en la fuente", "La puntuación corresponde al resultado público del equipo en Kaggle a la hora indicada.", "El organizador evaluó por separado ocho PDF etiquetados de entrenamiento. Se muestran su producto y el número de pagos retenidos."],
@@ -213,12 +214,15 @@ const controlPredictions = {
 } as const;
 
 const tieNotes = {en:"Kaggle reports a tied rank.", es:"Kaggle indica un puesto compartido.", de:"Kaggle weist einen geteilten Rang aus.", fr:"Kaggle indique un rang ex æquo.", it:"Kaggle indica una posizione a pari merito."};
+function rankText(result: {rank?: number | null; ranked_teams?: number | null}, missing: string) {
+  if (result.rank == null) return missing;
+  return result.ranked_teams == null ? String(result.rank) : `${result.rank} / ${result.ranked_teams}`;
+}
 export function publicScoreCard(locale: Locale, result: PublicScore, controls?: OfficialPdfScore): Evidence {
   const [title, comparison, team, score, rank, utc, missing, note, scope] = publicScoreCopy[locale];
-  const position = result.rank == null ? missing : result.ranked_teams == null ? String(result.rank) : `${result.rank} / ${result.ranked_teams}`;
   const rows: Evidence["rows"] = [
     { label: team, value: result.team }, { label: score, value: result.public_score },
-    { label: rank, value: position },
+    { label: rank, value: rankText(result, missing) },
     { label: utc, value: result.observed_utc },
   ];
   let predictionsNote = "";
@@ -237,4 +241,36 @@ export function publicScoreCard(locale: Locale, result: PublicScore, controls?: 
     rows, note: [note, controls && scope, predictionsNote, result.tied === true && result.rank != null && tieNotes[locale]].filter(Boolean).join(" "),
     source: { title: evidenceCopy[locale].source, url: "/evidence/kaggle/public-score.json" },
   };
+}
+
+const submissionCopy = {
+  en: ["Submission", "Private final score", "Private final rank", "Private leaderboard observed (UTC)", "Kaggle public and private results", "The eight labeled controls used the original submission method."],
+  es: ["Envío", "Puntuación privada final", "Puesto privado final", "Consulta de la clasificación privada (UTC)", "Resultados públicos y privados de Kaggle", "Los ocho controles etiquetados se evaluaron con el método del primer envío."],
+  de: ["Einreichung", "Privater Endpunktwert", "Privater Endrang", "Abruf der privaten Rangliste (UTC)", "Öffentliche und private Kaggle-Ergebnisse", "Die acht beschrifteten Kontrollfälle wurden mit dem Verfahren der ersten Einreichung ausgewertet."],
+  fr: ["Soumission", "Score privé final", "Rang privé final", "Relevé du classement privé (UTC)", "Résultats publics et privés de Kaggle", "Les huit contrôles annotés ont été évalués avec la méthode de la première soumission."],
+  it: ["Invio", "Punteggio privato finale", "Posizione privata finale", "Rilevazione della classifica privata (UTC)", "Risultati pubblici e privati di Kaggle", "Gli otto controlli etichettati sono stati valutati con il metodo del primo invio."],
+} as const;
+
+export function kaggleHistoryCard(locale: Locale, results: KaggleResults, methodName: (method: string) => string,
+  originalReceiptLabel: string, controls?: OfficialPdfScore): Evidence {
+  const board = results.public_leaderboard;
+  const card = publicScoreCard(locale, { ...board, team: results.team, public_score: board.score }, controls);
+  const [entryLabel, finalScore, finalRank, finalTime, combinedTitle, controlScope] = submissionCopy[locale];
+  const [, , , publicLabel, , , missing] = publicScoreCopy[locale];
+  const final = results.private_leaderboard;
+  card.source.title = originalReceiptLabel;
+  card.rows.push({ label: finalScore, value: final?.score ?? missing });
+  if (final) {
+    if (!controls) card.title = combinedTitle;
+    const position = rankText(final, missing);
+    card.rows.push({ label: finalRank, value: final.tied && final.rank != null ? `${position} · ${tieNotes[locale]}` : position },
+      { label: finalTime, value: final.observed_utc });
+  }
+  for (const entry of results.submissions) {
+    const entryTitle = `${entryLabel} #${entry.ref} · ${methodName(entry.method)}`;
+    card.rows.push({ label: `${entryTitle} · ${publicLabel}`, value: entry.public_score ?? missing });
+    if (entry.private_score != null) card.rows.push({ label: `${entryTitle} · ${finalScore}`, value: entry.private_score });
+  }
+  if (controls) card.note += ` ${controlScope}`;
+  return card;
 }

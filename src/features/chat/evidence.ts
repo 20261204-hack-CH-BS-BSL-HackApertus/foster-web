@@ -5,8 +5,9 @@ import grounding from "../../../public/evidence/598c1a8/grounding.json";
 import pdf from "../../../public/evidence/598c1a8/pdf-cases.json";
 import textCases from "../../../public/evidence/598c1a8/text-cases.json";
 import officialPdf from "../../../public/evidence/organizer-pdf/score.json";
-import publicScore from "../../../public/evidence/kaggle/public-score.json";
-import { evidenceCopy, imageEvidenceCopy, officialPdfCard, publicScoreCard } from "./evidence-copy";
+import { kaggleMethodName, kaggleResults } from "../dashboard/kaggle-results";
+import { evidenceCopy, imageEvidenceCopy, officialPdfCard, kaggleHistoryCard } from "./evidence-copy";
+import { kaggleLinks } from "./kaggle-links";
 import type { Evidence, Locale } from "./protocol";
 import { studyEvidence, type Study } from "./study-evidence";
 
@@ -61,7 +62,7 @@ export async function lookupEvidence(topic: Evidence["kind"], locale: Locale, ca
     return supplierAssessmentCard(locale, assessment);
   }
   if ((view === "kaggle-public" || view === "kaggle-comparison") && topic === "benchmark") {
-    return publicScoreCard(locale, publicScore, view === "kaggle-comparison" ? officialPdf : undefined);
+    return kaggleHistoryCard(locale, kaggleResults, method => kaggleMethodName(locale, method), kaggleLinks[locale].original, view === "kaggle-comparison" ? officialPdf : undefined);
   }
   if (view === "organizer-pdf" && topic === "benchmark") return officialPdfCard(locale, officialPdf);
   if ((view === "native" || view === "hosted" || view === "paired" || view === "h200-paired" || view === "organizer-t4") && topic === "benchmark") return studyEvidence(view, locale);
