@@ -3,6 +3,9 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { CorpusError, MAX_FILE_BYTES, parseCorpus, type Disposition, type Invoice } from "./corpus";
 import { explorerCopy } from "./explorerCopy";
+import { InvoiceReviewHistory, ReviewHistoryControls } from "./ReviewHistoryControls";
+import { serializeReviewHistory } from "./reviewRestore";
+import { fingerprintSource } from "./sourceFingerprint";
 import { downloadFile, ReviewForm } from "./ReviewForm";
 import { SourcePreview } from "./SourcePreview";
 import { initialReviews, reviewCsv, reviewJson } from "./reviews";
@@ -35,7 +38,9 @@ function Inspector({ row, labels, disposition }: { row: Invoice; labels: Labels;
   );
 }
 
-function InvoiceList({ rows, labels }: { rows: Invoice[]; labels: Labels }) {
+function InvoiceList({ rows, labels, locale, sourceSha256 }: {
+  rows: Invoice[]; labels: Labels; locale: Locale; sourceSha256: string | null;
+}) {
   const [review, setReview] = useState(initialReviews);
   const [query, setQuery] = useState("");
   const [decision, setDecision] = useState<DecisionFilter>("all");
@@ -72,10 +77,13 @@ function InvoiceList({ rows, labels }: { rows: Invoice[]; labels: Labels }) {
           reviewCsv(rows, review), "reviewed-invoices.csv", "text/csv;charset=utf-8"
         )}>{labels.download}</button>
         <button type="button" disabled={!review.history.length} onClick={() => downloadFile(
-          reviewJson(review), "invoice-review-history.json", "application/json"
+          sourceSha256 ? serializeReviewHistory(review, sourceSha256) : reviewJson(review),
+          "invoice-review-history.json", "application/json"
         )}>{labels.history}</button>
         <span role="status">{labels.reviewed} · {review.edits.size}</span>
       </div>
+      <ReviewHistoryControls rows={rows} sourceSha256={sourceSha256} locale={locale} hasHistory={review.history.length > 0}
+        onRestore={(restored) => setReview((current) => current.history.length ? current : restored)} />
       {!ready && rows.length > 0 && <p>{labels.incomplete}</p>}
       {current ? <div className={styles.grid}>
         <div className={styles.list}>
@@ -98,6 +106,7 @@ function InvoiceList({ rows, labels }: { rows: Invoice[]; labels: Labels }) {
           <SourcePreview key={current.id} id={current.id} labels={labels} />
           <ReviewForm key={current.id + ":" + (review.edits.get(current.id) ?? current.disposition)}
             row={current} labels={labels} state={review} setState={setReview} />
+          <InvoiceReviewHistory history={review.history.filter((event) => event.id === current.id)} locale={locale} />
         </div>
       </div> : <p>{labels.empty}</p>}
     </>
@@ -109,7 +118,9 @@ export default function CorpusExplorer({ locale }: { locale: Locale }) {
   const titleId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const version = useRef(0);
-  const [dataset, setDataset] = useState<{ rows: Invoice[]; name: string; version: number } | null>(null);
+  const [dataset, setDataset] = useState<{
+    rows: Invoice[]; name: string; version: number; sourceSha256: string | null;
+  } | null>(null);
   const [error, setError] = useState<LoadError | null>(null);
   const [busy, setBusy] = useState(false);
   async function load(file?: File) {
@@ -121,7 +132,8 @@ export default function CorpusExplorer({ locale }: { locale: Locale }) {
       const buffer = await file.arrayBuffer();
       if (version.current !== current) return;
       const rows = parseCorpus(new TextDecoder("utf-8", { fatal: true }).decode(buffer));
-      setDataset({ rows, name: file.name, version: current });
+      const sourceSha256 = await fingerprintSource(buffer);
+      if (version.current === current) setDataset({ rows, name: file.name, version: current, sourceSha256 });
     } catch (cause) {
       if (version.current === current) {
         setError(cause instanceof CorpusError ? { key: cause.issue, row: cause.row } : { key: "read" });
@@ -157,7 +169,8 @@ export default function CorpusExplorer({ locale }: { locale: Locale }) {
       {busy && <p role="status">{labels.busy}</p>}
       {error && <p role="alert">{labels[error.key]} {error.row && <b>#{error.row}</b>}</p>}
       {dataset && <><p className={styles.filename}><bdi>{dataset.name}</bdi></p>
-        <InvoiceList key={dataset.version} rows={dataset.rows} labels={labels} /></>}
+        <InvoiceList key={dataset.version} rows={dataset.rows} labels={labels} locale={locale}
+          sourceSha256={dataset.sourceSha256} /></>}
     </section>
   );
 }
