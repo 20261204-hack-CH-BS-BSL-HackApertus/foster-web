@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
-import { MAX_REVIEW_HISTORY_BYTES, MAX_REVIEW_HISTORY_EVENTS, ReviewRestoreError, restoreReviewHistory, serializeReviewHistory } from "./reviewRestore.ts";
+import { createReviewHistoryBlob, ReviewRestoreError, restoreReviewFile, restoreReviewHistory, serializeReviewHistory } from "./reviewRestore.ts";
 import { applyReview, initialReviews, revertReview, reviewCsv, reviewJson } from "./reviews.ts";
 import { fingerprintSource } from "./sourceFingerprint.ts";
 
@@ -84,18 +84,121 @@ test("checks every previous decision and permits reverts only to the imported va
   assert.deepEqual(restored.history, [apply, revert]);
 });
 
-test("limits imported event count and UTF-8 bytes while preserving export of longer histories", () => {
-  const confirmed = { ...apply, next: "pay" };
-  const atLimit = Array(MAX_REVIEW_HISTORY_EVENTS).fill(confirmed);
-  assert.equal(restoreReviewHistory(doc(atLimit), hash, rows).history.length, atLimit.length);
-  const overLimit = [...atLimit, confirmed];
-  assert.throws(() => restoreReviewHistory(doc(overLimit), hash, rows), isIssue("invalid"));
-  const archived = serializeReviewHistory({ ...initialReviews(), history: overLimit }, hash);
-  assert.equal(JSON.parse(archived).history.length, overLimit.length);
-  const multibyteHistory = Array(6_000).fill({ ...confirmed, reason: "€".repeat(500) });
-  const text = doc(multibyteHistory);
-  assert.ok(text.length < MAX_REVIEW_HISTORY_BYTES && Buffer.byteLength(text) > MAX_REVIEW_HISTORY_BYTES);
-  assert.throws(() => restoreReviewHistory(text, hash, rows), isIssue("invalid"));
-  const longArchive = serializeReviewHistory({ ...initialReviews(), history: multibyteHistory }, hash);
-  assert.equal(JSON.parse(longArchive).history.length, multibyteHistory.length);
+test("restores a full 10,000-invoice corpus after a second decision on the first invoice", async () => {
+  const corpus = Array.from({ length: 10_000 }, (_, index) => ({
+    id: "invoice-" + index, rawExtraction: "{}", disposition: index % 2 === 0 ? "pay" : "", fields: [],
+  }));
+  const original = "id,extraction,disposition\r\n" + corpus.map((row) => row.id + ",{}," + row.disposition + "\r\n").join("");
+  const source = digest(original);
+  const history = corpus.map((row) => ({
+    id: row.id, previous: row.disposition, next: "not_pay", reason: "Needs receipt", at: stamp, action: "apply",
+  }));
+  history.push({ id: corpus[0].id, previous: "not_pay", next: "pay", reason: "Receipt found", at: stamp, action: "apply" });
+  const edits = new Map(corpus.map((row) => [row.id, "not_pay"]));
+  edits.set(corpus[0].id, "pay");
+  const state = { history, edits };
+  const archive = serializeReviewHistory(state, source);
+  const restored = await restoreReviewFile(new Blob([archive]), source, corpus);
+  assert.equal(restored.history.length, 10_001);
+  assert.deepEqual(restored, state);
+  assert.equal(serializeReviewHistory(restored, source), archive);
+  assert.equal(reviewCsv(corpus, restored), reviewCsv(corpus, state));
+
+  const undone = revertReview(restored, corpus[1], "Restore pending invoice", stamp);
+  assert.equal(undone.edits.size, 9_999);
+  assert.equal(undone.edits.has(corpus[1].id), false);
+  assert.equal(undone.history.at(-1).next, "");
+  assert.throws(() => reviewCsv(corpus, undone), /incomplete_dispositions/);
+  assert.equal(restored.edits.get(corpus[1].id), "not_pay");
+  assert.equal(corpus[1].disposition, "");
+});
+
+const chunkSize = 64 * 1024;
+const previousByteLimit = 8 * 1024 * 1024;
+
+class SlicedFile extends Blob {
+  reads = [];
+
+  async arrayBuffer() {
+    assert.fail("A large history must be read in slices");
+  }
+
+  slice(start, end) {
+    assert.ok(end > start && end - start <= chunkSize, "expected a bounded slice");
+    this.reads.push([start, end]);
+    return super.slice(start, end);
+  }
+}
+
+function largeReviewState() {
+  const event = { ...apply, next: "pay", reason: "€".repeat(500) };
+  const edits = new Map([[event.id, event.next]]);
+  return { edits, history: Array(6_000).fill(event) };
+}
+
+test("streams every byte of a large multilingual export and preserves the complete event history", async () => {
+  const state = largeReviewState();
+  const file = new SlicedFile([createReviewHistoryBlob(state, hash)]);
+  assert.ok(file.size > previousByteLimit);
+  const restored = await restoreReviewFile(file, hash, rows);
+  assert.deepEqual(restored, state);
+  assert.equal(serializeReviewHistory(restored, hash), serializeReviewHistory(state, hash));
+  assert.equal(file.reads.length, Math.ceil(file.size / chunkSize));
+  for (const [index, [start, end]] of file.reads.entries()) {
+    assert.equal(start, index * chunkSize);
+    assert.equal(end, Math.min(start + chunkSize, file.size));
+  }
+});
+
+test("rejects a corrupt large archive even after valid events without changing the source rows", async () => {
+  const state = largeReviewState();
+  const original = createReviewHistoryBlob(state, hash);
+  const snapshot = structuredClone(rows);
+  const last = state.history.at(-1);
+  const lastLine = JSON.stringify(last) + "\n]}\n";
+  assert.equal(await original.slice(-Buffer.byteLength(lastLine)).text(), lastLine);
+  const beforeLast = original.slice(0, original.size - Buffer.byteLength(lastLine));
+  const badEvent = JSON.stringify({ ...last, previous: "not_pay" });
+  const badFiles = [
+    new Blob([beforeLast, badEvent, "\n]}\n"]),
+    new Blob([original.slice(0, -4), ",\n]}\n"]),
+    original.slice(1),
+    original.slice(0, -3),
+  ];
+  for (const file of badFiles) {
+    assert.ok(file.size > previousByteLimit);
+    await assert.rejects(restoreReviewFile(file, hash, rows), isIssue("invalid"));
+    assert.deepEqual(rows, snapshot);
+  }
+});
+
+test("reads earlier pretty-printed version 2 blobs and reports legacy, mismatch, and invalid UTF-8 separately", async () => {
+  const history = [apply, revert];
+  const state = { edits: new Map(), history };
+  const smallBlob = createReviewHistoryBlob(state, hash);
+  assert.equal(smallBlob.type, "application/json");
+  const exported = await smallBlob.text();
+  assert.equal(exported, serializeReviewHistory(state, hash));
+  assert.deepEqual(JSON.parse(exported), { version: 2, sourceSha256: hash, history });
+  const pretty = JSON.stringify({ version: 2, sourceSha256: hash, history }, null, 2) + "\n";
+  assert.deepEqual(await restoreReviewFile(new Blob([pretty]), hash, rows), state);
+  await assert.rejects(restoreReviewFile(new Blob([pretty]), digest(csv + "\n"), rows), isIssue("mismatch"));
+  await assert.rejects(restoreReviewFile(new Blob([reviewJson(initialReviews())]), hash, rows), isIssue("legacy"));
+  const [before, after] = doc([{ ...apply, reason: "PLACEHOLDER" }]).split("PLACEHOLDER");
+  await assert.rejects(restoreReviewFile(new Blob([before, Uint8Array.of(0xff), after]), hash, rows), isIssue("invalid"));
+});
+
+test("distinguishes failed file reads from a selection that became stale during a read", async () => {
+  class UnreadableFile extends Blob {
+    async arrayBuffer() { throw new Error("unreadable"); }
+  }
+  await assert.rejects(restoreReviewFile(new UnreadableFile([doc([])]), hash, rows), isIssue("read"));
+  let current = true;
+  class ReplacedFile extends Blob {
+    async arrayBuffer() {
+      current = false;
+      return super.arrayBuffer();
+    }
+  }
+  await assert.rejects(restoreReviewFile(new ReplacedFile([doc([])]), hash, rows, () => current), isIssue("stale"));
 });

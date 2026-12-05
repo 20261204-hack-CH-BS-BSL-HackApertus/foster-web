@@ -4,7 +4,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import { CorpusError, MAX_FILE_BYTES, parseCorpus, type Disposition, type Invoice } from "./corpus";
 import { explorerCopy } from "./explorerCopy";
 import { InvoiceReviewHistory, ReviewHistoryControls } from "./ReviewHistoryControls";
-import { serializeReviewHistory } from "./reviewRestore";
+import { createReviewHistoryBlob } from "./reviewRestore";
 import { fingerprintSource } from "./sourceFingerprint";
 import { downloadFile, ReviewForm } from "./ReviewForm";
 import { SourcePreview } from "./SourcePreview";
@@ -61,7 +61,7 @@ function InvoiceList({ rows, labels, locale, sourceSha256 }: {
           reviewCsv(rows, review), "reviewed-invoices.csv", "text/csv;charset=utf-8"
         )}>{labels.download}</button>
         <button type="button" disabled={!review.history.length} onClick={() => downloadFile(
-          sourceSha256 ? serializeReviewHistory(review, sourceSha256) : reviewJson(review),
+          sourceSha256 ? createReviewHistoryBlob(review, sourceSha256) : reviewJson(review),
           "invoice-review-history.json", "application/json"
         )}>{labels.history}</button>
         <span role="status">{labels.reviewed} · {review.edits.size}</span>

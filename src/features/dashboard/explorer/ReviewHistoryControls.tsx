@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { Invoice } from "./corpus";
 import { explorerCopy } from "./explorerCopy";
 import { reviewHistoryCopy } from "./reviewHistoryCopy";
-import { MAX_REVIEW_HISTORY_BYTES, ReviewRestoreError, restoreReviewHistory } from "./reviewRestore";
+import { ReviewRestoreError, restoreReviewFile } from "./reviewRestore";
 import type { ReviewEvent, ReviewState } from "./reviews";
 import styles from "./CorpusExplorerStyles.module.css";
 
@@ -16,7 +16,7 @@ interface ReviewHistoryControlsProps {
   hasHistory: boolean;
 }
 
-type Feedback = "reading" | "restored" | "size" | "read" | ReviewRestoreError["issue"];
+type Feedback = "reading" | "restored" | Exclude<ReviewRestoreError["issue"], "stale">;
 
 export function ReviewHistoryControls({ rows, sourceSha256, locale, onRestore, hasHistory }: ReviewHistoryControlsProps) {
   const labels = reviewHistoryCopy[locale];
@@ -33,25 +33,18 @@ export function ReviewHistoryControls({ rows, sourceSha256, locale, onRestore, h
   async function select(file: File) {
     if (hasHistory || !sourceSha256) return;
     const version = ++request.current.version;
-    if (file.size > MAX_REVIEW_HISTORY_BYTES) { setFeedback("size"); return; }
+    const isCurrent = () => request.current.version === version;
     setFeedback("reading");
-    let bytes: ArrayBuffer;
-    try {
-      bytes = await file.arrayBuffer();
-    } catch {
-      if (request.current.version === version) setFeedback("read");
-      return;
-    }
-    if (request.current.version !== version) return;
-    if (bytes.byteLength > MAX_REVIEW_HISTORY_BYTES) { setFeedback("size"); return; }
     let restored: ReviewState;
     try {
-      const json = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-      restored = restoreReviewHistory(json, sourceSha256, rows);
+      restored = await restoreReviewFile(file, sourceSha256, rows, isCurrent);
     } catch (error) {
-      setFeedback(error instanceof ReviewRestoreError ? error.issue : "invalid");
+      if (!isCurrent()) return;
+      const issue = error instanceof ReviewRestoreError ? error.issue : "read";
+      if (issue !== "stale") setFeedback(issue);
       return;
     }
+    if (!isCurrent()) return;
     onRestore(restored);
     setFeedback("restored");
   }
@@ -81,16 +74,17 @@ export function InvoiceReviewHistory({ history, locale }: {
   history: readonly ReviewEvent[];
   locale: keyof typeof reviewHistoryCopy;
 }) {
+  const [open, setOpen] = useState(false);
   if (!history.length) return null;
   const labels = explorerCopy[locale];
-  return <details>
+  return <details open={open} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{reviewHistoryCopy[locale].invoiceHistory}</summary>
-    <ol>
+    {open && <ol>
       {history.map((event, index) => <li key={`${event.id}:${event.at}:${index}`}>
         <div><time dateTime={event.at}>{event.at}</time> · {event.action === "revert" ? labels.reverted : reviewHistoryCopy[locale].applied}</div>
         <div>{labels[event.previous || "unassigned"]} → {labels[event.next || "unassigned"]}</div>
         <bdi>{event.reason}</bdi>
       </li>)}
-    </ol>
+    </ol>}
   </details>;
 }

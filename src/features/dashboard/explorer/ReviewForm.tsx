@@ -48,8 +48,8 @@ export function ReviewForm({ row, labels, state, setState }: {
   </fieldset>;
 }
 
-export function downloadFile(text: string, name: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+export function downloadFile(data: string | Blob, name: string, type: string) {
+  const url = URL.createObjectURL(typeof data === "string" ? new Blob([data], { type }) : data);
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = name;

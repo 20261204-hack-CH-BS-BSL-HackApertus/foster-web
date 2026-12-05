@@ -1,7 +1,7 @@
 import type { explorerCopy } from "./explorerCopy";
 
 type HistoryLabel = "choose" | "help" | "active" | "fingerprintUnavailable" | "reading" | "restored"
-  | "applied" | "size" | "read" | "legacy" | "mismatch" | "invalid" | "unchanged" | "invoiceHistory";
+  | "applied" | "read" | "legacy" | "mismatch" | "invalid" | "unchanged" | "invoiceHistory";
 
 export const reviewHistoryCopy = {
   en: {
@@ -13,11 +13,10 @@ export const reviewHistoryCopy = {
     fingerprintUnavailable: "The browser could not fingerprint this CSV. Open it in the secure explorer to restore a history.",
     reading: "Reading review history…",
     restored: "Review history restored.",
-    size: "Choose a review history file of 8 MiB or less.",
     read: "The browser could not read this file. Select the local JSON file again.",
     legacy: "This older history has no source CSV fingerprint. You can open the JSON as a read-only record.",
     mismatch: "This history belongs to a different CSV. Open the exact original CSV and try again.",
-    invalid: "This file does not contain a valid review history for these invoices. Choose an exported review history JSON file.",
+    invalid: "This file does not contain a valid review history for these invoices. Choose the original JSON file you downloaded from the explorer, without editing or reformatting it.",
     unchanged: "No reviews were changed.",
   },
   es: {
@@ -29,11 +28,10 @@ export const reviewHistoryCopy = {
     fingerprintUnavailable: "El navegador no ha podido calcular la huella de este CSV. Ábrelo en el explorador mediante una conexión segura para restaurar un historial.",
     reading: "Leyendo el historial de revisiones…",
     restored: "Se ha restaurado el historial de revisiones.",
-    size: "Elige un archivo de historial de 8 MiB o menos.",
     read: "El navegador no ha podido leer este archivo. Vuelve a seleccionar el archivo JSON local.",
     legacy: "Este historial antiguo no contiene la huella del CSV original. Puedes abrir el JSON para consultarlo.",
     mismatch: "Este historial corresponde a otro CSV. Abre el archivo CSV original e inténtalo de nuevo.",
-    invalid: "Este archivo no contiene un historial de revisiones válido para estas facturas. Elige un archivo JSON de historial exportado.",
+    invalid: "Este archivo no contiene un historial de revisiones válido para estas facturas. Elige el archivo JSON original que descargaste del explorador, sin editarlo ni cambiarle el formato.",
     unchanged: "No se ha modificado ninguna revisión.",
   },
   de: {
@@ -45,11 +43,10 @@ export const reviewHistoryCopy = {
     fingerprintUnavailable: "Der Browser konnte den Fingerabdruck dieser CSV-Datei nicht ermitteln. Öffnen Sie sie über eine sichere Verbindung im Explorer, um einen Prüfverlauf wiederherzustellen.",
     reading: "Prüfverlauf wird gelesen…",
     restored: "Der Prüfverlauf wurde wiederhergestellt.",
-    size: "Wählen Sie eine Verlaufsdatei mit höchstens 8 MiB aus.",
     read: "Der Browser konnte diese Datei nicht lesen. Wählen Sie die lokale JSON-Datei erneut aus.",
     legacy: "In diesem älteren Prüfverlauf fehlt der Fingerabdruck der ursprünglichen CSV-Datei. Sie können die JSON-Datei zur Einsicht öffnen.",
     mismatch: "Dieser Prüfverlauf gehört zu einer anderen CSV-Datei. Öffnen Sie die ursprüngliche CSV-Datei und versuchen Sie es erneut.",
-    invalid: "Diese Datei enthält keinen gültigen Prüfverlauf für diese Rechnungen. Wählen Sie eine exportierte JSON-Datei mit einem Prüfverlauf aus.",
+    invalid: "Diese Datei enthält keinen gültigen Prüfverlauf für diese Rechnungen. Wählen Sie die ursprüngliche, aus dem Explorer heruntergeladene JSON-Datei ohne nachträgliche Änderungen oder neue Formatierung.",
     unchanged: "Es wurden keine Prüfungen geändert.",
   },
   fr: {
@@ -61,11 +58,10 @@ export const reviewHistoryCopy = {
     fingerprintUnavailable: "Le navigateur n’a pas pu calculer l’empreinte de ce CSV. Ouvrez-le dans l’explorateur via une connexion sécurisée pour restaurer un historique.",
     reading: "Lecture de l’historique des révisions…",
     restored: "L’historique des révisions a été restauré.",
-    size: "Choisissez un fichier d’historique de 8 Mio ou moins.",
     read: "Le navigateur n’a pas pu lire ce fichier. Sélectionnez de nouveau le fichier JSON local.",
     legacy: "Cet ancien historique ne contient pas l’empreinte du CSV d’origine. Vous pouvez ouvrir le fichier JSON pour le consulter.",
     mismatch: "Cet historique correspond à un autre CSV. Ouvrez le CSV d’origine et réessayez.",
-    invalid: "Ce fichier ne contient pas d’historique des révisions valide pour ces factures. Choisissez un historique exporté au format JSON.",
+    invalid: "Ce fichier ne contient pas d’historique des révisions valide pour ces factures. Choisissez le fichier JSON d’origine téléchargé depuis l’explorateur, sans le modifier ni le reformater.",
     unchanged: "Aucune révision n’a été modifiée.",
   },
   it: {
@@ -77,11 +73,10 @@ export const reviewHistoryCopy = {
     fingerprintUnavailable: "Il browser non è riuscito a calcolare l’impronta di questo CSV. Aprilo nell’esploratore tramite una connessione sicura per ripristinare una cronologia.",
     reading: "Lettura della cronologia delle revisioni…",
     restored: "La cronologia delle revisioni è stata ripristinata.",
-    size: "Scegli un file di cronologia di dimensioni pari o inferiori a 8 MiB.",
     read: "Il browser non è riuscito a leggere il file. Seleziona di nuovo il file JSON locale.",
     legacy: "Questa vecchia cronologia non contiene l’impronta del CSV originale. Puoi aprire il file JSON per consultarlo.",
     mismatch: "Questa cronologia appartiene a un altro CSV. Apri il CSV originale e riprova.",
-    invalid: "Questo file non contiene una cronologia delle revisioni valida per queste fatture. Scegli una cronologia esportata in formato JSON.",
+    invalid: "Questo file non contiene una cronologia delle revisioni valida per queste fatture. Scegli il file JSON originale scaricato dall’esploratore, senza modificarlo né cambiarne la formattazione.",
     unchanged: "Nessuna revisione è stata modificata.",
   },
 } satisfies Record<keyof typeof explorerCopy, Record<HistoryLabel, string>>;
