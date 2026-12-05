@@ -10,6 +10,7 @@ import {
   formulaStudioCopy,
   INFRASTRUCTURE_LAYERS,
   KAGGLE_TRAJECTORY,
+  OBSERVED_PRESETS,
   PARADIGM_CARDS,
   type VetoLayerId,
 } from "./formula-engine";
@@ -31,10 +32,25 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
   const [veto, setVeto] = useState<VetoLayerId>("wave3-calibrated");
 
   const state = evaluateFormulaState(backbone, adaptation, veto);
-  const submission = state.kind === "ranked" || state.kind === "recorded" ? state.row : undefined;
-  const badge = state.kind === "ranked" ? t.teamBest : state.kind === "recorded" ? t.onTime : state.kind === "controls" ? t.controls : t.custom;
-  const note = submission ? t.recordedPreset : state.kind === "unmeasured" ? t.customPreset
-    : adaptation === "t4-nf4-qlora" ? t.nf4Preset : t.controlPreset;
+  const submission = state.kind === "ranked" || state.kind === "recorded" || state.kind === "practice" ? state.row : undefined;
+  const badge = state.kind === "ranked"
+    ? t.teamBest
+    : state.kind === "recorded"
+      ? t.onTime
+      : state.kind === "practice"
+        ? t.practicePresetBadge
+        : state.kind === "controls"
+          ? t.controls
+          : t.custom;
+  const note = state.kind === "practice"
+    ? t.practicePresetNote
+    : submission
+      ? t.recordedPreset
+      : state.kind === "unmeasured"
+        ? t.customPreset
+        : adaptation === "t4-nf4-qlora"
+          ? t.nf4Preset
+          : t.controlPreset;
   const localNumber = new Intl.NumberFormat(locale);
   const metric = (id: string, label: string, value: string) => (
     <div className={styles.kpiCard} data-formula-metric={id}>
@@ -52,6 +68,33 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
         </h2>
         <p className={styles.subtitle}>{t.subtitle}</p>
       </div>
+
+      {/* Observed Presets Bar (Official Pre-Deadline, Post-Deadline Practice Wave 13 Master, Controlled Studies) */}
+      <fieldset className={styles.selectorGroup} aria-label={t.staticControls}>
+        <p className={styles.groupLabel}>{t.staticControls}</p>
+        <div className={styles.badgeRow}>
+          {OBSERVED_PRESETS.map((preset) => {
+            const active = backbone === preset.backbone && adaptation === preset.adaptation && veto === preset.veto;
+            return (
+              <button
+                key={preset.id}
+                data-formula-preset={preset.id}
+                data-formula-preset-era={preset.era}
+                type="button"
+                className={styles.optBtn}
+                aria-pressed={active}
+                onClick={() => {
+                  setBackbone(preset.backbone);
+                  setAdaptation(preset.adaptation);
+                  setVeto(preset.veto);
+                }}
+              >
+                {preset.label[locale]}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
       {/* Interactive 3-Axis Formula Composer */}
       <div className={styles.composerGrid}>
@@ -248,8 +291,8 @@ B = ${t.decision}`}</pre>
           <div className={styles.chartSvgWrap}>
             <svg className={styles.chartSvg} viewBox="0 0 680 185" role="img" aria-labelledby="kaggle-traj-heading">
               <title>{t.trajTitle}</title>
-              {[0.3, 0.5, 0.7, 0.9].map((tick) => {
-                const y = 152 - ((tick - 0.25) / 0.7) * 124;
+              {[0.3, 0.55, 0.8, 1.0].map((tick) => {
+                const y = 152 - ((tick - 0.25) / 0.78) * 124;
                 return (
                   <g key={tick}>
                     <line x1="44" y1={y} x2="660" y2={y} stroke="var(--soft-border)" strokeDasharray="3 3" />
@@ -261,36 +304,40 @@ B = ${t.decision}`}</pre>
               })}
 
               {KAGGLE_TRAJECTORY.map((row, idx) => {
-                const x = 52 + idx * (575 / (KAGGLE_TRAJECTORY.length - 1));
-                const pubH = ((row.publicScore - 0.25) / 0.7) * 124;
+                const x = 48 + idx * (592 / (KAGGLE_TRAJECTORY.length - 1));
+                const pubH = ((row.publicScore - 0.25) / 0.78) * 124;
                 const pubY = 152 - pubH;
                 const isLate = row.era === "late-ablation";
+                const shortStage = row.stage.replace(/^Baseline /, "B").replace(/^Wave /, "W").replace(/ Master$/, "*");
+                const showScore = row.id === "baseline-a" || row.id === "wave-3" || row.submissionId === "59396973" || row.submissionId === "59400031";
                 return (
                   <g key={row.id}>
                     <rect
                       x={x}
                       y={pubY}
-                      width={row.privateScore !== null ? "15" : "24"}
+                      width={row.privateScore !== null ? "10" : "18"}
                       height={pubH}
-                      rx="4"
+                      rx="3"
                       fill={isLate ? "var(--warm)" : "var(--accent)"}
                     />
                     {row.privateScore !== null && (
                       <rect
-                        x={x + 17}
-                        y={152 - ((row.privateScore - 0.25) / 0.7) * 124}
-                        width="15"
-                        height={((row.privateScore - 0.25) / 0.7) * 124}
-                        rx="4"
+                        x={x + 12}
+                        y={152 - ((row.privateScore - 0.25) / 0.78) * 124}
+                        width="10"
+                        height={((row.privateScore - 0.25) / 0.78) * 124}
+                        rx="3"
                         fill="var(--text)"
                         opacity="0.55"
                       />
                     )}
-                    <text x={x} y={pubY - 6} fill="var(--text)" fontSize="9.5" fontWeight="700">
-                      {row.publicScore.toFixed(3)}
-                    </text>
-                    <text x={x} y="170" fill="var(--muted)" fontSize="9.5">
-                      {row.stage}
+                    {showScore && (
+                      <text x={x + 11} y={pubY - 5} fill="var(--text)" fontSize="8.5" fontWeight="700" textAnchor="middle">
+                        {row.publicScore.toFixed(3)}
+                      </text>
+                    )}
+                    <text x={x + 11} y="170" fill="var(--muted)" fontSize="8.5" textAnchor="middle">
+                      {shortStage}
                     </text>
                   </g>
                 );
@@ -313,7 +360,7 @@ B = ${t.decision}`}</pre>
               </thead>
               <tbody>
                 {KAGGLE_TRAJECTORY.map((row) => (
-                  <tr key={row.id} data-formula-entry={row.submissionId} data-formula-phase={row.era === "official" ? "on-time" : "practice"} className={row.id === "wave-3" ? styles.rowHighlight : undefined}>
+                  <tr key={row.id} data-formula-entry={row.submissionId} data-formula-phase={row.era === "official" ? "on-time" : "practice"} className={row.id === "wave-3" || row.submissionId === "59400031" ? styles.rowHighlight : undefined}>
                     <td data-label={t.colStage}>
                       {row.stage}
                       <span className={styles.lateBadge}>{row.era === "late-ablation" ? t.practice : t.onTime}</span>

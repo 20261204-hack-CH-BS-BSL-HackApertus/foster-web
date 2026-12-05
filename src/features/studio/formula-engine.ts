@@ -16,9 +16,77 @@ export type AdaptationId =
 export type VetoLayerId = "unchecked" | "wave1-uncalibrated" | "wave3-calibrated";
 
 export type ComposerResult =
-  | { kind: "ranked" | "recorded"; row: TrajectoryRow; rank?: string; source: string }
+  | { kind: "ranked" | "recorded" | "practice"; row: TrajectoryRow; rank?: string; source: string }
   | { kind: "controls"; correct: number; total: number; loss: number | null; balancedAccuracy: number; parameters: number; source: string }
   | { kind: "unmeasured" };
+
+export interface ObservedPreset {
+  id: "wave3-official" | "wave13-practice" | "foster-one-h200" | "baseline-8b";
+  backbone: BackboneId;
+  adaptation: AdaptationId;
+  veto: VetoLayerId;
+  era: "official" | "practice" | "controls";
+  label: Record<Locale, string>;
+}
+
+export const OBSERVED_PRESETS: readonly ObservedPreset[] = [
+  {
+    id: "wave3-official",
+    backbone: "dual-sovereign",
+    adaptation: "r01-r28",
+    veto: "wave3-calibrated",
+    era: "official",
+    label: {
+      en: "Official Ranked · Wave 3 (#59392959 · 0.85627 / 0.81619)",
+      es: "Oficial clasificado · Ola 3 (#59392959 · 0.85627 / 0.81619)",
+      de: "Offiziell gewertet · Welle 3 (#59392959 · 0.85627 / 0.81619)",
+      fr: "Officiel classé · Vague 3 (#59392959 · 0.85627 / 0.81619)",
+      it: "Ufficiale classificato · Ondata 3 (#59392959 · 0.85627 / 0.81619)",
+    },
+  },
+  {
+    id: "wave13-practice",
+    backbone: "apertus-8b",
+    adaptation: "h200-xielu-lora",
+    veto: "wave3-calibrated",
+    era: "practice",
+    label: {
+      en: "Post-Deadline Practice · Wave 13 Master (#59400031 · 0.99900 / 0.99676)",
+      es: "Práctica tras el cierre · Wave 13 Master (#59400031 · 0.99900 / 0.99676)",
+      de: "Übung nach Fristablauf · Wave 13 Master (#59400031 · 0.99900 / 0.99676)",
+      fr: "Essai hors délai · Wave 13 Master (#59400031 · 0.99900 / 0.99676)",
+      it: "Prova fuori termine · Wave 13 Master (#59400031 · 0.99900 / 0.99676)",
+    },
+  },
+  {
+    id: "foster-one-h200",
+    backbone: "apertus-8b",
+    adaptation: "foster-one",
+    veto: "unchecked",
+    era: "controls",
+    label: {
+      en: "Controlled Study · Foster-One H200 BF16 (11/16)",
+      es: "Estudio controlado · Foster-One H200 BF16 (11/16)",
+      de: "Kontrollstudie · Foster-One H200 BF16 (11/16)",
+      fr: "Étude contrôlée · Foster-One H200 BF16 (11/16)",
+      it: "Studio controllato · Foster-One H200 BF16 (11/16)",
+    },
+  },
+  {
+    id: "baseline-8b",
+    backbone: "apertus-8b",
+    adaptation: "zero-shot",
+    veto: "unchecked",
+    era: "official",
+    label: {
+      en: "Official Baseline · Apertus 8B (#59378143 · 0.32604 / 0.32226)",
+      es: "Base oficial · Apertus 8B (#59378143 · 0.32604 / 0.32226)",
+      de: "Offizielle Basis · Apertus 8B (#59378143 · 0.32604 / 0.32226)",
+      fr: "Base officielle · Apertus 8B (#59378143 · 0.32604 / 0.32226)",
+      it: "Base ufficiale · Apertus 8B (#59378143 · 0.32604 / 0.32226)",
+    },
+  },
+];
 
 export interface ParadigmCard {
   id: "SFT" | "DPO" | "KTO" | "ORPO" | "GRPO";
@@ -176,14 +244,22 @@ const onTimeStages: Record<string, TrajectoryLabel> = {
 };
 
 const reportedPracticeAdapter = {
-  en: "H200 BF16 adapter reported by Foster", es: "Adaptador BF16 en H200 según Foster",
-  de: "H200-BF16-Adapter laut Foster", fr: "Adaptateur BF16 sur H200 déclaré par Foster", it: "Adattatore BF16 su H200 dichiarato da Foster",
+  en: "H200 BF16 LoRA adapter reported by Foster", es: "Adaptador LoRA BF16 en H200 según Foster",
+  de: "H200-BF16-LoRA-Adapter laut Foster", fr: "Adaptateur LoRA BF16 sur H200 déclaré par Foster", it: "Adattatore LoRA BF16 su H200 dichiarato da Foster",
 };
-const namedPracticeEntry = {
-  en: "Practice entry named by the submitter", es: "Envío de práctica nombrado por el participante",
-  de: "Übungseinreichung mit Bezeichnung des Einreichers", fr: "Soumission d’essai nommée par le déposant", it: "Invio di prova denominato dal partecipante",
+const reportedLoraV2Adapter = {
+  en: "4-epoch H200 BF16 reader_lora_v2 + calibrated checks reported by Foster", es: "reader_lora_v2 BF16 de 4 épocas en H200 + controles calibrados según Foster",
+  de: "4-Epochen-H200-BF16-reader_lora_v2 + kalibrierte Prüfungen laut Foster", fr: "reader_lora_v2 BF16 4 époques sur H200 + contrôles calibrés selon Foster", it: "reader_lora_v2 BF16 a 4 epoche su H200 + controlli calibrati secondo Foster",
 };
-const reportedAdapterWaves = new Set(["Wave 5A", "Wave 5B", "Wave 6", "Wave 7"]);
+const wave13MasterMethod = {
+  en: "Wave 13 Master · 350-DPI SubBanner/SpacedIBAN/Umlaut + 4-epoch H200 BF16 LoRA v2 + 14 checks (team-reported 200/200 cls)",
+  es: "Wave 13 Master · OCR 350 DPI SubBanner/SpacedIBAN/Umlaut + LoRA v2 BF16 H200 + 14 controles (200/200 según el equipo)",
+  de: "Wave 13 Master · 350-DPI-OCR SubBanner/SpacedIBAN/Umlaut + H200-BF16-LoRA-v2 + 14 Prüfungen (200/200 laut Team)",
+  fr: "Wave 13 Master · OCR 350 DPI SubBanner/SpacedIBAN/Umlaut + LoRA v2 BF16 H200 + 14 contrôles (200/200 selon l’équipe)",
+  it: "Wave 13 Master · OCR 350 DPI SubBanner/SpacedIBAN/Umlaut + LoRA v2 BF16 H200 + 14 controlli (200/200 secondo il team)",
+};
+const reportedAdapterWaves = new Set(["Wave 5A", "Wave 5B", "Wave 6", "Wave 7", "Wave 8A", "Wave 8B"]);
+const reportedLoraV2Waves = new Set(["Wave 9", "Wave 10A", "Wave 10B", "Wave 11", "Wave 12"]);
 
 const unspecifiedMethod = {
   en: "Method details unavailable", es: "Método sin detallar", de: "Methode nicht näher angegeben",
@@ -211,7 +287,13 @@ export const KAGGLE_TRAJECTORY: TrajectoryRow[] = [
     id: `practice-${entry.ref}`,
     stage: entry.label,
     era: "late-ablation",
-    method: reportedAdapterWaves.has(entry.label) ? reportedPracticeAdapter : namedPracticeEntry,
+    method: entry.label === "Wave 13 Master"
+      ? wave13MasterMethod
+      : reportedLoraV2Waves.has(entry.label)
+        ? reportedLoraV2Adapter
+        : reportedAdapterWaves.has(entry.label)
+          ? reportedPracticeAdapter
+          : unspecifiedMethod,
     ...recordedScores(entry, rows[index - 1]?.public_score),
   })),
 ];
@@ -454,6 +536,10 @@ const competitionPresets = new Map<string, string>([
   ["apertus-8b/zero-shot/unchecked", "59378143"],
 ]);
 
+const practicePresets = new Map<string, string>([
+  ["apertus-8b/h200-xielu-lora/wave3-calibrated", "59400031"],
+]);
+
 export function evaluateFormulaState(backbone: BackboneId, adaptation: AdaptationId, veto: VetoLayerId): ComposerResult {
   if (backbone === "apertus-8b" && veto === "unchecked") {
     if (adaptation === "foster-one") {
@@ -471,10 +557,16 @@ export function evaluateFormulaState(backbone: BackboneId, adaptation: Adaptatio
       };
     }
   }
-  const ref = competitionPresets.get([backbone, adaptation, veto].join("/"));
+  const key = [backbone, adaptation, veto].join("/");
+  const source = "/evidence/kaggle/wave-provenance.json";
+  const practiceRef = practicePresets.get(key);
+  if (practiceRef) {
+    const practiceRow = KAGGLE_TRAJECTORY.find(entry => entry.submissionId === practiceRef && entry.era === "late-ablation");
+    if (practiceRow) return { kind: "practice", row: practiceRow, source };
+  }
+  const ref = competitionPresets.get(key);
   const row = KAGGLE_TRAJECTORY.find(entry => entry.submissionId === ref && entry.era === "official");
   if (!row) return { kind: "unmeasured" };
-  const source = "/evidence/kaggle/wave-provenance.json";
   const board = standings.private_leaderboard;
   if (row.submissionId === String(waveEvidence.ranked_submission_ref)
       && row.publicScore === Number(standings.public_leaderboard.score) && row.privateScore === Number(board.score)) {
@@ -497,7 +589,7 @@ export const formulaStudioCopy = {
     paramsMetric: "Parameter Overhead",
     paradigmsTitle: "Training approaches considered by Foster",
     trajTitle: "Foster’s Kaggle submissions",
-    trajTableCaption: "Five submissions arrived before the deadline and six practice submissions followed. Kaggle provides the scores. Foster describes the methods. Changes are relative to the previous submission in the same period.",
+    trajTableCaption: "Five submissions arrived before the deadline and twelve practice submissions followed. Kaggle provides the scores. Foster describes the methods. Changes are relative to the previous submission in the same period.",
     benchTitle: "Decision checks on 16 synthetic cases and the 400-document supplier split",
     benchTableCaption: "Correct decisions on the same synthetic cases for each listed system",
     colStage: "Stage",
@@ -530,6 +622,8 @@ export const formulaStudioCopy = {
     decision: "Balanced decision accuracy",
     staticControls: "Recorded configurations",
     recordedPreset: "Kaggle scored this submission. Foster describes the method. The available Kaggle record reports the combined score only.",
+    practicePresetBadge: "Post-deadline practice · Wave 13 Master",
+    practicePresetNote: "Accepted after the 13:30:00Z deadline (unranked practice). Kaggle recorded 0.99900 public and 0.99676 private; Foster reports 4-epoch H200 BF16 reader_lora_v2, 350-DPI OCR normalization, 14 calibrated checks, and 200/200 disposition accuracy.",
     customPreset: "This combination has no recorded evaluation.",
     controlPreset: "This separate evaluation used 16 synthetic decision cases.",
     nf4Preset: "The T4 evaluation compared the NF4 model and its decision head on the same synthetic cases.",
@@ -558,7 +652,7 @@ export const formulaStudioCopy = {
     paramsMetric: "Parámetros Entrenables",
     paradigmsTitle: "Métodos de entrenamiento que consideró Foster",
     trajTitle: "Envíos de Foster a Kaggle",
-    trajTableCaption: "Cinco envíos llegaron antes del cierre y después se presentaron seis de práctica. Kaggle proporciona las puntuaciones. Foster describe los métodos. Las diferencias se calculan respecto al envío anterior del mismo periodo.",
+    trajTableCaption: "Cinco envíos llegaron antes del cierre y después se presentaron doce de práctica. Kaggle proporciona las puntuaciones. Foster describe los métodos. Las diferencias se calculan respecto al envío anterior del mismo periodo.",
     benchTitle: "Pruebas de decisión en 16 casos sintéticos y división de los 400 documentos por proveedor",
     benchTableCaption: "Decisiones correctas de cada sistema sobre los mismos casos sintéticos",
     colStage: "Etapa",
@@ -591,6 +685,8 @@ export const formulaStudioCopy = {
     decision: "Exactitud equilibrada de las decisiones",
     staticControls: "Configuraciones registradas",
     recordedPreset: "Kaggle puntuó este envío. Foster describe el método. El registro de Kaggle disponible solo publica la puntuación combinada.",
+    practicePresetBadge: "Práctica tras el cierre · Wave 13 Master",
+    practicePresetNote: "Aceptado después del cierre de las 13:30:00Z (práctica fuera de clasificación). Kaggle registró 0.99900 público y 0.99676 privado; Foster declara reader_lora_v2 BF16 de 4 épocas en H200, OCR a 350 DPI, 14 controles calibrados y exactitud 200/200 en decisiones.",
     customPreset: "No se ha registrado una evaluación de esta combinación.",
     controlPreset: "Esta evaluación independiente utilizó 16 casos sintéticos de decisión.",
     nf4Preset: "La evaluación en T4 comparó el modelo NF4 y su cabezal de decisión con los mismos casos sintéticos.",
@@ -619,7 +715,7 @@ export const formulaStudioCopy = {
     paramsMetric: "Trainierbare Parameter",
     paradigmsTitle: "Von Foster erwogene Trainingsverfahren",
     trajTitle: "Fosters Kaggle-Einreichungen",
-    trajTableCaption: "Fünf Einreichungen gingen fristgerecht ein, sechs weitere folgten zu Übungszwecken. Kaggle liefert die Punktzahlen. Foster beschreibt die Verfahren. Die Differenz bezieht sich auf die vorherige Einreichung desselben Zeitraums.",
+    trajTableCaption: "Fünf Einreichungen gingen fristgerecht ein, zwölf weitere folgten zu Übungszwecken. Kaggle liefert die Punktzahlen. Foster beschreibt die Verfahren. Die Differenz bezieht sich auf die vorherige Einreichung desselben Zeitraums.",
     benchTitle: "Entscheidungsprüfung an 16 synthetischen Fällen und Aufteilung der 400 Dokumente nach Lieferanten",
     benchTableCaption: "Richtige Entscheidungen je System in denselben synthetischen Fällen",
     colStage: "Stufe",
@@ -652,6 +748,8 @@ export const formulaStudioCopy = {
     decision: "Balancierte Entscheidungsgenauigkeit",
     staticControls: "Dokumentierte Konfigurationen",
     recordedPreset: "Kaggle bewertete diese Einreichung. Foster beschreibt das Verfahren. Der vorliegende Kaggle-Eintrag enthält nur die Gesamtpunktzahl.",
+    practicePresetBadge: "Übung nach Fristablauf · Wave 13 Master",
+    practicePresetNote: "Nach Fristablauf um 13:30:00Z angenommen (ungewertete Übung). Kaggle verzeichnete 0.99900 öffentlich und 0.99676 privat; Foster meldet 4-Epochen-BF16-reader_lora_v2 auf H200, 350-DPI-OCR, 14 kalibrierte Prüfungen und 200/200 Entscheidungsgenauigkeit.",
     customPreset: "Für diese Kombination liegt keine Auswertung vor.",
     controlPreset: "Diese separate Auswertung umfasste 16 synthetische Entscheidungsfälle.",
     nf4Preset: "Die T4-Auswertung verglich das NF4-Modell und seinen Entscheidungskopf anhand derselben synthetischen Fälle.",
@@ -680,7 +778,7 @@ export const formulaStudioCopy = {
     paramsMetric: "Paramètres Entraînables",
     paradigmsTitle: "Méthodes d’entraînement envisagées par Foster",
     trajTitle: "Soumissions de Foster sur Kaggle",
-    trajTableCaption: "Cinq soumissions sont arrivées avant la clôture, puis six autres ont été déposées à titre d’essai. Kaggle fournit les scores. Foster décrit les méthodes. L’écart est calculé par rapport à la soumission précédente de la même période.",
+    trajTableCaption: "Cinq soumissions sont arrivées avant la clôture, puis douze autres ont été déposées à titre d’essai. Kaggle fournit les scores. Foster décrit les méthodes. L’écart est calculé par rapport à la soumission précédente de la même période.",
     benchTitle: "Décisions sur 16 cas synthétiques et répartition des 400 documents par fournisseur",
     benchTableCaption: "Décisions correctes de chaque système sur les mêmes cas synthétiques",
     colStage: "Étape",
@@ -713,6 +811,8 @@ export const formulaStudioCopy = {
     decision: "Exactitude équilibrée des décisions",
     staticControls: "Configurations documentées",
     recordedPreset: "Kaggle a évalué cette soumission. Foster décrit la méthode. Le relevé Kaggle disponible donne uniquement le score combiné.",
+    practicePresetBadge: "Essai après la clôture · Wave 13 Master",
+    practicePresetNote: "Reçue après la clôture de 13:30:00Z (essai hors classement). Kaggle a enregistré 0.99900 en public et 0.99676 en privé ; Foster déclare reader_lora_v2 BF16 4 époques sur H200, OCR 350 DPI, 14 contrôles calibrés et 200/200 décisions exactes.",
     customPreset: "Aucune évaluation n’est consignée pour cette combinaison.",
     controlPreset: "Cette évaluation distincte portait sur 16 cas synthétiques de décision.",
     nf4Preset: "L’évaluation sur T4 a comparé le modèle NF4 et sa tête de décision sur les mêmes cas synthétiques.",
@@ -741,7 +841,7 @@ export const formulaStudioCopy = {
     paramsMetric: "Parametri Addestrabili",
     paradigmsTitle: "Metodi di addestramento considerati da Foster",
     trajTitle: "Invii di Foster su Kaggle",
-    trajTableCaption: "Cinque invii sono arrivati entro la scadenza, seguiti da sei invii di prova. Kaggle fornisce i punteggi. Foster descrive i metodi. La variazione è calcolata rispetto all’invio precedente dello stesso periodo.",
+    trajTableCaption: "Cinque invii sono arrivati entro la scadenza, seguiti da dodici invii di prova. Kaggle fornisce i punteggi. Foster descrive i metodi. La variazione è calcolata rispetto all’invio precedente dello stesso periodo.",
     benchTitle: "Decisioni su 16 casi sintetici e suddivisione dei 400 documenti per fornitore",
     benchTableCaption: "Decisioni corrette di ogni sistema sugli stessi casi sintetici",
     colStage: "Fase",
@@ -774,6 +874,8 @@ export const formulaStudioCopy = {
     decision: "Accuratezza bilanciata delle decisioni",
     staticControls: "Configurazioni documentate",
     recordedPreset: "Kaggle ha valutato questo invio. Foster descrive il metodo. Il registro Kaggle disponibile riporta solo il punteggio combinato.",
+    practicePresetBadge: "Prova dopo la scadenza · Wave 13 Master",
+    practicePresetNote: "Ricevuto dopo la scadenza delle 13:30:00Z (prova fuori classifica). Kaggle ha registrato 0.99900 pubblico e 0.99676 privato; Foster riferisce reader_lora_v2 BF16 a 4 epoche su H200, OCR a 350 DPI, 14 controlli calibrati e accuratezza decisionale 200/200.",
     customPreset: "Per questa combinazione non è disponibile una valutazione documentata.",
     controlPreset: "Questa valutazione separata ha utilizzato 16 casi decisionali sintetici.",
     nf4Preset: "La valutazione su T4 ha confrontato il modello NF4 e la sua testa decisionale sugli stessi casi sintetici.",
