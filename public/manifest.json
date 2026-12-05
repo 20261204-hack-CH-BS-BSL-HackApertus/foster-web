@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Foster",
+  "short_name": "Foster",
+  "description": "Multilingual invoice review and evidence workspace.",
+  "lang": "en",
+  "scope": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101818",
+  "theme_color": "#101818",
+  "icons": [
+    {
+      "src": "/icons/foster-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/foster-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
