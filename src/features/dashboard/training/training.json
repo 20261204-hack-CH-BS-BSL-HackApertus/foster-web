@@ -1,0 +1,31 @@
+{
+  "source": "deployment/verification.json",
+  "source_sha256": "22ed647ff89f17ab76c0d733ef53d395b246ca3fd6c574e3923363ab2b1d54bd",
+  "date": "2026-12-04",
+  "baseline": {
+    "model_identity": "byte-bigram-softmax-v1",
+    "run_id": "7bd74948356d4f3cac96094fa1796007",
+    "train_rows": 4,
+    "validation_rows": 2,
+    "validation_loss_by_epoch": [
+      5.54907608489522,
+      4.527939673307847,
+      3.581117746376797,
+      2.852757436817294,
+      2.395008471383666,
+      2.098425680807584,
+      1.8478458976161574
+    ],
+    "checkpoint_sha256": "4bdb097b9a32ed5431bc93c823da94d38ca7a8e5efcf976f14babee8140c8d03",
+    "recomputed_selected_eval_loss": 1.8478458976161574
+  },
+  "adapter": {
+    "device": "Tesla T4",
+    "snapshot": "seeded first-party small Llama fixture",
+    "fixture_sha256": "bb0e162b2f4cdc4b1e0623cee5e3ea202299a7b191ad2a9f77b9170595ef62d5",
+    "receipt_sha256": "3e136d274f39c3c766c1aac69a9e3d71f80498dd4043c173143e01155b05bd2c",
+    "verification_seconds": 6.073,
+    "steps": 2,
+    "eval_loss": 1.7908421754837036
+  }
+}

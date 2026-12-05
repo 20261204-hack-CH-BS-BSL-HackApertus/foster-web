@@ -1,0 +1,55 @@
+.explorer {
+  --explorer-gap: clamp(.75rem, 2vw, 1.25rem);
+  --explorer-inset: clamp(1rem, 3.2vw, 2rem);
+  padding: var(--explorer-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 1.5rem);
+  background: var(--panel);
+  color: var(--text);
+  min-width: 0;
+}
+.explorer h3, .explorer h4 { margin: 0; color: var(--text); }
+.explorer p, .explorer small { color: var(--muted); }
+.explorer p { margin-block: var(--explorer-gap); }
+.actions, .controls, .pager { display: flex; align-items: center; flex-wrap: wrap; gap: var(--explorer-gap); }
+.explorer input, .explorer select, .explorer button {
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: .5rem .75rem;
+  background: var(--bg);
+  max-width: 100%;
+  min-width: 0;
+}
+.explorer button, .fileButton { cursor: pointer; }
+.fileButton { position: relative; border: 1px solid var(--accent); border-radius: .75rem; color: var(--accent); padding: .5rem .75rem; }
+.fileButton input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.fileButton:focus-within { outline: .125rem solid var(--accent); outline-offset: .15rem; }
+.explorer :focus-visible { outline: .125rem solid var(--accent); outline-offset: .15rem; }
+.explorer button:disabled { opacity: .5; cursor: default; }
+.controls { align-items: end; margin-block: var(--explorer-gap); }
+.controls label { display: grid; gap: .35rem; max-width: 100%; }
+.results, .filename, .pager { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.grid { display: grid; align-items: start; gap: var(--explorer-gap); }
+.list { display: grid; gap: .25rem; min-width: 0; }
+button.row { display: flex; justify-content: space-between; align-items: center; gap: .4rem; text-align: start; overflow-wrap: anywhere; }
+.row[aria-pressed="true"] { border-color: var(--accent); }
+.row small { text-align: end; }
+.pager { justify-content: space-between; padding-block: .25rem; }
+.inspector { min-width: 0; overflow-wrap: anywhere; padding: var(--explorer-gap); border: 1px solid var(--line); border-radius: 1rem; }
+.inspector table { border-collapse: collapse; width: 100%; table-layout: fixed; color: var(--text); }
+.inspector th, .inspector td { padding: .4rem .25rem; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
+.inspector td { white-space: pre-wrap; }
+@media (min-width: 52rem) { .grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
+
+.review { margin: var(--explorer-gap) 0 0; padding: var(--explorer-gap); border: 1px solid var(--line); border-radius: 1rem; min-width: 0; }
+.review legend { color: var(--text); font-weight: 600; }
+.review label { display: grid; gap: .35rem; margin-block-end: var(--explorer-gap); }
+.review textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: .75rem; padding: .5rem .75rem; resize: vertical; min-height: 3rem; }
+.actions + .grid { margin-block-start: var(--explorer-gap); }
+
+.source { min-width: 0; margin-block-start: var(--explorer-gap); padding: var(--explorer-gap); border: 1px solid var(--line); border-radius: 1rem; }
+.sourceFile { min-width: 0; overflow-wrap: anywhere; }
+.sourceFile a { color: var(--accent); }
+.preview { display: block; max-width: 100%; max-height: 36rem; object-fit: contain; }

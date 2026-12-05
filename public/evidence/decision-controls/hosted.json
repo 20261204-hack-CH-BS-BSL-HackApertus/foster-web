@@ -1,0 +1,123 @@
+{
+  "sources": {
+    "repository": "20261204-hack-CH-BS-BSL-HackApertus/foster-ai-decision-model",
+    "commit": "2216202128ad05823d175bbd0064fb935b23207e5198732e1f772e33bad8e883",
+    "files_sha256": {
+      "evidence/gemini-carbon.json": "628cb502676ac317fce96c8ab59d46cb4016d13e12639b66771cfe3f5135b2fa",
+      "evidence/gemini-decision-1.json": "f100d681cba1cf0d8f5fa2787af15e1f852999a1e6d40dfc88c309a07d9a73cf",
+      "evidence/synthetic-holdout.json": "d55c2d8c4354ecc0754ab220ec110d89afa021552e98ab09c70ee61bf46a3038"
+    }
+  },
+  "scope": "Sixteen team-authored synthetic text controls in four languages, eight payable and eight holds. Measures decisions and full HTTPS request-to-response latency. Invoice PDF reading, extraction and competition scoring are outside the test.",
+  "labels_sent_to_hosted_providers": false,
+  "cohort_sha256": "d55c2d8c4354ecc0754ab220ec110d89afa021552e98ab09c70ee61bf46a3038",
+  "public_synthetic_cases": 16,
+  "issuer_count": 4,
+  "timings": {
+    "gemini_4_carbon": {
+      "median_s": 3.22,
+      "p95_nearest_rank_s": 4.719,
+      "boundary": "HTTPS request through complete provider response"
+    },
+    "gemini_decision_1": {
+      "median_s": 0.250616,
+      "p95_nearest_rank_s": 0.384838,
+      "boundary": "HTTPS request through complete provider response"
+    }
+  },
+  "probability_scores": {
+    "gemini_decision_1": {
+      "cases_with_probabilities": 16,
+      "brier_score": 0.002073895215520098
+    }
+  },
+  "model_scores": {
+    "gemini_4_carbon": {
+      "cases": 16,
+      "correct": 16,
+      "invalid": 0,
+      "by_class": {
+        "hold": {
+          "count": 8,
+          "correct": 8
+        },
+        "pay": {
+          "count": 8,
+          "correct": 8
+        }
+      },
+      "balanced_accuracy": 1.0,
+      "counterfactual_pairs": 8,
+      "both_correct": 8,
+      "by_language": {
+        "de": {
+          "cases": 4,
+          "correct": 4
+        },
+        "it": {
+          "cases": 4,
+          "correct": 4
+        },
+        "en": {
+          "cases": 4,
+          "correct": 4
+        },
+        "fr": {
+          "cases": 4,
+          "correct": 4
+        }
+      }
+    },
+    "gemini_decision_1": {
+      "cases": 16,
+      "correct": 16,
+      "invalid": 0,
+      "by_class": {
+        "hold": {
+          "count": 8,
+          "correct": 8
+        },
+        "pay": {
+          "count": 8,
+          "correct": 8
+        }
+      },
+      "balanced_accuracy": 1.0,
+      "counterfactual_pairs": 8,
+      "both_correct": 8,
+      "by_language": {
+        "de": {
+          "cases": 4,
+          "correct": 4
+        },
+        "it": {
+          "cases": 4,
+          "correct": 4
+        },
+        "en": {
+          "cases": 4,
+          "correct": 4
+        },
+        "fr": {
+          "cases": 4,
+          "correct": 4
+        }
+      }
+    }
+  },
+  "pairwise": [
+    {
+      "models": [
+        "gemini_4_carbon",
+        "gemini_decision_1"
+      ],
+      "cases": 16,
+      "same_valid_answer": 16,
+      "both_invalid": 0,
+      "both_correct": 16,
+      "only_first_correct": 0,
+      "only_second_correct": 0,
+      "neither_correct": 0
+    }
+  ]
+}
