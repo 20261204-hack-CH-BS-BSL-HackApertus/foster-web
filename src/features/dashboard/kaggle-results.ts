@@ -1,4 +1,8 @@
 import aggregate from "../../../public/evidence/kaggle/submissions.json" with { type: "json" };
+import provenance from "../../../public/evidence/kaggle/wave-provenance.json" with { type: "json" };
+
+export const waveProvenanceUrl = "/evidence/kaggle/wave-provenance.json";
+export const waveProvenance = provenance;
 
 export type KaggleLeaderboardObservation = {
   score: string;
@@ -24,9 +28,32 @@ export type KaggleResults = {
   public_leaderboard: KaggleLeaderboardObservation;
   private_leaderboard: KaggleLeaderboardObservation | null;
   submissions: KaggleSubmission[];
+  ranked_submission_ref?: number;
 };
 
-export const kaggleResults: KaggleResults = aggregate;
+export function withWaveAttribution(board: KaggleResults, source: typeof provenance): KaggleResults {
+  const matches = source.on_time.filter(wave => board.submissions.some(entry =>
+    entry.ref === wave.ref && Date.parse(entry.submitted_utc) === Date.parse(wave.accepted_utc)
+    && entry.public_score === wave.public_score && entry.private_score === wave.private_score));
+  const byRef = new Map(matches.map(wave => [wave.ref, wave]));
+  const ranked = byRef.get(source.ranked_submission_ref);
+  return {
+    ...board,
+    submissions: board.submissions.map(entry => ({ ...entry, method: byRef.get(entry.ref)?.method ?? entry.method })),
+    ranked_submission_ref: ranked && ranked.public_score === board.public_leaderboard.score
+      && ranked.private_score === board.private_leaderboard?.score ? ranked.ref : undefined,
+  };
+}
+
+export const kaggleResults = withWaveAttribution(aggregate, provenance);
+
+const waves = {
+  en: { wave1: "Wave 1 · hybrid OCR and registry checks", wave2: "Wave 2 · revised UID and Swiss VAT checks", wave3: "Wave 3 · invoice-number recovery and 14 payment checks" },
+  es: { wave1: "Ola 1 · OCR híbrido y comprobaciones de registros", wave2: "Ola 2 · revisión de los controles del UID y del IVA suizo", wave3: "Ola 3 · recuperación de números de factura y 14 controles de pago" },
+  de: { wave1: "Welle 1 · hybride Texterkennung und Registerprüfung", wave2: "Welle 2 · überarbeitete UID- und Schweizer MWST-Prüfungen", wave3: "Welle 3 · Rekonstruktion von Rechnungsnummern und 14 Zahlungsprüfungen" },
+  fr: { wave1: "Vague 1 · OCR hybride et vérification des registres", wave2: "Vague 2 · révision des contrôles de l’IDE et de la TVA suisse", wave3: "Vague 3 · récupération des numéros de facture et 14 contrôles de paiement" },
+  it: { wave1: "Ondata 1 · OCR ibrido e verifiche dei registri", wave2: "Ondata 2 · revisione dei controlli dell’IDI e dell’IVA svizzera", wave3: "Ondata 3 · recupero dei numeri di fattura e 14 controlli di pagamento" },
+};
 
 const methods = {
   en: { original8: "Original Apertus 8B", focused8: "Apertus 8B · printed-field extraction", raw70: "Apertus 8B extraction · raw 70B decisions", fosterOne: "Foster-One · trained Apertus 8B decision head", unverifiedTeam: "Official team entry · method unverified" },
@@ -37,6 +64,7 @@ const methods = {
 };
 
 export function kaggleMethodName(locale: keyof typeof methods, method: string): string {
+  if (Object.hasOwn(waves[locale], method)) return waves[locale][method as keyof typeof waves.en];
   const names = methods[locale];
   return Object.hasOwn(names, method) ? names[method as keyof typeof names] : method;
 }
