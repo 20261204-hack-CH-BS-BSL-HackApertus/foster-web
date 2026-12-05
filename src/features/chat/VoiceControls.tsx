@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ClipDiarization from "./ClipDiarization";
+import LiveSpeakers from "./LiveSpeakers";
 
 type Locale = "en" | "es" | "de" | "fr" | "it";
 type MicState = "ready" | "checking" | "install" | "installing" | "listening" | "muting" | "unavailable";
@@ -57,6 +58,8 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
   const [status, setStatus] = useState<VoiceStatus>();
   const [speaking, setSpeaking] = useState(false);
   const [clipRecording, setClipRecording] = useState(false);
+  const [liveRecording, setLiveRecording] = useState(false);
+  const [localPackReady, setLocalPackReady] = useState(false);
   const [voice, setVoice] = useState<SpeechSynthesisVoice>();
   const recorder = useRef<Recognition | null>(null);
   const playback = useRef<SpeechSynthesisUtterance | null>(null);
@@ -75,10 +78,19 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
     refresh();
     synth?.addEventListener("voiceschanged", refresh);
     const supported = Boolean(localRecognizer());
+    const recognizer = localRecognizer();
+    let currentLocale = true;
+    setLocalPackReady(false);
+    if (recognizer?.available) {
+      void recognizer.available({ langs: [labels.lang], processLocally: true })
+        .then((availability) => { if (currentLocale) setLocalPackReady(availability === "available"); })
+        .catch(() => { if (currentLocale) setLocalPackReady(false); });
+    }
     setMic(supported ? "ready" : "unavailable");
     setStatus(supported ? undefined : "unsupported");
     setSpeaking(false);
     return () => {
+      currentLocale = false;
       generation.current++;
       const current = recorder.current;
       recorder.current = null;
@@ -92,11 +104,11 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
     };
   }, [labels.lang]);
 
-  function listen(source: RecognitionSource) {
+  function listen(source: RecognitionSource, continuous = false) {
     const recognition = new source();
     recognition.processLocally = true;
     recognition.lang = labels.lang;
-    recognition.continuous = false;
+    recognition.continuous = continuous;
     recognition.interimResults = true;
     recorder.current = recognition;
     let delivered = 0;
@@ -144,6 +156,7 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
         const installed = await source.install?.(options);
         if (attempt !== generation.current) return;
         setMic(installed ? "ready" : "install");
+        setLocalPackReady(Boolean(installed));
         if (!installed) setStatus("failed");
         return;
       }
@@ -197,13 +210,25 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
   const micLabel = recording ? labels.mute : mic === "install" ? labels.install : busy ? labels.busy : labels.mic;
   return (
     <div className="chat-voice-controls">
-      <button type="button" onClick={toggleMic} title={micLabel} aria-pressed={recording} disabled={clipRecording || busy || mic === "unavailable"}>{micLabel}</button>
+      <button type="button" onClick={toggleMic} title={micLabel} aria-pressed={recording} disabled={liveRecording || clipRecording || busy || mic === "unavailable"}>{micLabel}</button>
       {voice && (answer.trim() || speaking) && (
         <button type="button" onClick={togglePlayback} title={speaking ? labels.stop : labels.read}
-          aria-pressed={speaking} disabled={recording || clipRecording}>{speaking ? labels.stop : labels.read}</button>
+          aria-pressed={speaking} disabled={liveRecording || recording || clipRecording}>{speaking ? labels.stop : labels.read}</button>
       )}
       <small role="status">{status ? labels[status] : recording ? labels.listening : ""}</small>
-      <ClipDiarization locale={locale} micBusy={busy || recording || speaking} onMicBusy={setClipRecording} />
+      <ClipDiarization locale={locale} micBusy={liveRecording || busy || recording || speaking} onMicBusy={setClipRecording} />
+      <LiveSpeakers key={locale} locale={locale} disabled={clipRecording || busy || recording || speaking}
+        onBusy={setLiveRecording} allowDictation={localPackReady}
+        startDictation={() => {
+          const source = localRecognizer();
+          if (!source || recorder.current) return;
+          try { listen(source, true); }
+          catch { recorder.current = null; setStatus("failed"); setMic("ready"); }
+        }}
+        stopDictation={() => {
+          const recognition = recorder.current;
+          if (recognition) recognition.stop();
+        }} />
     </div>
   );
 }
