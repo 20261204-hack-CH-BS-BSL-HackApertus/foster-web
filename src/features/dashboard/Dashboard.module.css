@@ -84,6 +84,7 @@
 }
 @media (max-width: 32rem) {
   .dashboard { padding-inline: .8rem; }
+  .heading h1 { hyphens: auto; overflow-wrap: anywhere; }
   .experiments summary, .trace dl > div { column-gap: .4rem; }
   .experiments summary b { max-width: 8rem; }
   .legend { flex-wrap: wrap; }
