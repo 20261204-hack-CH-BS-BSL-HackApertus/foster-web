@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       try {
         trace('started');
         const {topic,caseId,view} = selectEvidence(input.messages);
-        const evidence = lookupEvidence(topic, input.locale, caseId, view);
+        const evidence = await lookupEvidence(topic, input.locale, caseId, view);
         send({type:'evidence',evidence}); trace('completed');
         step = 'apertus';
         if (!config) { send({type:'error',code:'provider_unavailable'}); return; }

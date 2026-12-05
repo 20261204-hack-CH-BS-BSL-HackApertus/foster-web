@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import organizerT4 from "../../../public/evidence/decision-controls/organizer-t4.json" with { type: "json" };
 import organizerPdf from "../../../public/evidence/organizer-pdf/score.json" with { type: "json" };
+import supplierAssessment from "../../../public/evidence/supplier-holdout/assessment.json" with { type: "json" };
+import { supplierAssessmentCard } from "./supplier-evidence.ts";
 import kaggle from "../../../public/evidence/kaggle/public-score.json" with { type: "json" };
 import { officialPdfCard, organizerT4Card, publicScoreCard } from "./evidence-copy.ts";
 import { isChatEvent, isEvidenceSource } from "./protocol.ts";
@@ -27,6 +29,14 @@ test("questions in all supported locales select their measured sources", () => {
     ["Wie lautet die offizielle Auswertung der acht Veranstalter-PDFs?", "benchmark", "organizer-pdf"],
     ["Quel est le score des PDF annotés de l’organisateur ?", "benchmark", "organizer-pdf"],
     ["Qual è il punteggio sui PDF etichettati dell’organizzatore?", "benchmark", "organizer-pdf"],
+    ["Did the baseline or challenger do better on the 24-supplier PDF holdout? Was this a second Kaggle submission?", "benchmark", "supplier-holdout"],
+    ["¿Qué mostró la ablación de los PDF de 24 proveedores?", "benchmark", "supplier-holdout"],
+    ["Wie änderten sich die Ergebnisse im erneuten Lauf mit den 24 Lieferanten?", "benchmark", "supplier-holdout"],
+    ["Pourquoi le test prospectif sur vingt-quatre fournisseurs reste-t-il non concluant ?", "benchmark", "supplier-holdout"],
+    ["Confronta la variante candidata con la baseline sui PDF di 24 fornitori", "benchmark", "supplier-holdout"],
+    ["How did the PDF challenger perform?", "benchmark", "supplier-holdout"],
+    ["Quelle est la conclusion de la nouvelle exécution sur les PDF ?", "benchmark", "supplier-holdout"],
+    ["How many suppliers are in the dataset?", "dataset", undefined],
     ["What was our competition score?", "benchmark", "kaggle-public"],
     ["What is our publicly recorded Kaggle score and rank?", "benchmark", "kaggle-public"],
     ["What did the H200 adapter do for our Kaggle project?", "benchmark", "native"],
@@ -34,12 +44,15 @@ test("questions in all supported locales select their measured sources", () => {
     ["Wann wurde unser Kaggle-Rang abgerufen?", "benchmark", "kaggle-public"],
     ["Comparez le classement public Kaggle et les huit PDF annotés de l’organisateur", "benchmark", "kaggle-comparison"],
     ["Qual è il punteggio nella classifica pubblica della nostra squadra?", "benchmark", "kaggle-public"],
+    ["Compare the public Kaggle score with the rerun of the eight labeled organizer PDFs", "benchmark", "kaggle-comparison"],
+    ["What did the rerun of the eight labeled organizer PDFs show?", "benchmark", "organizer-pdf"],
     ["Compare our Kaggle public score with the eight controls", "benchmark", "kaggle-comparison"],
     ["/benchmark", "benchmark", "organizer-pdf"],
     ["What happened on the two team-authored PDF invoices?", "benchmark", "pdf"],
   ]) {
-    assert.deepEqual(selectEvidence([{ role: "user", content: question }]), { topic, view });
+    assert.deepEqual(selectEvidence([{ role: "user", content: question }]), view ? { topic, view } : { topic });
   }
+  assert.deepEqual(selectEvidence([{ role: "user", content: "24-supplier holdout" }, { role: "user", content: "Why was that inconclusive?" }]), { topic: "benchmark", view: "supplier-holdout" });
   assert.deepEqual(selectEvidence([{ role: "user", content: "Gemini" }, { role: "user", content: "What was the result?" }]), { topic: "benchmark", view: "hosted" });
 });
 
@@ -112,7 +125,33 @@ test("public leaderboard and labeled control projections preserve independent me
   }
 });
 
-test("evidence events accept the ten published sources and reject substitutions", () => {
+test("supplier holdout cards show observed gains and failed release criteria separately in each language", () => {
+  assert.equal(supplierAssessment.assessment.outcome, "inconclusive");
+  assert.equal(supplierAssessment.assessment.bootstrap_replicates, 0);
+  assert.equal(supplierAssessment.assessment.submitted_to_kaggle, false);
+  const decisions = {en:["Inconclusive","No"],es:["No concluyente","No"],de:["Nicht eindeutig","Nein"],fr:["Non concluant","Non"],it:["Inconcludente","No"]};
+  for (const locale of ["en", "es", "de", "fr", "it"]) {
+    const card = supplierAssessmentCard(locale, supplierAssessment);
+    const number = new Intl.NumberFormat(locale, {maximumFractionDigits:8});
+    const pair = (baseline, challenger) => `${number.format(baseline)} → ${number.format(challenger)}`;
+    assert.equal(card.id, "supplier-holdout");
+    assert.equal(card.kind, "benchmark");
+    assert.equal(card.source.url, "/evidence/supplier-holdout/assessment.json");
+    assert.equal(isChatEvent({type:"evidence", evidence:card}), true);
+    assert.deepEqual(card.rows.slice(1,-1).map(row => row.value), [
+      "24 / 24", "3 / 21", pair(0.7060897435897436, 0.7493589743589744), pair(0.5, 0.5),
+      pair(0.3530448717948718, 0.3746794871794872), `${number.format(0.021634615384615363)} / ${number.format(0.025)}`,
+      "0 / 24 → 0 / 24", "24 / 24 → 24 / 24", "0 → 6", "0 → 1", "13 → 18", "3 / 5", "0",
+    ]);
+    assert.equal(new Set(card.rows.map(row => row.label)).size, card.rows.length);
+    assert.match(card.rows.at(-1).label, /Kaggle/i);
+    assert(card.note.length > 40);
+    assert.deepEqual([card.rows[0].value,card.rows.at(-1).value], decisions[locale]);
+  }
+
+});
+
+test("evidence events accept the eleven published sources and reject substitutions", () => {
   function evidenceEvent(url) {
     return { type: "evidence", evidence: { id: "control", kind: "benchmark", title: "Measured", rows: [], source: { title: "Open", url }, note: "Test" } };
   }
@@ -123,6 +162,7 @@ test("evidence events accept the ten published sources and reject substitutions"
     "/evidence/decision-controls/organizer-t4.json",
     "/evidence/organizer-preparation/manifest.json",
     "/evidence/organizer-pdf/score.json", "/evidence/kaggle/public-score.json",
+    "/evidence/supplier-holdout/assessment.json",
   ];
   for (const url of sources) {
     assert.equal(isEvidenceSource(url), true);

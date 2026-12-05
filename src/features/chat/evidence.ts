@@ -14,7 +14,7 @@ const receiptRoot = "/evidence/598c1a8";
 const row = (label: string, value: number | string) => ({ label, value: String(value) });
 
 type ImageBenchmark = "pdf" | "grounding";
-export type EvidenceView = ImageBenchmark | Study | "organizer-pdf" | "kaggle-public" | "kaggle-comparison";
+export type EvidenceView = ImageBenchmark | Study | "organizer-pdf" | "kaggle-public" | "kaggle-comparison" | "supplier-holdout";
 
 function imageBenchmark(view: ImageBenchmark, locale: Locale): Evidence {
   const c = imageEvidenceCopy[locale];
@@ -47,12 +47,19 @@ function imageBenchmark(view: ImageBenchmark, locale: Locale): Evidence {
   };
 }
 
-export function lookupEvidence(topic: Evidence["kind"], locale: Locale, caseId?: string, view?: EvidenceView): Evidence {
+export async function lookupEvidence(topic: Evidence["kind"], locale: Locale, caseId?: string, view?: EvidenceView): Promise<Evidence> {
   const c = evidenceCopy[locale];
   if (!c || (caseId !== undefined && topic !== "case")) {
     throw new RangeError("Invalid evidence request.");
   }
   if (view === "preparation" && topic === "dataset") return studyEvidence(view, locale);
+  if (view === "supplier-holdout" && topic === "benchmark") {
+    const [{ supplierAssessmentCard }, { default: assessment }] = await Promise.all([
+      import("./supplier-evidence"),
+      import("../../../public/evidence/supplier-holdout/assessment.json"),
+    ]);
+    return supplierAssessmentCard(locale, assessment);
+  }
   if ((view === "kaggle-public" || view === "kaggle-comparison") && topic === "benchmark") {
     return publicScoreCard(locale, publicScore, view === "kaggle-comparison" ? officialPdf : undefined);
   }

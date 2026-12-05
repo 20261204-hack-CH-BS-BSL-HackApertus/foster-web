@@ -9,6 +9,16 @@ function select(question: string): Selection | undefined {
   const text = question.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
   const caseId = evidenceCases.find(id => text.includes(id)) ?? Object.entries(caseNumbers).find(([number]) => text.includes(number))?.[1];
   if (caseId) return {topic:'case',caseId};
+  const supplier = /supplier|vendor|proveedor|lieferant|fournisseur|fornitor/.test(text);
+  const count24 = /\b(?:24|twenty[ -]four|veinticuatro|vierundzwanzig|vingt[ -]quatre|ventiquattro)\b/.test(text);
+  const heldOut = /hold[ -]?out|held[ -]?out|prospecti|reservad|reserves?|riservat|zuruckgehalt|abgetrennt|unbenutzt/.test(text);
+  const challenger = /challenger|ablation|ablacion|ablazione|retador|variante|candidat|kandidat|herausforder/.test(text);
+  const rerun = /re[ -]?run|retest|nueva ejecucion|nueva prueba|repeticion|neulauf|erneute[rnms]? (?:lauf|auswertung|prufung)|nouvel essai|nouvelle execution|riesecuzione|nuova esecuzione/.test(text);
+  const pdf = /\bpdfs?\b/.test(text);
+  const eightControls = /\b(?:eight|ocho|acht|huit|otto|8)\b/.test(text);
+  if ((supplier && (count24 || heldOut || challenger || rerun)) || (challenger && count24) || (pdf && !eightControls && (challenger || rerun))) {
+    return {topic:'benchmark',view:'supplier-holdout'};
+  }
   const leaderboard = /\bleaderboard\b|clasificacion publica|tabla de posiciones|offentliche rangliste|classement public|classifica pubblica/.test(text);
   const standing = /score|rank|standing|result|puntuacion|puesto|posicion|punto|rang|platz|wertung|punkt|rangliste|classifica|classement|punteggio|posizione|comp[ae]|vergleich|publi|offentlich/.test(text);
   const kaggle = leaderboard || /\bkaggle\b/.test(text) && (standing || /^kaggle[ ?!.]*$/.test(text));
