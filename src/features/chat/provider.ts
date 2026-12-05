@@ -51,7 +51,7 @@ export async function generateReply(config: Provider, request: ChatRequest, evid
       if (buffer.length > 32768) throw new ModelError('invalid_response');
       for (const line of lines) { receive(line); if (complete) break; }
     }
-    if (!stopped) throw new ModelError('invalid_response');
+    if (!stopped || !complete) throw new ModelError('invalid_response');
     if (!output.trim()) throw new ModelError('empty_answer');
   } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
 }
