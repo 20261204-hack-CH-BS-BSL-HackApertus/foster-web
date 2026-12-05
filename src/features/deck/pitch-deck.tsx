@@ -9,7 +9,7 @@ import styles from "./deck.module.css";
 
 const sponsorBrief = "https://github.com/HackApertus/basel-artificialy/blob/78fedf6778571e2060b3d35bcb26f5ce3eb8d0e4/challenge_description.md";
 const evidenceRoot = "/deck/202612051000/evidence";
-const sources = [sponsorBrief, evidenceRoot + "?experiment=dataset", evidenceRoot + "?experiment=decisions", "/evidence/organizer-pdf/score.json", sponsorBrief];
+const sources = [sponsorBrief, evidenceRoot + "?experiment=dataset", evidenceRoot + "?experiment=decisions", "/evidence/organizer-pdf/score.json", "/evidence/kaggle/public-score.json"];
 const slideCount = englishDeck.slides.length;
 
 function readSlide() {

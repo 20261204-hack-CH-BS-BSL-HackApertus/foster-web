@@ -77,15 +77,15 @@ export const englishDeck: DeckCopy = {
       note: "Foster released 0/4 payable invoices and correctly held 4/4. This score covers the labeled controls. Kaggle evaluates a separate hidden test set.",
     },
     {
-      short: "Pilot",
-      title: "Test Foster with an accounts-payable team",
-      body: "We are seeking a supervised on-premises pilot. Reviewers can inspect field evidence and resolve ambiguous supplier matches before a payment decision.",
+      short: "Public leaderboard",
+      title: "Foster scored 0.32604 on Kaggle",
+      body: "Kaggle scored our predictions on the hidden public portion of the competition test set. We are seeking an accounts-payable team to replay invoice decisions in a supervised on-premises pilot.",
       items: [
-        { value: "01", label: "Replay held-out supplier PDFs inside the customer network" },
-        { value: "02", label: "Track incorrect releases and holds for each language" },
-        { value: "03", label: "Compare the weighted field score and balanced decision accuracy" },
+        { value: "0.32604", label: "Public score" },
+        { value: "8/8", label: "Public rank / ranked teams" },
+        { value: "200", label: "Test predictions submitted" },
       ],
-      note: "Kaggle scores printed-field extraction and payment decisions together. The figures in this pitch are internal measurements.",
+      note: "Kaggle public leaderboard, observed 5 December 2026 at 06:23:28 UTC. Final standings depend on the private test split.",
     },
   ],
 };
