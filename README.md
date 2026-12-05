@@ -7,8 +7,29 @@ Foster is a five-language Next.js workspace for reviewing invoice evidence. The 
 Use the repository root as the Docker build context. Builder dependencies come from the pinned Bun lockfile. The final image contains standalone Next.js behind a Bun WebSocket gateway. Terminate HTTPS at the ingress and route to container port 3000. Demo sessions use secure cookies.
 
 ```sh
-docker build -t foster-web .
-docker run --rm --env-file .env -p 3000:3000 foster-web
+test -e .env || (umask 077 && cp .env.example .env)
+docker compose -f docker-compose.yml up --build --detach --wait
+docker compose -f docker-compose.yml port foster-web 3000
+docker compose -f docker-compose.yml down
+```
+
+The Compose definition is for local development only. Production uses the Azure Container Apps configuration in the team IaC repository. Its default placeholders disable calls to Keera and the private diarization and review services. Replace them only with authorized development credentials and origins.
+
+### Apple Container
+
+Apple Container can run the immutable Linux AMD64 image built and verified in the team Azure Ubuntu environment. Authenticate to the private team registry with a read-only identity and pull the exact image. Apple silicon requires Rosetta. The command syntax was checked against the installed Apple Container 1.0.0 (`ee848e3`). Use a supported patched release before supplying real credentials because later releases include environment-inheritance and TCP-forwarding fixes.
+
+```sh
+container system start
+FOSTER_WEB_IMAGE='acrapertus8e27a79552.azurecr.io/foster/web@sha256:abb8eaf4086a6cd372ba0b0eac705a14d3e76d81c0f25cc8c27f6f80f705d401'
+container image pull --platform linux/amd64 "$FOSTER_WEB_IMAGE"
+container run --detach --rm --name foster-web-release \
+  --platform linux/amd64 --rosetta --cpus 2 --memory 1G --cap-drop ALL \
+  --env-file .env --publish "127.0.0.1:${FOSTER_WEB_PORT:-3000}:3000" \
+  "$FOSTER_WEB_IMAGE"
+curl --retry 10 --retry-connrefused --retry-delay 1 -fsS \
+  "http://127.0.0.1:${FOSTER_WEB_PORT:-3000}/" >/dev/null
+container stop foster-web-release
 ```
 
 Supply the following runtime values through the deployment secret store. Keep private env files outside version control.

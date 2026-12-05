@@ -1,0 +1,47 @@
+services:
+  foster-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: "foster-web:${FOSTER_WEB_IMAGE_TAG:-dev}"
+    environment:
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      NEXT_INTERNAL_HOST: "${NEXT_INTERNAL_HOST:-127.0.0.1}"
+      NEXT_INTERNAL_PORT: "${NEXT_INTERNAL_PORT:-3100}"
+      NODE_ENV: "${NODE_ENV:-production}"
+      NEXT_TELEMETRY_DISABLED: "${NEXT_TELEMETRY_DISABLED:-1}"
+      FOSTER_SESSION_SECRET: "${FOSTER_SESSION_SECRET:?Set a local signing placeholder in .env}"
+      KEERA_BASE_URL: "${KEERA_BASE_URL:-https://example.invalid/api/v1}"
+      KEERA_MODEL: "${KEERA_MODEL:-apertus-v1-5-8b}"
+      KEERA_API_KEY: "${KEERA_API_KEY:-changeme}"
+      FOSTER_DIARIZATION_ORIGIN: "${FOSTER_DIARIZATION_ORIGIN:-}"
+      FOSTER_DIARIZATION_TOKEN: "${FOSTER_DIARIZATION_TOKEN:-changeme}"
+      FOSTER_REVIEW_ORIGIN: "${FOSTER_REVIEW_ORIGIN:-}"
+      FOSTER_REVIEW_AGENT_TOKEN: "${FOSTER_REVIEW_AGENT_TOKEN:-changeme}"
+    ports:
+      - "127.0.0.1:${FOSTER_WEB_PORT:-3000}:3000"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(response=>process.exit(response.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
