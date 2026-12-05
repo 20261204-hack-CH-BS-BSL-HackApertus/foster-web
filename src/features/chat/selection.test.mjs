@@ -83,6 +83,13 @@ test("public leaderboard and labeled control projections preserve independent me
   assert.equal(leaderboard.href, "https://www.kaggle.com/competitions/hackapertus-artificialy/leaderboard");
   assert.match(leaderboard.pathname, /^\/competitions\/[^/]+\/leaderboard\/?$/);
   if (kaggle.labeled_controls_url !== undefined) assert.equal(kaggle.labeled_controls_url, "/evidence/organizer-pdf/score.json");
+  const predictions = {
+    en: ["Labeled PDFs · predicted payments", "Labeled PDFs · predicted holds", "held 8 of 8", "4 matched"],
+    es: ["PDF etiquetados · pagos autorizados por el modelo", "PDF etiquetados · pagos retenidos por el modelo", "retuvo 8 de 8", "4 debían"],
+    de: ["Beschriftete PDFs · vom Modell freigegeben", "Beschriftete PDFs · vom Modell zurückgehalten", "hielt 8 von 8 zurück", "Bei 4"],
+    fr: ["PDF annotés · paiements autorisés par le modèle", "PDF annotés · paiements retenus par le modèle", "a retenu 8 paiements sur 8", "4 devaient"],
+    it: ["PDF etichettati · pagamenti autorizzati dal modello", "PDF etichettati · pagamenti sospesi dal modello", "ne ha sospesi 8 su 8", "4 richiedevano"],
+  };
   for (const locale of ["en","es","de","fr","it"]) {
     const single = publicScoreCard(locale, kaggle);
     const paired = publicScoreCard(locale, kaggle, organizerPdf);
@@ -97,7 +104,11 @@ test("public leaderboard and labeled control projections preserve independent me
       else assert.equal(card.rows[2].value, kaggle.ranked_teams == null ? String(kaggle.rank) : `${kaggle.rank} / ${kaggle.ranked_teams}`);
     }
     assert.equal(single.rows.length, 4);
-    assert.deepEqual(paired.rows.slice(4).map(row => row.value), ["8", new Intl.NumberFormat(locale, { maximumFractionDigits:6 }).format(organizerPdf.metrics.product), "0 / 8"]);
+    assert.deepEqual(paired.rows.slice(4).map(row => row.value), ["8", new Intl.NumberFormat(locale, { maximumFractionDigits:6 }).format(organizerPdf.metrics.product), "0 / 8", "8 / 8"]);
+    const [paid, held, heldClaim, correctlyHeld] = predictions[locale];
+    assert.deepEqual(paired.rows.slice(-2), [{label:paid,value:"0 / 8"}, {label:held,value:"8 / 8"}]);
+    assert(paired.note.includes(heldClaim) && paired.note.includes(correctlyHeld));
+    assert.equal(single.rows.some(row => row.label === paid || row.label === held), false);
   }
 });
 
