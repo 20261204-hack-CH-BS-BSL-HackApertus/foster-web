@@ -19,23 +19,28 @@ Supply the following runtime values through the deployment secret store. Keep pr
 | `KEERA_BASE_URL` | `https://gateway.keera.ch/api/v1` |
 | `KEERA_API_KEY` | The authorized team Keera credential |
 | `KEERA_MODEL` | `apertus-v1-5-8b` (default) or `apertus-v1-5-70b` |
-| `FOSTER_DIARIZATION_ORIGIN` | Optional internal HTTPS origin for the private Nemotron service |
+| `FOSTER_DIARIZATION_ORIGIN` | Optional internal HTTPS origin for Foster’s private speaker and transcription service |
 | `FOSTER_DIARIZATION_TOKEN` | Bearer credential shared only with the configured private service |
 | `FOSTER_REVIEW_ORIGIN` | Internal HTTPS origin of the Foster review Container App |
 | `FOSTER_REVIEW_AGENT_TOKEN` | Private bearer used by the web service when recording an Apertus proposal |
 
 The live interface and the private model keep short-lived stream state in memory. Use one replica of each service for this deployment. A scaled deployment needs sticky routing or shared stream ownership.
 
-Select an invoice CSV in the workspace to review and export decisions in the browser. The companion uses the question, recent conversation and published demonstration evidence with the configured provider. An available on-device browser speech pack enables local dictation. The speaker-analysis control accepts an explicitly recorded clip. When the private service advertises streaming capability, the reviewer can separately opt in to live speaker turns. Capture stops at 30 seconds or after five seconds of silence. The timeline can show overlapping anonymous voices from the current stream. The browser sends ordered PCM frames over a signed same-origin WebSocket. When the socket cannot open, HTTPS handles the stream. A running session is never replayed across transports. Optional on-device dictation produces an editable message.
+Select an invoice CSV in the workspace to review and export decisions in the browser. The companion uses the question, recent conversation and published demonstration evidence with the configured provider.
+
+In chat, **Dictate** uses the browser’s on-device recognizer when a language pack is available. Open **Live speaker labels** and start a session to see anonymous speaker intervals, including overlapping voices. Capture ends after 30 seconds, including time spent muted, or after five seconds of unmuted silence. Mute disables the microphone track and sends silence until the reviewer resumes it. The browser sends ordered audio frames over a signed same-origin WebSocket. It can select HTTPS if the initial socket cannot open.
+
+To turn speech into a tool request, select the private transcription option before starting a live session. The control appears when the configured service advertises transcription. Foster sends the audio to that private service, displays interim words, and puts the final text in the editable chat draft. Choose **Send** to submit the text to the companion and see its tool trace and evidence. Each new private transcription session requires a fresh opt-in. The clip-analysis control also accepts a separately recorded clip.
 
 The trace tab keeps a separate, session-scoped review history for each of the eight public invoice fixtures. A reviewer can request an Apertus proposal, add guidance, then verify the resulting revision. The private review service persists the event stream. The one-minute demonstration is available at `/demo/foster-demo.mp4`.
 
 ## Verification
 
-In the Ubuntu build sandbox, run the browser-independent invoice tests with Node 24.
+In the Ubuntu build sandbox, run the invoice and companion tests with Node 24 and the streamed-provider controls with Bun.
 
 ```sh
-node --experimental-strip-types --test src/features/dashboard/explorer/*.test.mjs
+node --experimental-strip-types --test src/features/dashboard/explorer/*.test.mjs src/features/chat/*.test.mjs
+bun src/features/chat/provider.integration.mjs
 ```
 
 Open the HTTPS app to exercise demo sign-in, interactive receipts, CSV review, chat, sign-out and PWA installation. The installed app has a public offline screen. The pitch supports keyboard navigation, slide links and printing.
