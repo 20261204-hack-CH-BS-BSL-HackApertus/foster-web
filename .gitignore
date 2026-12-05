@@ -32,6 +32,12 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.staging
 
 # vercel
 .vercel
@@ -46,6 +52,7 @@ next-env.d.ts
 *.pfx
 *.jks
 *.keystore
+credentials.json
 credentials*.json
 service-account*.json
 gha-creds-*.json
@@ -64,3 +71,14 @@ keystore/
 private/
 .runtime/
 !.env.example
+
+# Source maps and Terraform hygiene
+*.map
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!.tfvars.example
+!*.tfvars.example
