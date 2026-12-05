@@ -63,6 +63,7 @@ export type DeckVisuals = {
     publicLegend: string;
     privateLegend: string;
     deadlineLabel: string;
+    rankedEntry: string;
     stepLabels: [string, string, string, string, string];
   };
 };
@@ -112,8 +113,8 @@ export const englishDeck: DeckCopy = {
   visuals: {
     slide1: {
       ariaLabel:
-        "End-to-end sovereign invoice pipeline: PDF and Swiss QR SPC-0200 flow into Hybrid OCR with bounding boxes, Sovereign Apertus v1.5 8B and 70B with 14 Elsinore SQLite and Swiss VAT controls, and an audited PAY or DO_NOT_PAY decision with human review.",
-      caption: "End-to-end sovereign audit pipeline with synthetic Swiss QR-bill schematic.",
+        "Foster describes a design that reads PDFs and Swiss QR bills with hybrid OCR. Apertus v1.5 8B reads the fields, with optional 70B review. Fourteen ledger and Swiss VAT checks inform the operator’s payment decision.",
+      caption: "Foster’s design for reviewing a Swiss QR bill includes optional 70B review and an operator’s payment decision.",
       invoiceTitle: "Synthetic invoice",
       qrBadge: "Swiss QR · SPC-0200",
       stage1: "1 · PDF + Swiss QR",
@@ -121,7 +122,7 @@ export const englishDeck: DeckCopy = {
       stage2: "2 · Hybrid OCR",
       stage2Sub: "Bounding boxes + QR payload",
       stage3: "3 · Sovereign Apertus v1.5",
-      stage3Sub: "8B + 70B · 14 SQLite / CH-VAT controls",
+      stage3Sub: "8B · optional 70B review · 14 checks",
       stage4: "4 · Audited decision",
       humanReview: "PAY / DO_NOT_PAY + human review",
     },
@@ -151,7 +152,7 @@ export const englishDeck: DeckCopy = {
       barGemini: "Gemini 4 Carbon / Decision 1",
       barFoster: "Foster-One (BF16 + 4,097)",
       barBase: "Apertus v1.5 8B base",
-      barT4: "T4 NF4 organizer adapter",
+      barT4: "T4 NF4 with decision head",
     },
     slide4: {
       ariaLabel:
@@ -166,11 +167,12 @@ export const englishDeck: DeckCopy = {
     },
     slide5: {
       ariaLabel:
-        "Official Kaggle pre-deadline score trajectory across 5 submissions on 200 test invoices: 0.32604 baseline, 0.35982 field extraction, 0.43988 Wave 1, 0.63997 Wave 2, and 0.85627 public / 0.81619 private in Wave 3 (#59392959).",
-      caption: "Official pre-deadline trajectory across 5 Kaggle submissions (200 test invoices).",
+        "Kaggle accepted five Foster submissions before the deadline. Their public scores were 0.32604, 0.35982, 0.43988, 0.63997 and 0.85627. The final private score was 0.81619. Submission #59392959 ranked 8th of 8. The team calls it Wave 3.",
+      caption: "The times show when Kaggle accepted each entry. The public and private standings were recorded after closing at 13:31:41 UTC.",
       publicLegend: "Public score",
       privateLegend: "Private score",
       deadlineLabel: "13:30Z deadline",
+      rankedEntry: "Ranked entry #59392959 · 8/8",
       stepLabels: ["Baseline", "Fields", "Wave 1", "Wave 2", "Wave 3"],
     },
   },
@@ -200,13 +202,13 @@ export const englishDeck: DeckCopy = {
     {
       short: "Decision benchmark",
       title: "Foster-One caught one more hold overall",
-      body: "On an NVIDIA H200, we fitted a 4,097-parameter adapter to frozen BF16 Apertus using 32 synthetic cases. We tested on 16 other cases from four different issuers.",
+      body: "On an NVIDIA H200, we trained a 4,097-parameter decision head on 32 synthetic cases and kept Apertus 8B’s BF16 weights fixed. We tested on 16 other cases from four different issuers.",
       items: [
         { value: "10/16", label: "Apertus v1.5 8B base, correct decisions" },
         { value: "11/16", label: "Foster-One, correct decisions after reloading the adapter" },
         { value: "16/16", label: "Correct decisions for each hosted comparator, Gemini 4 Carbon and Gemini Decision 1" },
       ],
-      note: "H200 holds caught rose from 2/8 to 3/8. A separate NF4 adapter trained on organizer data on a T4 fell from 18/32 to 17/32 on held-out organizer records and from 9/16 to 8/16 on the same synthetic cases.",
+      note: "The H200 head caught 3/8 holds, up from 2/8. On a T4, we trained a separate head on organizer data with a frozen NF4 backbone. Adding that head changed correct decisions from 18/32 to 17/32 on held-out organizer records and from 9/16 to 8/16 on the synthetic cases.",
     },
     {
       short: "Organizer PDFs",
@@ -222,13 +224,13 @@ export const englishDeck: DeckCopy = {
     {
       short: "Official Kaggle standings",
       title: "Foster reached 0.85627 public and 0.81619 private",
-      body: "Across five official pre-deadline submissions, Foster progressed from 0.32604 → 0.35982 → 0.43988 (Wave 1) → 0.63997 (Wave 2) → 0.85627 public / 0.81619 private (Wave 3 #59392959) using sovereign dual-model Apertus v1.5 8B + 70B, hybrid OCR with Swiss QR SPC-0200, R01–R28 repairs, and a calibrated 14-control elsinore.sqlite and Swiss VAT veto. We are seeking an accounts-payable team for a supervised on-premises pilot.",
+      body: "Foster calls the ranked entry Wave 3. The team reports normalizing INV- prefixes, recovering 73 invoice numbers from headers and applying 14 calibrated rules. We are seeking an accounts-payable team for a supervised on-premises pilot.",
       items: [
         { value: "0.85627", label: "Official public score (Wave 3)" },
         { value: "0.81619", label: "Official private score" },
-        { value: "200", label: "Test predictions submitted" },
+        { value: "8/8", label: "Final rank" },
       ],
-      note: "Official Wave 3 submission #59392959 recorded 2026-12-05T13:29:36Z before the 13:30:00Z deadline; Kaggle standings observed 2026-12-05T13:31:41Z.",
+      note: "Kaggle accepted #59392959 at 2026-12-05T13:29:36.513Z, 23.487 seconds before the 13:30:00Z deadline. The standings were recorded at 13:31:41Z.",
     },
   ],
 };

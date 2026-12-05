@@ -23,8 +23,8 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
     visuals: {
       slide1: {
         ariaLabel:
-          "Flujo soberano de extremo a extremo: PDF y código QR suizo SPC-0200 pasan a OCR híbrido con cajas delimitadoras, Apertus v1.5 soberano 8B y 70B con 14 controles elsinore.sqlite e IVA suizo, y una decisión auditada PAY o DO_NOT_PAY con revisión humana.",
-        caption: "Arquitectura soberana de auditoría con esquema de factura y QR suizo SPC-0200.",
+          "Según Foster, el sistema combina OCR híbrido, lectura del QR suizo SPC-0200 y Apertus v1.5 8B. Cuando hace falta una segunda revisión, interviene el modelo 70B. Catorce reglas comprueban el registro y el IVA suizo. Una persona autoriza el pago.",
+        caption: "Diseño de Foster para revisar facturas con Apertus 8B, revisión opcional con 70B y aprobación humana del pago.",
         invoiceTitle: "Factura sintética",
         qrBadge: "Swiss QR · SPC-0200",
         stage1: "1 · PDF + QR suizo",
@@ -32,7 +32,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
         stage2: "2 · OCR híbrido",
         stage2Sub: "Cajas delimitadoras + QR",
         stage3: "3 · Apertus v1.5 soberano",
-        stage3Sub: "8B + 70B · 14 controles SQLite / IVA-CH",
+        stage3Sub: "8B · 70B si procede · 14 controles",
         stage4: "4 · Decisión auditada",
         humanReview: "PAY / DO_NOT_PAY + revisión humana",
       },
@@ -53,7 +53,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide3: {
         ariaLabel:
-          "Arquitectura residual de rango 1 de Foster-One (logit = z_base + s * w^T h + b) sobre Apertus v1.5 8B congelado en BF16, comparada en 16 casos sintéticos: Gemini 4 Carbon y Decision 1 16/16, Foster-One 11/16, Apertus 8B base 10/16, adaptador T4 NF4 8/16.",
+          "En 16 casos sintéticos, Gemini 4 Carbon y Gemini Decision 1 acertaron 16/16 cada uno. El cabezal residual de Foster-One sobre Apertus 8B en BF16 acertó 11/16 y el modelo base, 10/16. Otro cabezal, entrenado sobre un modelo NF4 congelado en una T4, acertó 8/16.",
         caption: "Apertus v1.5 8B congelado en BF16 + cabezal residual de 4097 parámetros frente a comparadores.",
         frozenLabel: "Apertus v1.5 8B congelado BF16",
         residualLabel: "Cabezal residual (4097 parám.)",
@@ -62,7 +62,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
         barGemini: "Gemini 4 Carbon / Decision 1",
         barFoster: "Foster-One (BF16 + 4097)",
         barBase: "Apertus v1.5 8B base",
-        barT4: "Adaptador T4 NF4 organizador",
+        barT4: "Cabezal residual T4 (NF4)",
       },
       slide4: {
         ariaLabel:
@@ -77,11 +77,12 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide5: {
         ariaLabel:
-          "Trayectoria oficial de Foster en Kaggle en 5 envíos previos al cierre sobre 200 facturas: 0.32604 base, 0.35982 campos, 0.43988 Wave 1, 0.63997 Wave 2 y 0.85627 público / 0.81619 privado en Wave 3 (#59392959).",
-        caption: "Trayectoria oficial previa al cierre en 5 envíos de Kaggle (200 facturas de prueba).",
+          "Kaggle aceptó cinco envíos antes del cierre. Sus puntuaciones públicas fueron 0.32604, 0.35982, 0.43988, 0.63997 y 0.85627. En la clasificación consultada después del cierre, a las 13:31:41Z, el envío #59392959 obtuvo 0.81619 en privado y Foster quedó en el puesto 8 de 8.",
+        caption: "Puntuaciones públicas y privadas de cinco envíos aceptados a tiempo. Clasificaciones consultadas tras el cierre a las 13:31:41Z.",
         publicLegend: "Puntuación pública",
         privateLegend: "Puntuación privada",
         deadlineLabel: "Cierre 13:30Z",
+        rankedEntry: "Envío clasificado #59392959 · 8/8",
         stepLabels: ["Base", "Campos", "Wave 1", "Wave 2", "Wave 3"],
       },
     },
@@ -111,13 +112,13 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       {
         short: "Evaluación de decisiones",
         title: "Foster-One detectó un pago más que debía retenerse",
-        body: "Con 32 casos sintéticos y una GPU NVIDIA H200, entrenamos un adaptador de 4097 parámetros manteniendo fijos los pesos de Apertus en BF16. Lo probamos con otros 16 casos de cuatro emisores distintos.",
+        body: "En una NVIDIA H200 entrenamos un cabezal residual de decisión de 4097 parámetros con 32 casos sintéticos. Los pesos de Apertus 8B en BF16 permanecieron fijos. Lo evaluamos en otros 16 casos de cuatro emisores.",
         items: [
           { value: "10/16", label: "Decisiones correctas del modelo base Apertus v1.5 8B" },
-          { value: "11/16", label: "Decisiones correctas de Foster-One tras volver a cargar el adaptador" },
+          { value: "11/16", label: "Aciertos de Foster-One tras recargar el cabezal de decisión" },
           { value: "16/16", label: "Decisiones correctas de cada modelo de comparación alojado, Gemini 4 Carbon y Gemini Decision 1" },
         ],
-        note: "En la H200, las retenciones detectadas pasaron de 2/8 a 3/8. Otro adaptador NF4, entrenado en una T4 con datos del organizador, bajó de 18/32 a 17/32 aciertos en sus registros de validación y de 9/16 a 8/16 en los mismos casos sintéticos.",
+        note: "En la H200, el cabezal detectó 3/8 pagos que debían retenerse frente a 2/8 del modelo base. En otra prueba entrenamos un cabezal de 4097 parámetros sobre Apertus en NF4 congelado en una T4. Los aciertos pasaron de 18/32 a 17/32 en la validación del organizador y de 9/16 a 8/16 en los mismos casos sintéticos.",
       },
       {
         short: "PDF del organizador",
@@ -133,13 +134,13 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       {
         short: "Resultados oficiales en Kaggle",
         title: "Foster alcanzó 0.85627 público y 0.81619 privado",
-        body: "En cinco envíos oficiales antes del cierre, Foster progresó de 0.32604 → 0.35982 → 0.43988 (Wave 1) → 0.63997 (Wave 2) → 0.85627 público / 0.81619 privado (Wave 3 #59392959) combinando Apertus v1.5 soberano de doble modelo (8B + 70B), OCR híbrido con QR suizo SPC-0200, reparaciones R01–R28 y 14 controles calibrados sobre elsinore.sqlite e IVA suizo. Buscamos un equipo de cuentas por pagar para un piloto supervisado en sus instalaciones.",
+        body: "Foster llama «Wave 3» al envío que determinó su puesto. El equipo indica que normalizó los prefijos INV-, recuperó 73 números de factura de los encabezados y aplicó 14 reglas calibradas. Buscamos un equipo de cuentas por pagar para un piloto supervisado en sus instalaciones.",
         items: [
           { value: "0.85627", label: "Puntuación pública oficial (Wave 3)" },
           { value: "0.81619", label: "Puntuación privada oficial" },
-          { value: "200", label: "Predicciones de prueba enviadas" },
+          { value: "8/8", label: "Puesto final" },
         ],
-        note: "Envío oficial Wave 3 (#59392959) registrado el 2026-12-05T13:29:36Z antes del cierre de las 13:30:00Z; clasificación oficial de Kaggle observada el 2026-12-05T13:31:41Z.",
+        note: "Kaggle aceptó el envío #59392959 el 2026-12-05T13:29:36.513Z, 23,487 segundos antes del cierre de las 13:30:00Z. Clasificaciones consultadas a las 13:31:41Z.",
       },
     ],
   },
@@ -165,8 +166,8 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
     visuals: {
       slide1: {
         ariaLabel:
-          "Souveräne End-to-End-Pipeline: PDF und Swiss QR SPC-0200 fliessen in hybrides OCR mit Bounding-Boxes, souveränes Apertus v1.5 8B und 70B mit 14 elsinore.sqlite- und Schweizer MWST-Kontrollen sowie einen geprüften Entscheid PAY oder DO_NOT_PAY mit Fachprüfung.",
-        caption: "Souveräne Prüfpipeline mit Schema einer synthetischen Rechnung samt Swiss QR SPC-0200.",
+          "Foster beschreibt ein System mit hybrider Texterkennung, Schweizer QR-Code SPC-0200 und Apertus v1.5 8B. Bei Bedarf prüft das 70B-Modell nach. Vierzehn Regeln prüfen Register- und Mehrwertsteuerangaben. Eine Fachperson gibt die Zahlung frei.",
+        caption: "Fosters Systementwurf für die Rechnungsprüfung mit Apertus 8B, zusätzlicher 70B-Prüfung bei Bedarf und Freigabe durch eine Fachperson.",
         invoiceTitle: "Synthetische Rechnung",
         qrBadge: "Swiss QR · SPC-0200",
         stage1: "1 · PDF + Swiss QR",
@@ -174,7 +175,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
         stage2: "2 · Hybrides OCR",
         stage2Sub: "Bounding-Boxes + QR-Daten",
         stage3: "3 · Souveränes Apertus v1.5",
-        stage3Sub: "8B + 70B · 14 SQLite / CH-MWST-Prüfungen",
+        stage3Sub: "8B · 70B bei Bedarf · 14 Prüfschritte",
         stage4: "4 · Geprüfter Entscheid",
         humanReview: "PAY / DO_NOT_PAY + Fachprüfung",
       },
@@ -195,7 +196,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide3: {
         ariaLabel:
-          "Foster-One Residualkopf-Architektur (logit = z_base + s * w^T h + b) auf eingefrorenem BF16 Apertus v1.5 8B im Vergleich auf 16 synthetischen Fällen: Gemini 4 Carbon und Decision 1 16/16, Foster-One 11/16, Apertus 8B Basis 10/16, T4 NF4 Adapter 8/16.",
+          "Auf 16 synthetischen Fällen lagen Gemini 4 Carbon und Gemini Decision 1 je 16/16 Mal richtig. Foster-Ones residualer Entscheidungskopf auf Apertus 8B in BF16 erreichte 11/16, das Basismodell 10/16. Ein separater Kopf auf einem eingefrorenen NF4-Modell erreichte auf einer T4 8/16.",
         caption: "Eingefrorenes BF16 Apertus v1.5 8B + 4097-Parameter-Residualkopf im Entscheidungsvergleich.",
         frozenLabel: "Eingefrorenes BF16 Apertus v1.5 8B",
         residualLabel: "4097-Param.-Residualkopf",
@@ -204,7 +205,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
         barGemini: "Gemini 4 Carbon / Decision 1",
         barFoster: "Foster-One (BF16 + 4097)",
         barBase: "Apertus v1.5 8B Basis",
-        barT4: "T4 NF4 Veranstalter-Adapter",
+        barT4: "T4-Residualkopf (NF4)",
       },
       slide4: {
         ariaLabel:
@@ -219,11 +220,12 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide5: {
         ariaLabel:
-          "Offizielle Kaggle-Punktekurve vor Fristablauf über 5 Einreichungen für 200 Testrechnungen: 0.32604 Basis, 0.35982 Felder, 0.43988 Wave 1, 0.63997 Wave 2 sowie 0.85627 öffentlich / 0.81619 privat in Wave 3 (#59392959).",
-        caption: "Offizieller Punkteverlauf über 5 Kaggle-Einreichungen vor Fristablauf (200 Testrechnungen).",
+          "Kaggle nahm fünf fristgerechte Einreichungen an. Die öffentlichen Punktzahlen waren 0.32604, 0.35982, 0.43988, 0.63997 und 0.85627. Beim Abruf nach Fristablauf um 13:31:41Z hatte Einreichung #59392959 privat 0.81619 Punkte. Foster belegte Rang 8 von 8.",
+        caption: "Öffentliche und private Punktzahlen der fünf fristgerecht eingegangenen Einreichungen. Ranglisten nach Fristablauf um 13:31:41Z abgerufen.",
         publicLegend: "Öffentliche Punktzahl",
         privateLegend: "Private Punktzahl",
         deadlineLabel: "Frist 13:30Z",
+        rankedEntry: "Gewertete Einreichung #59392959 · 8/8",
         stepLabels: ["Basis", "Felder", "Wave 1", "Wave 2", "Wave 3"],
       },
     },
@@ -253,13 +255,13 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       {
         short: "Zahlungsentscheide",
         title: "Foster-One stellte insgesamt eine Zahlung mehr zu Recht zurück",
-        body: "Auf einer NVIDIA H200 trainierten wir mit 32 synthetischen Fällen einen Adapter mit 4097 Parametern. Die BF16-Gewichte von Apertus blieben unverändert. Anschliessend testeten wir das Modell an 16 weiteren Fällen von vier verschiedenen Rechnungsstellern.",
+        body: "Auf einer NVIDIA H200 trainierten wir mit 32 synthetischen Fällen einen residualen Entscheidungskopf mit 4097 Parametern. Die BF16-Gewichte von Apertus 8B blieben eingefroren. Wir prüften ihn an 16 weiteren Fällen von vier Rechnungsstellern.",
         items: [
           { value: "10/16", label: "Korrekte Entscheide des Basismodells Apertus v1.5 8B" },
-          { value: "11/16", label: "Korrekte Entscheide von Foster-One nach erneutem Laden des Adapters" },
+          { value: "11/16", label: "Korrekte Entscheide nach dem erneuten Laden des Foster-One-Entscheidungskopfs" },
           { value: "16/16", label: "Korrekte Entscheide je gehostetem Vergleichsmodell (Gemini 4 Carbon und Gemini Decision 1)" },
         ],
-        note: "Auf der H200 stieg die Zahl korrekt erkannter Rückstellungen von 2/8 auf 3/8. Ein separater NF4-Adapter lernte auf einer T4 mit Veranstalterdaten. Auf reservierten Veranstalterdaten sank die Trefferquote von 18/32 auf 17/32, auf denselben synthetischen Fällen von 9/16 auf 8/16.",
+        note: "Auf der H200 erkannte der Entscheidungskopf 3/8 nötige Zahlungssperren, das Basismodell 2/8. In einem separaten T4-Versuch trainierten wir einen Kopf mit 4097 Parametern auf eingefrorenem Apertus in NF4. Die Trefferzahl sank auf den Validierungsdaten des Veranstalters von 18/32 auf 17/32 und auf denselben synthetischen Fällen von 9/16 auf 8/16.",
       },
       {
         short: "PDFs des Veranstalters",
@@ -275,13 +277,13 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       {
         short: "Offizielle Kaggle-Schlusswertung",
         title: "Foster erreichte 0.85627 öffentlich und 0.81619 privat",
-        body: "Über fünf offizielle Einreichungen vor Fristablauf steigerte sich Foster von 0.32604 → 0.35982 → 0.43988 (Wave 1) → 0.63997 (Wave 2) → 0.85627 öffentlich / 0.81619 privat (Wave 3 #59392959) mit souveränem Dual-Modell Apertus v1.5 (8B + 70B), hybridem OCR samt Swiss QR SPC-0200, R01–R28-Reparaturen sowie 14 kalibrierten elsinore.sqlite- und Schweizer MWST-Kontrollen. Für einen begleiteten Pilotversuch vor Ort suchen wir ein Team aus der Kreditorenbuchhaltung.",
+        body: "Foster nennt die gewertete Einreichung «Wave 3». Das Team berichtet, es habe das Präfix «INV-» vereinheitlicht, 73 Rechnungsnummern aus Kopfzeilen gewonnen und 14 kalibrierte Prüfregeln angewandt. Für einen begleiteten Pilotversuch vor Ort suchen wir ein Team aus der Kreditorenbuchhaltung.",
         items: [
           { value: "0.85627", label: "Offizielle öffentliche Punktzahl (Wave 3)" },
           { value: "0.81619", label: "Offizielle private Punktzahl" },
-          { value: "200", label: "Eingereichte Testvorhersagen" },
+          { value: "8/8", label: "Schlussrang" },
         ],
-        note: "Offizielle Einreichung Wave 3 (#59392959) um 2026-12-05T13:29:36Z vor der Frist um 13:30:00Z; Kaggle-Schlusswertung beobachtet am 2026-12-05T13:31:41Z.",
+        note: "Kaggle nahm Einreichung #59392959 am 2026-12-05T13:29:36.513Z an, 23,487 Sekunden vor Fristablauf um 13:30:00Z. Die Ranglisten wurden um 13:31:41Z abgerufen.",
       },
     ],
   },
@@ -307,8 +309,8 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
     visuals: {
       slide1: {
         ariaLabel:
-          "Pipeline souverain de bout en bout : PDF et QR-facture suisse SPC-0200 passent par l’OCR hybride avec cadres de détection, Apertus v1.5 souverain 8B et 70B avec 14 contrôles elsinore.sqlite et TVA suisse, puis une décision auditée PAY ou DO_NOT_PAY avec revue humaine.",
-        caption: "Pipeline d’audit souverain et schéma de facture synthétique avec Swiss QR SPC-0200.",
+          "Selon Foster, le système associe OCR hybride, lecture du QR suisse SPC-0200 et Apertus v1.5 8B. Le modèle 70B intervient si une seconde lecture est nécessaire. Quatorze règles vérifient le registre et la TVA suisse. Une personne autorise le paiement.",
+        caption: "Architecture décrite par Foster pour lire les factures avec Apertus 8B, faire appel au 70B si nécessaire et soumettre le paiement à une autorisation humaine.",
         invoiceTitle: "Facture synthétique",
         qrBadge: "Swiss QR · SPC-0200",
         stage1: "1 · PDF + Swiss QR",
@@ -316,7 +318,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
         stage2: "2 · OCR hybride",
         stage2Sub: "Cadres de détection + QR",
         stage3: "3 · Apertus v1.5 souverain",
-        stage3Sub: "8B + 70B · 14 contrôles SQLite / TVA-CH",
+        stage3Sub: "8B · 70B si besoin · 14 contrôles",
         stage4: "4 · Décision auditée",
         humanReview: "PAY / DO_NOT_PAY + revue humaine",
       },
@@ -337,7 +339,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide3: {
         ariaLabel:
-          "Architecture résiduelle de rang 1 de Foster-One (logit = z_base + s * w^T h + b) sur Apertus v1.5 8B figé en BF16, comparée sur 16 cas synthétiques : Gemini 4 Carbon et Decision 1 16/16, Foster-One 11/16, Apertus 8B base 10/16, adaptateur T4 NF4 8/16.",
+          "Sur 16 cas synthétiques, Gemini 4 Carbon et Gemini Decision 1 ont obtenu chacun 16/16. La tête de décision résiduelle de Foster-One sur Apertus 8B en BF16 a obtenu 11/16 et le modèle de base 10/16. Une tête distincte entraînée sur un modèle NF4 figé sur T4 a obtenu 8/16.",
         caption: "Apertus v1.5 8B figé en BF16 + tête résiduelle de 4 097 paramètres face aux comparateurs.",
         frozenLabel: "Apertus v1.5 8B figé BF16",
         residualLabel: "Tête résiduelle (4 097 param.)",
@@ -346,7 +348,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
         barGemini: "Gemini 4 Carbon / Decision 1",
         barFoster: "Foster-One (BF16 + 4 097)",
         barBase: "Apertus v1.5 8B base",
-        barT4: "Adaptateur T4 NF4 organisateur",
+        barT4: "Tête résiduelle T4 (NF4)",
       },
       slide4: {
         ariaLabel:
@@ -361,11 +363,12 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide5: {
         ariaLabel:
-          "Trajectoire officielle Kaggle en 5 soumissions avant l’échéance sur 200 factures de test : 0.32604 initial, 0.35982 champs, 0.43988 Wave 1, 0.63997 Wave 2 et 0.85627 public / 0.81619 privé en Wave 3 (#59392959).",
-        caption: "Progression officielle sur 5 soumissions Kaggle avant l’échéance (200 factures de test).",
+          "Kaggle a accepté cinq soumissions dans les délais. Leurs scores publics étaient de 0.32604, 0.35982, 0.43988, 0.63997 et 0.85627. Dans les classements consultés après la clôture à 13:31:41Z, la soumission #59392959 a obtenu 0.81619 en privé et Foster s’est classé 8e sur 8.",
+        caption: "Scores publics et privés des cinq soumissions reçues dans les délais. Classements consultés après la clôture à 13:31:41Z.",
         publicLegend: "Score public",
         privateLegend: "Score privé",
         deadlineLabel: "Échéance 13:30Z",
+        rankedEntry: "Soumission classée #59392959 · 8/8",
         stepLabels: ["Base", "Champs", "Wave 1", "Wave 2", "Wave 3"],
       },
     },
@@ -395,13 +398,13 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       {
         short: "Évaluation des décisions",
         title: "Foster-One a repéré un paiement de plus à suspendre",
-        body: "Sur un GPU NVIDIA H200, nous avons entraîné un adaptateur de 4 097 paramètres sur 32 cas synthétiques, en gardant fixes les poids d’Apertus en BF16. Le test a porté sur 16 autres cas provenant de quatre émetteurs distincts.",
+        body: "Sur un GPU NVIDIA H200, nous avons entraîné une tête de décision résiduelle de 4 097 paramètres sur 32 cas synthétiques. Les poids d’Apertus 8B en BF16 sont restés figés. Le test portait sur 16 autres cas issus de quatre émetteurs.",
         items: [
           { value: "10/16", label: "Décisions correctes avec le modèle de base Apertus v1.5 8B" },
-          { value: "11/16", label: "Décisions correctes avec Foster-One après rechargement de l’adaptateur" },
+          { value: "11/16", label: "Décisions correctes après rechargement de la tête de décision de Foster-One" },
           { value: "16/16", label: "Décisions correctes pour chacun des modèles hébergés, Gemini 4 Carbon et Gemini Decision 1" },
         ],
-        note: "Sur H200, les suspensions détectées sont passées de 2/8 à 3/8. Un autre adaptateur NF4, entraîné sur T4 avec les données de l’organisateur, est passé de 18/32 à 17/32 décisions correctes sur les dossiers de validation et de 9/16 à 8/16 sur les mêmes cas synthétiques.",
+        note: "Sur H200, la tête a détecté 3/8 paiements à suspendre, contre 2/8 pour le modèle de base. Dans un essai distinct sur T4, nous avons entraîné une tête de 4 097 paramètres sur Apertus en NF4 figé. Les décisions correctes sont passées de 18/32 à 17/32 sur les données de validation de l’organisateur et de 9/16 à 8/16 sur les mêmes cas synthétiques.",
       },
       {
         short: "PDF de l’organisateur",
@@ -417,13 +420,13 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       {
         short: "Classement officiel Kaggle",
         title: "Foster atteint 0.85627 en public et 0.81619 en privé",
-        body: "En cinq soumissions officielles avant l’échéance, Foster a progressé de 0.32604 → 0.35982 → 0.43988 (Wave 1) → 0.63997 (Wave 2) → 0.85627 public / 0.81619 privé (Wave 3 #59392959) grâce au double modèle souverain Apertus v1.5 (8B + 70B), à l’OCR hybride avec QR suisse SPC-0200, aux réparations R01–R28 et à 14 contrôles calibrés sur elsinore.sqlite et la TVA suisse. Nous cherchons une équipe de comptabilité fournisseurs pour un pilote supervisé sur site.",
+        body: "Foster appelle sa soumission classée « Wave 3 ». L’équipe indique avoir normalisé les préfixes INV-, récupéré 73 numéros de facture dans les en-têtes et appliqué 14 règles calibrées. Nous cherchons une équipe de comptabilité fournisseurs pour un essai supervisé sur site.",
         items: [
           { value: "0.85627", label: "Score public officiel (Wave 3)" },
           { value: "0.81619", label: "Score privé officiel" },
-          { value: "200", label: "Prédictions de test soumises" },
+          { value: "8/8", label: "Rang final" },
         ],
-        note: "Soumission officielle Wave 3 (#59392959) enregistrée le 2026-12-05T13:29:36Z avant l’échéance de 13:30:00Z ; classement Kaggle relevé le 2026-12-05T13:31:41Z.",
+        note: "Kaggle a accepté la soumission #59392959 le 2026-12-05T13:29:36.513Z, soit 23,487 secondes avant la clôture à 13:30:00Z. Classements consultés à 13:31:41Z.",
       },
     ],
   },
@@ -449,8 +452,8 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
     visuals: {
       slide1: {
         ariaLabel:
-          "Pipeline sovrana end-to-end: PDF e QR-fattura svizzera SPC-0200 passano per OCR ibrido con riquadri di rilevamento, Apertus v1.5 sovrano 8B e 70B con 14 controlli elsinore.sqlite e IVA svizzera, fino a una decisione verificata PAY o DO_NOT_PAY con revisione umana.",
-        caption: "Pipeline sovrana di verifica con schema di fattura sintetica e Swiss QR SPC-0200.",
+          "Secondo Foster, il sistema combina OCR ibrido, lettura del QR svizzero SPC-0200 e Apertus v1.5 8B. Il modello 70B interviene se occorre un secondo esame. Quattordici regole verificano i dati del registro e l’IVA svizzera. Una persona autorizza il pagamento.",
+        caption: "Il progetto descritto da Foster prevede Apertus 8B, una verifica con 70B quando serve e l’autorizzazione del pagamento da parte di una persona.",
         invoiceTitle: "Fattura sintetica",
         qrBadge: "Swiss QR · SPC-0200",
         stage1: "1 · PDF + Swiss QR",
@@ -458,7 +461,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
         stage2: "2 · OCR ibrido",
         stage2Sub: "Riquadri + payload QR",
         stage3: "3 · Apertus v1.5 sovrano",
-        stage3Sub: "8B + 70B · 14 controlli SQLite / IVA-CH",
+        stage3Sub: "8B · 70B se necessario · 14 controlli",
         stage4: "4 · Decisione verificata",
         humanReview: "PAY / DO_NOT_PAY + revisione umana",
       },
@@ -479,7 +482,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide3: {
         ariaLabel:
-          "Architettura residua di rango 1 di Foster-One (logit = z_base + s * w^T h + b) su Apertus v1.5 8B congelato in BF16, confrontata su 16 casi sintetici: Gemini 4 Carbon e Decision 1 16/16, Foster-One 11/16, Apertus 8B base 10/16, adattatore T4 NF4 8/16.",
+          "Su 16 casi sintetici, Gemini 4 Carbon e Gemini Decision 1 hanno ottenuto 16/16 ciascuno. La testa decisionale residua di Foster-One su Apertus 8B in BF16 ha ottenuto 11/16 e il modello di base 10/16. Una testa distinta addestrata su un modello NF4 congelato su T4 ha ottenuto 8/16.",
         caption: "Apertus v1.5 8B congelato in BF16 + testa residua da 4097 parametri rispetto ai comparatori.",
         frozenLabel: "Apertus v1.5 8B congelato BF16",
         residualLabel: "Testa residua (4097 param.)",
@@ -488,7 +491,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
         barGemini: "Gemini 4 Carbon / Decision 1",
         barFoster: "Foster-One (BF16 + 4097)",
         barBase: "Apertus v1.5 8B base",
-        barT4: "Adattatore T4 NF4 organizzatore",
+        barT4: "Testa residua T4 (NF4)",
       },
       slide4: {
         ariaLabel:
@@ -503,11 +506,12 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide5: {
         ariaLabel:
-          "Traiettoria ufficiale Kaggle in 5 invii prima della scadenza su 200 fatture di test: 0.32604 base, 0.35982 campi, 0.43988 Wave 1, 0.63997 Wave 2 e 0.85627 pubblico / 0.81619 privato in Wave 3 (#59392959).",
-        caption: "Progressione ufficiale su 5 invii Kaggle prima della scadenza (200 fatture di test).",
+          "Kaggle ha accettato cinque invii entro la scadenza. I punteggi pubblici sono stati 0.32604, 0.35982, 0.43988, 0.63997 e 0.85627. Nelle classifiche consultate dopo la chiusura alle 13:31:41Z, l’invio #59392959 ha ottenuto 0.81619 in privato e Foster si è classificato 8º su 8.",
+        caption: "Punteggi pubblici e privati dei cinque invii ricevuti in tempo. Classifiche consultate dopo la chiusura alle 13:31:41Z.",
         publicLegend: "Punteggio pubblico",
         privateLegend: "Punteggio privato",
         deadlineLabel: "Scadenza 13:30Z",
+        rankedEntry: "Invio in classifica #59392959 · 8/8",
         stepLabels: ["Base", "Campi", "Wave 1", "Wave 2", "Wave 3"],
       },
     },
@@ -537,13 +541,13 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       {
         short: "Valutazione delle decisioni",
         title: "Foster-One ha individuato un pagamento in più da sospendere",
-        body: "Su una GPU NVIDIA H200 abbiamo addestrato un adattatore da 4097 parametri su 32 casi sintetici, mantenendo fissi i pesi BF16 di Apertus. Per il test abbiamo usato altri 16 casi di quattro emittenti diversi.",
+        body: "Su una GPU NVIDIA H200 abbiamo addestrato una testa decisionale residua da 4097 parametri su 32 casi sintetici, mantenendo fissi i pesi di Apertus 8B in BF16. La prova ha riguardato altri 16 casi di quattro emittenti.",
         items: [
           { value: "10/16", label: "Decisioni corrette di Apertus v1.5 8B nella versione di base" },
-          { value: "11/16", label: "Decisioni corrette di Foster-One dopo aver ricaricato l’adattatore" },
+          { value: "11/16", label: "Decisioni corrette dopo aver ricaricato la testa decisionale di Foster-One" },
           { value: "16/16", label: "Decisioni corrette per ciascun modello ospitato di confronto, Gemini 4 Carbon e Gemini Decision 1" },
         ],
-        note: "Sulla H200 i pagamenti da sospendere individuati sono passati da 2/8 a 3/8. Un altro adattatore NF4, addestrato su T4 con i dati dell’organizzatore, è sceso da 18/32 a 17/32 decisioni corrette sui dati di validazione e da 9/16 a 8/16 sugli stessi casi sintetici.",
+        note: "Su H200 la testa decisionale ha individuato 3/8 pagamenti da sospendere, il modello di base 2/8. In una prova distinta su T4 abbiamo addestrato una testa da 4097 parametri su Apertus congelato in NF4. Le decisioni corrette sono passate da 18/32 a 17/32 sui dati di validazione dell’organizzatore e da 9/16 a 8/16 sugli stessi casi sintetici.",
       },
       {
         short: "PDF dell’organizzatore",
@@ -559,13 +563,13 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       {
         short: "Classifica ufficiale Kaggle",
         title: "Foster ha raggiunto 0.85627 pubblico e 0.81619 privato",
-        body: "In cinque invii ufficiali prima della scadenza, Foster è salito da 0.32604 → 0.35982 → 0.43988 (Wave 1) → 0.63997 (Wave 2) → 0.85627 pubblico / 0.81619 privato (Wave 3 #59392959) con il doppio modello sovrano Apertus v1.5 (8B + 70B), OCR ibrido con QR svizzero SPC-0200, correzioni R01–R28 e 14 controlli calibrati su elsinore.sqlite e IVA svizzera. Cerchiamo un team di contabilità fornitori per un progetto pilota supervisionato in sede.",
+        body: "Foster chiama «Wave 3» l’invio valido per la classifica. Il team riferisce di aver uniformato i prefissi INV-, recuperato 73 numeri di fattura dalle intestazioni e applicato 14 regole calibrate. Cerchiamo un team di contabilità fornitori per un progetto pilota supervisionato in sede.",
         items: [
           { value: "0.85627", label: "Punteggio pubblico ufficiale (Wave 3)" },
           { value: "0.81619", label: "Punteggio privato ufficiale" },
-          { value: "200", label: "Previsioni di test inviate" },
+          { value: "8/8", label: "Posizione finale" },
         ],
-        note: "Invio ufficiale Wave 3 (#59392959) registrato il 2026-12-05T13:29:36Z prima della scadenza delle 13:30:00Z; classifica ufficiale Kaggle rilevata il 2026-12-05T13:31:41Z.",
+        note: "Kaggle ha accettato l’invio #59392959 il 2026-12-05T13:29:36.513Z, 23,487 secondi prima della scadenza delle 13:30:00Z. Classifiche consultate alle 13:31:41Z.",
       },
     ],
   },

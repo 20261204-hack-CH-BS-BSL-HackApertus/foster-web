@@ -178,6 +178,7 @@
 
 .note {
   margin-top: auto;
+  flex-wrap: wrap;
   gap: .85rem;
   align-items: center;
   justify-content: space-between;
@@ -379,7 +380,7 @@
   color: var(--text);
 }
 
-.legendChip[data-kind=control] {
+.legendChip[data-kind=reported] {
   border-color: var(--warm);
   color: var(--text);
 }
@@ -391,7 +392,7 @@
   background: var(--accent);
 }
 
-.legendChip[data-kind=control] .legendDot {
+.legendChip[data-kind=reported] .legendDot {
   background: var(--warm);
 }
 
@@ -419,7 +420,7 @@
   border-color: var(--accent);
 }
 
-.techniqueCard[data-status=control] {
+.techniqueCard[data-status=reported] {
   background: color-mix(in srgb, var(--warm) 8%, var(--raised));
   border-color: var(--warm);
 }
@@ -490,7 +491,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fosterBadge[data-status=control] {
+.fosterBadge[data-status=reported] {
   border-color: var(--warm);
   color: var(--warm);
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { withWaveAttribution } from "../dashboard/kaggle-results.ts";
+import { kaggleResults, withWaveAttribution } from "../dashboard/kaggle-results.ts";
 import { currentResultSlide } from "./result-slide.ts";
 
 const publicBoard = { score: "0.32604", rank: 8, ranked_teams: 8, tied: false, observed_utc: "2026-12-05T13:20:00Z" };
@@ -12,12 +12,13 @@ const archivedBoard = {
   private_leaderboard: { score: archivedEntry.private_score },
   submissions: [archivedEntry],
 };
-const onTime = { ref: 701, method: "wave3", accepted_utc: "2026-12-01T10:15:42.690Z", public_score: "0.44000", private_score: "0.42000" };
-const supplement = { ranked_submission_ref: 701, on_time: [onTime], practice: [] };
+const onTime = { ref: 701, method: "wave3", accepted_utc: "2026-12-01T10:15:42.690Z", public_score: "0.44000", private_score: "0.42000", team_csv_sha256: "a".repeat(64) };
+const supplement = { ranked_submission_ref: 701, on_time: [onTime], practice: [], retained_csv_audit: { matched_refs: [701] } };
 
 test("wave attribution requires the archived reference, instant and both scores", () => {
   const matched = withWaveAttribution(archivedBoard, supplement);
   assert.equal(matched.submissions[0].method, "wave3");
+  assert.equal(matched.submissions[0].file_sha256, onTime.team_csv_sha256);
   assert.equal(matched.ranked_submission_ref, 701);
   assert.equal(archivedBoard.submissions[0].method, "unverifiedTeam");
 
@@ -29,14 +30,28 @@ test("wave attribution requires the archived reference, instant and both scores"
   ]) {
     const unmatched = withWaveAttribution(archivedBoard, { ...supplement, on_time: [{ ...onTime, ...change }] });
     assert.equal(unmatched.submissions[0].method, "unverifiedTeam");
+    assert.equal(unmatched.submissions[0].file_sha256, undefined);
     assert.equal(unmatched.ranked_submission_ref, undefined);
   }
+});
+
+test("wave file hashes require a retained copy audit for the same submission", () => {
+  for (const audit of [undefined, { matched_refs: [] }, { matched_refs: [702] }]) {
+    const attributed = withWaveAttribution(archivedBoard, { ...supplement, retained_csv_audit: audit });
+    assert.equal(attributed.submissions[0].method, "wave3");
+    assert.equal(attributed.submissions[0].file_sha256, undefined);
+  }
+  const audited = kaggleResults.submissions.filter(entry => entry.file_sha256);
+  assert.deepEqual(audited.map(entry => [entry.ref, entry.file_sha256.slice(0, 8)]), [
+    [59392746, "461bbe26"], [59392881, "851ebbcb"], [59392959, "a163f0a9"],
+  ]);
 });
 
 test("practice metadata cannot supply or replace an eligible method", () => {
   const practice = [{ ...onTime, method: "practice" }];
   const onlyPractice = withWaveAttribution(archivedBoard, { ...supplement, on_time: [], practice });
   assert.equal(onlyPractice.submissions[0].method, "unverifiedTeam");
+  assert.equal(onlyPractice.submissions[0].file_sha256, undefined);
   assert.equal(onlyPractice.ranked_submission_ref, undefined);
   const both = withWaveAttribution(archivedBoard, { ...supplement, practice });
   assert.equal(both.submissions[0].method, "wave3");

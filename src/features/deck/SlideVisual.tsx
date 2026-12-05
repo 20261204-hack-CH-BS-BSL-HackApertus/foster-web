@@ -1,3 +1,4 @@
+import standings from "../../../public/evidence/kaggle/submissions.json" with { type: "json" };
 import type { DeckVisuals } from "./content";
 import styles from "./deck.module.css";
 
@@ -6,13 +7,15 @@ type SlideVisualProps = {
   visuals: DeckVisuals;
 };
 
-const KAGGLE_TRAJECTORY = [
-  { x: 86, pub: 0.32604, priv: 0.32226, pubText: "0.32604", privText: "0.32226", time: "06:22Z" },
-  { x: 184, pub: 0.35982, priv: 0.35618, pubText: "0.35982", privText: "0.35618", time: "13:18Z" },
-  { x: 282, pub: 0.43988, priv: 0.4413, pubText: "0.43988", privText: "0.44130", time: "13:24Z" },
-  { x: 380, pub: 0.63997, priv: 0.6869, pubText: "0.63997", privText: "0.68690", time: "13:28Z" },
-  { x: 478, pub: 0.85627, priv: 0.81619, pubText: "0.85627", privText: "0.81619", time: "13:29:36Z" },
-] as const;
+const KAGGLE_TRAJECTORY = standings.submissions.map((entry, index) => ({
+  x: 86 + 98 * index,
+  ref: entry.ref,
+  time: entry.submitted_utc.split("T")[1],
+  pub: Number(entry.public_score),
+  priv: Number(entry.private_score),
+  pubText: entry.public_score,
+  privText: entry.private_score,
+}));
 
 function scoreToY(score: number): number {
   return Number((302 - ((score - 0.25) / 0.67) * 236).toFixed(1));
@@ -374,11 +377,11 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
         {/* Legend */}
         <line x1="28" y1="36" x2="54" y2="36" stroke="var(--accent)" strokeWidth="2.5" />
         <circle cx="41" cy="36" r="4" fill="var(--accent)" />
-        <text x="62" y="40" fill="var(--text)" fontSize="11" fontWeight="650">{v.publicLegend} (0.85627)</text>
+        <text x="62" y="40" fill="var(--text)" fontSize="11" fontWeight="650">{v.publicLegend} ({standings.public_leaderboard.score})</text>
 
         <line x1="234" y1="36" x2="260" y2="36" stroke="var(--warm)" strokeWidth="2" strokeDasharray="5 3" />
         <circle cx="247" cy="36" r="3.5" fill="var(--warm)" />
-        <text x="268" y="40" fill="var(--text)" fontSize="11" fontWeight="650">{v.privateLegend} (0.81619)</text>
+        <text x="268" y="40" fill="var(--text)" fontSize="11" fontWeight="650">{v.privateLegend} ({standings.private_leaderboard.score})</text>
 
         {/* Plot Canvas */}
         <rect x="62" y="56" width="468" height="254" rx="6" fill="var(--surface)" stroke="var(--soft-border)" />
@@ -412,7 +415,8 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           const yPriv = scoreToY(pt.priv);
           const isFinal = idx === KAGGLE_TRAJECTORY.length - 1;
           return (
-            <g key={pt.time}>
+            <g key={pt.ref} data-submission-ref={pt.ref}>
+              <title>#{pt.ref} · {pt.time} · {v.publicLegend} {pt.pubText} · {v.privateLegend} {pt.privText}</title>
               <circle cx={pt.x} cy={yPriv} r={isFinal ? 5 : 3.5} fill="var(--warm)" />
               <circle cx={pt.x} cy={yPub} r={isFinal ? 6 : 4.2} fill="var(--accent)" />
               {isFinal && <circle cx={pt.x} cy={yPub} r="10" fill="none" stroke="var(--accent)" strokeWidth="1.5" />}
@@ -467,7 +471,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
 
         {/* Provenance footer strip */}
         <text x="280" y="362" fill="var(--muted)" fontSize="9.5" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
-          #59392959 · Apertus v1.5 (8B + 70B) · SPC-0200 QR · R01–R28 · 14 elsinore.sqlite / CH-VAT
+          {v.rankedEntry}
         </text>
       </svg>
       <figcaption className={styles.visualCaption}>{v.caption}</figcaption>

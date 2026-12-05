@@ -3,9 +3,15 @@
 import { useState } from "react";
 import type { Locale } from "@/features/shell/preferences";
 import styles from "./deck.module.css";
-import { FINE_TUNING_TECHNIQUES, fineTuningUiCopy } from "./finetuning-copy";
+import { FINE_TUNING_TECHNIQUES, fineTuningSources, fineTuningUiCopy, type FosterStatus } from "./finetuning-copy";
 
 export const FINETUNING_INFOGRAPHIC_SRC = "/deck/llm-finetuning-15-techniques.jpg";
+
+const statusOrder: readonly FosterStatus[] = ["applied", "reported", "reference"];
+const statusCounts = FINE_TUNING_TECHNIQUES.reduce((counts, technique) => {
+  counts[technique.fosterStatus] += 1;
+  return counts;
+}, { applied: 0, reported: 0, reference: 0 });
 
 type FineTuningPanelProps = {
   locale: Locale;
@@ -57,14 +63,12 @@ export function FineTuningPanel({ locale, onClose }: FineTuningPanelProps) {
       </div>
 
       <div className={styles.fineTuningLegend}>
-        <span className={styles.legendChip} data-kind="applied">
-          <span className={styles.legendDot} aria-hidden="true" />
-          {copy.fosterLegend}
-        </span>
-        <span className={styles.legendChip} data-kind="control">
-          <span className={styles.legendDot} aria-hidden="true" />
-          {copy.controlLegend}
-        </span>
+        {statusOrder.map(status => (
+          <span key={status} className={styles.legendChip} data-kind={status}>
+            {status !== "reference" && <span className={styles.legendDot} aria-hidden="true" />}
+            {copy.statuses[status]} ({statusCounts[status]})
+          </span>
+        ))}
         <span className={styles.legendChip}>
           <strong className={styles.scopeTag}>{copy.frozenPrefix}</strong> {copy.frozenLegend}
         </span>
@@ -82,25 +86,30 @@ export function FineTuningPanel({ locale, onClose }: FineTuningPanelProps) {
               data-status={tech.fosterStatus}
             >
               <div className={styles.techniqueTop}>
-                <strong className={styles.techniqueName}>{tech.name}</strong>
+                <strong className={styles.techniqueName}>{tech.localizedName?.[locale] ?? tech.name}</strong>
                 <span className={styles.categoryBadge} data-category={tech.category}>
-                  {tech.category}
+                  {copy.categories[tech.category]}
                 </span>
               </div>
               <div className={styles.scopeRow}>
                 <span>
-                  <span className={styles.scopeTag}>{copy.frozenPrefix}</span> {tech.frozen}
+                  <span className={styles.scopeTag}>{copy.frozenPrefix}</span> {tech.frozen[locale]}
                 </span>
                 <span>
-                  <span className={styles.scopeTagTrain}>{copy.trainablePrefix}</span> {tech.trainable}
+                  <span className={styles.scopeTagTrain}>{copy.trainablePrefix}</span> {tech.trainable[locale]}
                 </span>
               </div>
               <p className={styles.techniqueDesc}>{tech.mechanism[locale]}</p>
-              {tech.fosterNote && (
-                <div className={styles.fosterBadge} data-status={tech.fosterStatus}>
-                  {tech.fosterNote[locale]}
-                </div>
-              )}
+              <div className={tech.fosterStatus === "reference" ? styles.techniqueDesc : styles.fosterBadge} data-status={tech.fosterStatus}>
+                <strong>{copy.statuses[tech.fosterStatus]}</strong>
+                {tech.fosterNote && <p>{tech.fosterNote[locale]}</p>}
+                {tech.sources?.map((key, index) => (
+                  <span key={key}>
+                    {index > 0 && " · "}
+                    <a href={fineTuningSources[key].url} target="_blank" rel="noopener noreferrer">{fineTuningSources[key].label[locale]}</a>
+                  </span>
+                ))}
+              </div>
             </li>
           ))}
         </ul>

@@ -1,17 +1,43 @@
 import type { Locale } from "@/features/shell/preferences";
 
 export type FineTuningCategory = "PEFT" | "SFT" | "Align" | "Setup";
-export type FosterStatus = "applied" | "control" | "reference";
+export type FosterStatus = "applied" | "reported" | "reference";
+
+type Localized = Record<Locale, string>;
+function localized(en: string, es: string, de: string, fr: string, it: string): Localized {
+  return { en, es, de, fr, it };
+}
+
+export const fineTuningSources = {
+  h200: {
+    url: "/evidence/decision-controls/native.json",
+    label: localized("H200 control results", "Resultados del control en H200", "Kontrollergebnisse auf der H200", "Résultats du contrôle sur H200", "Risultati del controllo su H200"),
+  },
+  t4: {
+    url: "/evidence/decision-controls/organizer-t4.json",
+    label: localized("T4 control results", "Resultados del control en T4", "Kontrollergebnisse auf der T4", "Résultats du contrôle sur T4", "Risultati del controllo su T4"),
+  },
+  waves: {
+    url: "/evidence/kaggle/wave-provenance.json",
+    label: localized("Practice scores and team methods", "Resultados de práctica y métodos del equipo", "Übungsergebnisse und Methodenangaben des Teams", "Scores des essais et méthodes déclarées", "Punteggi delle prove e metodi dichiarati"),
+  },
+  corpus: {
+    url: "/evidence/organizer-preparation/manifest.json",
+    label: localized("Prepared invoice examples", "Ejemplos de facturas preparados", "Aufbereitete Rechnungsbeispiele", "Exemples de factures préparés", "Esempi di fatture preparati"),
+  },
+} as const;
 
 export type FineTuningTechnique = {
   id: string;
   name: string;
+  localizedName?: Localized;
   category: FineTuningCategory;
-  frozen: string;
-  trainable: string;
+  frozen: Localized;
+  trainable: Localized;
   mechanism: Record<Locale, string>;
   fosterStatus: FosterStatus;
   fosterNote?: Record<Locale, string>;
+  sources?: readonly (keyof typeof fineTuningSources)[];
 };
 
 export type FineTuningUiCopy = {
@@ -24,8 +50,8 @@ export type FineTuningUiCopy = {
   closeButton: string;
   frozenLegend: string;
   trainableLegend: string;
-  fosterLegend: string;
-  controlLegend: string;
+  statuses: Record<FosterStatus, string>;
+  categories: Record<FineTuningCategory, string>;
   frozenPrefix: string;
   trainablePrefix: string;
   imageAlt: string;
@@ -36,15 +62,15 @@ export const fineTuningUiCopy: Record<Locale, FineTuningUiCopy> = {
   en: {
     headerButton: "15 Fine-Tuning Methods",
     slide3Trigger: "Compare all 15 LLM Fine-Tuning Techniques",
-    panelTitle: "15 LLM Fine-Tuning Techniques · Foster Sovereign Mapping",
-    panelSubtitle: "Frozen vs. trainable parameter trade-offs across PEFT, SFT, Alignment, and Sovereign Setup — highlighting the 8 methods benchmarked or deployed in Foster.",
+    panelTitle: "15 LLM fine-tuning techniques",
+    panelSubtitle: "Compare what each technique trains. The labels distinguish Foster’s invoice experiments, methods the team reported for late Kaggle practice, and reference techniques.",
     matrixTab: "Interactive Foster Matrix (15)",
     infographicTab: "Reference Infographic",
     closeButton: "Close",
     frozenLegend: "Frozen backbone",
     trainableLegend: "Trainable scope",
-    fosterLegend: "Applied in Foster",
-    controlLegend: "Negative control",
+    statuses: { applied: "Measured on invoice controls", reported: "Reported for late practice", reference: "Reference technique" },
+    categories: { PEFT: "PEFT", SFT: "SFT", Align: "Alignment", Setup: "Training setup" },
     frozenPrefix: "Frozen:",
     trainablePrefix: "Trainable:",
     imageAlt: "15 LLM Fine-Tuning Techniques overview comparing frozen and trainable components across PEFT, SFT, Align, and Setup",
@@ -53,15 +79,15 @@ export const fineTuningUiCopy: Record<Locale, FineTuningUiCopy> = {
   es: {
     headerButton: "15 métodos de ajuste",
     slide3Trigger: "Comparar las 15 técnicas de ajuste de LLM",
-    panelTitle: "15 técnicas de ajuste de LLM · Mapa soberano de Foster",
-    panelSubtitle: "Equilibrio entre pesos congelados y entrenables en PEFT, SFT, alineación y despliegue — destacando los 8 métodos evaluados o aplicados en Foster.",
+    panelTitle: "15 técnicas de ajuste de modelos de lenguaje",
+    panelSubtitle: "Compara qué parámetros se entrenan con cada técnica. Las etiquetas distinguen los ensayos de Foster con facturas, los métodos declarados por el equipo en prácticas de Kaggle fuera de plazo y las técnicas de referencia.",
     matrixTab: "Matriz interactiva Foster (15)",
     infographicTab: "Infografía de referencia",
     closeButton: "Cerrar",
     frozenLegend: "Base congelada",
     trainableLegend: "Parte entrenable",
-    fosterLegend: "Aplicado en Foster",
-    controlLegend: "Control negativo",
+    statuses: { applied: "Medido en controles de facturas", reported: "Práctica fuera de plazo declarada", reference: "Técnica de referencia" },
+    categories: { PEFT: "PEFT", SFT: "SFT", Align: "Alineación", Setup: "Modalidad de entrenamiento" },
     frozenPrefix: "Congelado:",
     trainablePrefix: "Entrenable:",
     imageAlt: "Resumen de 15 técnicas de ajuste fino de LLM comparando componentes congelados y entrenables en PEFT, SFT, Align y Setup",
@@ -70,15 +96,15 @@ export const fineTuningUiCopy: Record<Locale, FineTuningUiCopy> = {
   de: {
     headerButton: "15 Fine-Tuning-Methoden",
     slide3Trigger: "Alle 15 LLM-Fine-Tuning-Techniken vergleichen",
-    panelTitle: "15 LLM-Fine-Tuning-Techniken · Souveräne Foster-Einordnung",
-    panelSubtitle: "Eingefrorene vs. trainierbare Parameter über PEFT, SFT, Alignment und Setup — mit den 8 in Foster geprüften oder eingesetzten Verfahren.",
+    panelTitle: "15 Verfahren zur Feinabstimmung von Sprachmodellen",
+    panelSubtitle: "Vergleichen Sie, welche Parameter jedes Verfahren trainiert. Die Kennzeichnungen unterscheiden Fosters Rechnungsversuche, vom Team gemeldete Kaggle-Übungen nach Fristablauf und Referenzverfahren.",
     matrixTab: "Interaktive Foster-Matrix (15)",
     infographicTab: "Referenz-Infografik",
     closeButton: "Schliessen",
     frozenLegend: "Eingefrorene Basis",
     trainableLegend: "Trainierbar",
-    fosterLegend: "In Foster eingesetzt",
-    controlLegend: "Negativkontrolle",
+    statuses: { applied: "An Rechnungskontrollen gemessen", reported: "Gemeldete Übung nach Fristablauf", reference: "Referenzverfahren" },
+    categories: { PEFT: "PEFT", SFT: "SFT", Align: "Ausrichtung", Setup: "Trainingsaufbau" },
     frozenPrefix: "Eingefroren:",
     trainablePrefix: "Trainierbar:",
     imageAlt: "Übersicht über 15 LLM-Fine-Tuning-Techniken mit eingefrorenen und trainierbaren Komponenten über PEFT, SFT, Align und Setup",
@@ -87,15 +113,15 @@ export const fineTuningUiCopy: Record<Locale, FineTuningUiCopy> = {
   fr: {
     headerButton: "15 méthodes de fine-tuning",
     slide3Trigger: "Comparer les 15 techniques de fine-tuning LLM",
-    panelTitle: "15 techniques de fine-tuning LLM · Cartographie Foster",
-    panelSubtitle: "Paramètres figés vs. entraînables (PEFT, SFT, Alignement, Déploiement) — avec les 8 approches évaluées ou déployées dans Foster.",
+    panelTitle: "15 techniques d’ajustement des modèles de langage",
+    panelSubtitle: "Comparez les paramètres entraînés par chaque technique. Les libellés distinguent les essais de Foster sur les factures, les méthodes déclarées par l’équipe pour les essais Kaggle hors délai et les techniques de référence.",
     matrixTab: "Matrice interactive Foster (15)",
     infographicTab: "Infographie de référence",
     closeButton: "Fermer",
     frozenLegend: "Poids figés",
     trainableLegend: "Poids entraînables",
-    fosterLegend: "Appliqué dans Foster",
-    controlLegend: "Contrôle négatif",
+    statuses: { applied: "Mesuré sur des factures témoins", reported: "Essai hors délai déclaré", reference: "Technique de référence" },
+    categories: { PEFT: "PEFT", SFT: "SFT", Align: "Alignement", Setup: "Organisation de l’entraînement" },
     frozenPrefix: "Figé :",
     trainablePrefix: "Entraînable :",
     imageAlt: "Vue d’ensemble des 15 techniques de fine-tuning LLM comparant les parties figées et entraînables (PEFT, SFT, Align, Setup)",
@@ -104,15 +130,15 @@ export const fineTuningUiCopy: Record<Locale, FineTuningUiCopy> = {
   it: {
     headerButton: "15 metodi di fine-tuning",
     slide3Trigger: "Confronta tutte le 15 tecniche di fine-tuning LLM",
-    panelTitle: "15 tecniche di fine-tuning LLM · Mappa sovrana Foster",
-    panelSubtitle: "Pesi congelati vs. addestrabili tra PEFT, SFT, allineamento e setup — evidenziando gli 8 metodi testati o adottati in Foster.",
+    panelTitle: "15 tecniche di fine-tuning dei modelli linguistici",
+    panelSubtitle: "Confronta i parametri addestrati da ogni tecnica. Le etichette distinguono gli esperimenti di Foster sulle fatture, i metodi dichiarati dal team per le prove Kaggle fuori termine e le tecniche di riferimento.",
     matrixTab: "Matrice interattiva Foster (15)",
     infographicTab: "Infografica di riferimento",
     closeButton: "Chiudi",
     frozenLegend: "Base congelata",
     trainableLegend: "Parte addestrabile",
-    fosterLegend: "Applicato in Foster",
-    controlLegend: "Controllo negativo",
+    statuses: { applied: "Misurato su fatture di controllo", reported: "Prova fuori termine dichiarata", reference: "Tecnica di riferimento" },
+    categories: { PEFT: "PEFT", SFT: "SFT", Align: "Allineamento", Setup: "Modalità di addestramento" },
     frozenPrefix: "Congelato:",
     trainablePrefix: "Addestrabile:",
     imageAlt: "Panoramica delle 15 tecniche di fine-tuning LLM tra componenti congelate e addestrabili (PEFT, SFT, Align, Setup)",
@@ -125,31 +151,32 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
     id: "lora",
     name: "LoRA",
     category: "PEFT",
-    frozen: "W (d × d)",
-    trainable: "Low-rank BA (r ≪ d)",
-    fosterStatus: "applied",
+    frozen: localized("Base weights W", "Pesos W del modelo base", "Grundgewichte W", "Poids W du modèle de base", "Pesi W del modello di base"),
+    trainable: localized("Low-rank matrices A and B", "Matrices de bajo rango A y B", "Niedrigrangmatrizen A und B", "Matrices de faible rang A et B", "Matrici di rango basso A e B"),
+    fosterStatus: "reported",
     mechanism: {
-      en: "Freezes W and learns a low-rank update BA; merges back in with zero added latency.",
-      es: "Congela W y aprende una actualización de bajo rango BA sin añadir latencia.",
-      de: "Friert W ein und lernt ein Low-Rank-Update BA ohne zusätzliche Inferenzlatenz.",
-      fr: "Fige W et apprend une mise à jour de faible rang BA fusionnée sans latence ajoutée.",
-      it: "Congela W e apprende un aggiornamento a basso rango BA senza latenza aggiuntiva.",
+      en: "Learns two low-rank matrices while the base weights stay fixed. Their product can be merged into the base weights for inference.",
+      es: "Aprende dos matrices de bajo rango y mantiene fijos los pesos de base. Su producto puede incorporarse a los pesos para la inferencia.",
+      de: "Lernt zwei Niedrigrangmatrizen bei festen Grundgewichten. Ihr Produkt lässt sich für die Inferenz in die Grundgewichte integrieren.",
+      fr: "Apprend deux matrices de faible rang en gardant les poids de base fixes. Leur produit peut être fusionné avec ces poids pour l’inférence.",
+      it: "Apprende due matrici di rango basso mantenendo fissi i pesi di base. Per l’inferenza, il loro prodotto può essere incorporato nei pesi.",
     },
     fosterNote: {
-      en: "Foster H200 BF16 6-module xielu LoRA · 0.87798 pub / 0.86168 priv",
-      es: "Foster H200 BF16 LoRA xielu · 0.87798 púb / 0.86168 priv",
-      de: "Foster H200 BF16 xielu-LoRA · 0.87798 öff / 0.86168 priv",
-      fr: "Foster H200 BF16 LoRA xielu · 0.87798 pub / 0.86168 priv",
-      it: "Foster H200 BF16 LoRA xielu · 0.87798 pub / 0.86168 priv",
+      en: "Foster reports H200 BF16 LoRA for two late practice entries. Kaggle public / private scores were 0.84930 / 0.86168 for Wave 5A (#59393458) and 0.87798 / 0.80076 for Wave 6 (#59393653).",
+      es: "Foster declara haber usado LoRA BF16 en una H200 en dos prácticas fuera de plazo. Las puntuaciones pública y privada en Kaggle fueron 0.84930 / 0.86168 en la ola 5A (#59393458) y 0.87798 / 0.80076 en la ola 6 (#59393653).",
+      de: "Foster meldet BF16-LoRA auf einer H200 für zwei Übungen nach Fristablauf. Kaggle verzeichnete öffentlich und privat 0.84930 / 0.86168 für Welle 5A (#59393458) und 0.87798 / 0.80076 für Welle 6 (#59393653).",
+      fr: "Foster déclare avoir utilisé LoRA en BF16 sur H200 pour deux essais hors délai. Les scores Kaggle public et privé étaient de 0.84930 / 0.86168 pour la vague 5A (#59393458) et de 0.87798 / 0.80076 pour la vague 6 (#59393653).",
+      it: "Foster dichiara di aver usato LoRA BF16 su H200 per due prove fuori termine. I punteggi Kaggle pubblico e privato sono stati 0.84930 / 0.86168 per l’ondata 5A (#59393458) e 0.87798 / 0.80076 per l’ondata 6 (#59393653).",
     },
+    sources: ["waves"],
   },
   {
     id: "qlora",
     name: "QLoRA",
     category: "PEFT",
-    frozen: "4-bit NF4 W",
-    trainable: "LoRA BF16",
-    fosterStatus: "control",
+    frozen: localized("4-bit base weights", "Pesos de base de 4 bits", "4-Bit-Grundgewichte", "Poids de base sur 4 bits", "Pesi di base a 4 bit"),
+    trainable: localized("LoRA matrices A and B", "Matrices LoRA A y B", "LoRA-Matrizen A und B", "Matrices LoRA A et B", "Matrici LoRA A e B"),
+    fosterStatus: "reference",
     mechanism: {
       en: "Applies LoRA on a frozen 4-bit (NF4) quantized base to fit smaller GPU memory.",
       es: "Aplica LoRA sobre una base cuantizada en 4 bits (NF4) para reducir memoria GPU.",
@@ -157,20 +184,14 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
       fr: "LoRA sur une base quantifiée 4 bits (NF4) figée pour réduire l’empreinte VRAM.",
       it: "LoRA su base quantizzata a 4 bit (NF4) congelata per ridurre la memoria GPU.",
     },
-    fosterNote: {
-      en: "T4 NF4 organizer control · regressed 9/16 → 8/16 (quantization loss)",
-      es: "Control T4 NF4 · bajó de 9/16 a 8/16 por cuantización",
-      de: "T4-NF4-Kontrolle · sank von 9/16 auf 8/16 durch Quantisierung",
-      fr: "Contrôle T4 NF4 · recul de 9/16 à 8/16 sous quantification",
-      it: "Controllo T4 NF4 · sceso da 9/16 a 8/16 per quantizzazione",
-    },
   },
   {
     id: "prefix-tuning",
     name: "Prefix Tuning",
+    localizedName: localized("Prefix tuning", "Ajuste de prefijos", "Präfixtuning", "Ajustement de préfixes", "Ottimizzazione dei prefissi"),
     category: "PEFT",
-    frozen: "Layers L1…Ln",
-    trainable: "Prefix K/V vectors",
+    frozen: localized("Transformer weights", "Pesos del transformador", "Transformer-Gewichte", "Poids du transformeur", "Pesi del trasformatore"),
+    trainable: localized("Prefix keys and values", "Claves y valores del prefijo", "Präfix-Schlüssel und -Werte", "Clés et valeurs du préfixe", "Chiavi e valori del prefisso"),
     fosterStatus: "reference",
     mechanism: {
       en: "Prepends trainable key/value vectors at every transformer layer while weights stay frozen.",
@@ -183,9 +204,10 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
   {
     id: "adapter-tuning",
     name: "Adapter Tuning",
+    localizedName: localized("Adapter tuning", "Ajuste de adaptadores", "Adaptertraining", "Ajustement d’adaptateurs", "Addestramento degli adattatori"),
     category: "PEFT",
-    frozen: "BF16 backbone",
-    trainable: "Bottleneck / Residual head",
+    frozen: localized("Base model", "Modelo base", "Basismodell", "Modèle de base", "Modello di base"),
+    trainable: localized("Adapter or residual head", "Adaptador o cabezal residual", "Adapter oder Residualkopf", "Adaptateur ou tête résiduelle", "Adattatore o testa residua"),
     fosterStatus: "applied",
     mechanism: {
       en: "Inserts compact bottleneck or residual modules; only the lightweight adapter trains.",
@@ -195,20 +217,22 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
       it: "Inserisce moduli compatti o teste residue; si addestra solo l’adattatore.",
     },
     fosterNote: {
-      en: "Foster-One 4,097-param BF16 residual head · 10/16 → 11/16",
-      es: "Cabezal residual BF16 Foster-One (4097 parám.) · 10/16 → 11/16",
-      de: "Foster-One BF16-Residualkopf (4097 Param.) · 10/16 → 11/16",
-      fr: "Tête résiduelle BF16 Foster-One (4 097 param.) · 10/16 → 11/16",
-      it: "Testa residua BF16 Foster-One (4097 param.) · 10/16 → 11/16",
+      en: "Foster trained two residual heads with 4,097 parameters each. On the same 16 synthetic invoice controls, correct decisions changed from 10 to 11 on the BF16 H200 and from 9 to 8 on the NF4 T4, each compared with its own frozen base.",
+      es: "Foster entrenó dos cabezales residuales de 4.097 parámetros cada uno. En las mismas 16 facturas sintéticas, los aciertos pasaron de 10 a 11 en la H200 con BF16 y de 9 a 8 en la T4 con NF4, respecto a la base congelada correspondiente.",
+      de: "Foster trainierte zwei Residualköpfe mit je 4.097 Parametern. Bei denselben 16 synthetischen Rechnungen stieg die Zahl richtiger Entscheidungen auf der H200 mit BF16 von 10 auf 11 und sank auf der T4 mit NF4 von 9 auf 8, jeweils gegenüber dem eingefrorenen Basismodell.",
+      fr: "Foster a entraîné deux têtes résiduelles de 4 097 paramètres chacune. Sur les mêmes 16 factures synthétiques, le nombre de bonnes décisions est passé de 10 à 11 sur H200 en BF16 et de 9 à 8 sur T4 en NF4, par rapport à chaque modèle de base figé.",
+      it: "Foster ha addestrato due teste residue da 4.097 parametri ciascuna. Sulle stesse 16 fatture sintetiche, le decisioni corrette sono passate da 10 a 11 su H200 in BF16 e da 9 a 8 su T4 in NF4, rispetto al rispettivo modello di base congelato.",
     },
+    sources: ["h200", "t4"],
   },
   {
     id: "instruction-tuning",
     name: "Instruction Tuning",
+    localizedName: localized("Instruction tuning", "Ajuste con instrucciones", "Instruktionstraining", "Ajustement sur instructions", "Addestramento su istruzioni"),
     category: "SFT",
-    frozen: "Optional base",
-    trainable: "Instruction → JSON pairs",
-    fosterStatus: "applied",
+    frozen: localized("Depends on the recipe", "Depende de la configuración", "Je nach Verfahren", "Selon la configuration", "Secondo la configurazione"),
+    trainable: localized("Model weights or adapter weights", "Pesos del modelo o del adaptador", "Modell- oder Adaptergewichte", "Poids du modèle ou de l’adaptateur", "Pesi del modello o dell’adattatore"),
+    fosterStatus: "reference",
     mechanism: {
       en: "Supervised fine-tuning on structured instruction-response pairs so the model obeys contracts.",
       es: "Entrenamiento supervisado con pares instrucción-respuesta para seguir esquemas estrictos.",
@@ -217,19 +241,20 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
       it: "Addestramento supervisionato su coppie istruzione-risposta per schemi rigorosi.",
     },
     fosterNote: {
-      en: "Foster SFT workbench · 644 supplier-disjoint invoice examples",
-      es: "Banco SFT de Foster · 644 ejemplos disjuntos por proveedor",
-      de: "Foster-SFT-Workbench · 644 lieferantengetrennte Beispiele",
-      fr: "Atelier SFT Foster · 644 exemples disjoints par fournisseur",
-      it: "Workbench SFT Foster · 644 esempi disgiunti per fornitore",
+      en: "Foster prepared 644 instruction examples from 322 training invoices and reserved 78 invoices from separate suppliers for validation. The manifest records dataset preparation.",
+      es: "Foster preparó 644 ejemplos de instrucciones a partir de 322 facturas de entrenamiento y reservó 78 facturas de otros proveedores para validación. El manifiesto documenta la preparación del conjunto.",
+      de: "Foster erstellte 644 Instruktionsbeispiele aus 322 Trainingsrechnungen und hielt 78 Rechnungen anderer Lieferanten für die Validierung zurück. Das Manifest dokumentiert die Datenaufbereitung.",
+      fr: "Foster a préparé 644 exemples d’instructions à partir de 322 factures d’entraînement et a réservé 78 factures d’autres fournisseurs à la validation. Le manifeste décrit la préparation du jeu de données.",
+      it: "Foster ha preparato 644 esempi di istruzioni da 322 fatture di addestramento e ha riservato 78 fatture di altri fornitori per la validazione. Il manifesto documenta la preparazione dei dati.",
     },
+    sources: ["corpus"],
   },
   {
     id: "p-tuning",
     name: "P-Tuning",
     category: "PEFT",
-    frozen: "Frozen LLM",
-    trainable: "Prompt encoder (P1…Pk)",
+    frozen: localized("Language model", "Modelo de lenguaje", "Sprachmodell", "Modèle de langage", "Modello linguistico"),
+    trainable: localized("Continuous prompt encoder", "Codificador de instrucciones continuas", "Encoder für kontinuierliche Prompts", "Encodeur de prompts continus", "Codificatore di prompt continui"),
     fosterStatus: "reference",
     mechanism: {
       en: "A small neural encoder generates trainable continuous prompt embeddings for NLU tasks.",
@@ -243,23 +268,24 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
     id: "bitfit",
     name: "BitFit",
     category: "PEFT",
-    frozen: "All matrices W",
-    trainable: "Bias terms b (<0.1%)",
+    frozen: localized("Weight matrices", "Matrices de pesos", "Gewichtsmatrizen", "Matrices de poids", "Matrici dei pesi"),
+    trainable: localized("Bias terms", "Términos de sesgo", "Bias-Parameter", "Termes de biais", "Termini di bias"),
     fosterStatus: "reference",
     mechanism: {
-      en: "Trains only the additive bias terms (<0.1% of parameters) while all weight matrices stay frozen.",
-      es: "Entrena únicamente los términos de sesgo (<0,1 % de parámetros) con pesos congelados.",
-      de: "Trainiert nur die Bias-Terme (<0,1 % der Parameter); alle Gewichte bleiben eingefroren.",
-      fr: "N’entraîne que les biais (<0,1 % des paramètres) ; toutes les matrices restent figées.",
-      it: "Addestra solo i termini di bias (<0,1% dei parametri) mantenendo W congelato.",
+      en: "Updates bias terms while the model’s weight matrices stay fixed.",
+      es: "Actualiza los términos de sesgo y mantiene fijas las matrices de pesos del modelo.",
+      de: "Aktualisiert die Bias-Parameter bei festen Gewichtsmatrizen des Modells.",
+      fr: "Ajuste les termes de biais en gardant fixes les matrices de poids du modèle.",
+      it: "Aggiorna i termini di bias mantenendo fisse le matrici dei pesi del modello.",
     },
   },
   {
     id: "soft-prompts",
     name: "Soft Prompts",
+    localizedName: localized("Soft prompts", "Instrucciones continuas", "Kontinuierliche Prompts", "Prompts continus", "Prompt continui"),
     category: "PEFT",
-    frozen: "Frozen LLM",
-    trainable: "Input token vectors",
+    frozen: localized("Language model", "Modelo de lenguaje", "Sprachmodell", "Modèle de langage", "Modello linguistico"),
+    trainable: localized("Input prompt vectors", "Vectores de entrada de la instrucción", "Promptvektoren am Eingang", "Vecteurs du prompt en entrée", "Vettori del prompt in ingresso"),
     fosterStatus: "reference",
     mechanism: {
       en: "Learns soft embedding vectors at the input layer only so one frozen model serves many tasks.",
@@ -273,8 +299,8 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
     id: "rlhf",
     name: "RLHF",
     category: "Align",
-    frozen: "Reward model",
-    trainable: "PPO policy",
+    frozen: localized("Reward model during policy updates", "Modelo de recompensa al actualizar la política", "Belohnungsmodell beim Policy-Update", "Modèle de récompense lors de l’ajustement de la politique", "Modello di ricompensa durante gli aggiornamenti"),
+    trainable: localized("Policy weights", "Pesos de la política", "Gewichte der Policy", "Poids de la politique", "Pesi della politica"),
     fosterStatus: "reference",
     mechanism: {
       en: "Humans rank candidate outputs, a reward model fits those rankings, and PPO updates the policy.",
@@ -288,24 +314,24 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
     id: "rlaif",
     name: "RLAIF",
     category: "Align",
-    frozen: "Rule-guided AI judge",
-    trainable: "Policy LLM",
+    frozen: localized("AI feedback model", "Modelo evaluador de IA", "KI-Bewertungsmodell", "Modèle d’évaluation par IA", "Modello di valutazione IA"),
+    trainable: localized("Policy weights", "Pesos de la política", "Gewichte der Policy", "Poids de la politique", "Pesi della politica"),
     fosterStatus: "reference",
     mechanism: {
-      en: "A constitution- or rule-guided AI judge replaces human preference annotations at lower cost.",
-      es: "Un juez IA guiado por reglas sustituye el etiquetado humano de preferencias a menor coste.",
-      de: "Ein regelgeleiteter KI-Richter ersetzt menschliche Präferenzlabels kosteneffizient.",
-      fr: "Un juge IA guidé par des règles remplace l’annotation humaine à moindre coût.",
-      it: "Un giudice IA guidato da regole sostituisce le preferenze umane a costo ridotto.",
+      en: "Uses evaluations generated by an AI judge as feedback for training a policy.",
+      es: "Utiliza las evaluaciones generadas por un modelo de IA para entrenar una política.",
+      de: "Nutzt die Bewertungen eines KI-Modells als Rückmeldung beim Training einer Policy.",
+      fr: "Utilise les évaluations d’un modèle d’IA pour guider l’entraînement d’une politique.",
+      it: "Usa le valutazioni prodotte da un modello IA per addestrare una politica.",
     },
   },
   {
     id: "dpo",
     name: "DPO",
     category: "Align",
-    frozen: "Reference LLM",
-    trainable: "Policy (Chosen > Rejected)",
-    fosterStatus: "applied",
+    frozen: localized("Reference model", "Modelo de referencia", "Referenzmodell", "Modèle de référence", "Modello di riferimento"),
+    trainable: localized("Policy weights", "Pesos de la política", "Gewichte der Policy", "Poids de la politique", "Pesi della politica"),
+    fosterStatus: "reference",
     mechanism: {
       en: "Optimizes policy directly on chosen vs. rejected decision pairs without a reward model or PPO.",
       es: "Optimiza directamente pares elegido vs. rechazado sin modelo de recompensa ni PPO.",
@@ -313,21 +339,14 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
       fr: "Apprend directement sur paires choisie vs rejetée, sans modèle de récompense ni PPO.",
       it: "Apprende direttamente da coppie scelta vs. rifiutata senza reward model né PPO.",
     },
-    fosterNote: {
-      en: "Supported in Foster native PAY vs. DO_NOT_PAY preference trainer",
-      es: "Soportado en el entrenador nativo de preferencias PAY vs. DO_NOT_PAY",
-      de: "Unterstützt im nativen Foster-Präferenztrainer (PAY vs. DO_NOT_PAY)",
-      fr: "Intégré à l’entraîneur de préférences natif Foster (PAY vs DO_NOT_PAY)",
-      it: "Supportato nel trainer nativo di preferenze Foster (PAY vs. DO_NOT_PAY)",
-    },
   },
   {
     id: "grpo",
     name: "GRPO",
     category: "Align",
-    frozen: "No critic network",
-    trainable: "Group advantage (r − μ)/σ",
-    fosterStatus: "applied",
+    frozen: localized("Reward function", "Función de recompensa", "Belohnungsfunktion", "Fonction de récompense", "Funzione di ricompensa"),
+    trainable: localized("Policy weights", "Pesos de la política", "Gewichte der Policy", "Poids de la politique", "Pesi della politica"),
+    fosterStatus: "reference",
     mechanism: {
       en: "Scores sampled candidate groups relative to their group mean without a value critic network.",
       es: "Puntúa grupos de respuestas respecto a su media sin red crítica de valor.",
@@ -335,43 +354,30 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
       fr: "Évalue un groupe de réponses par rapport à sa moyenne sans réseau critique.",
       it: "Valuta gruppi di risposte rispetto alla media senza rete critica del valore.",
     },
-    fosterNote: {
-      en: "Supported in Foster group-relative audit reasoning trainer",
-      es: "Soportado en el entrenador de razonamiento grupal de Foster",
-      de: "Unterstützt im gruppenrelativen Audit-Trainer von Foster",
-      fr: "Intégré au module d’entraînement GRPO d’audit Foster",
-      it: "Supportato nel modulo di addestramento GRPO di audit Foster",
-    },
   },
   {
     id: "rlvr",
     name: "RLVR",
     category: "Align",
-    frozen: "Deterministic checker",
-    trainable: "Verified reward (1 / 0)",
-    fosterStatus: "applied",
+    frozen: localized("Reward verifier", "Verificador de recompensas", "Prüfer für das Belohnungssignal", "Vérificateur des récompenses", "Verificatore delle ricompense"),
+    trainable: localized("Policy weights", "Pesos de la política", "Gewichte der Policy", "Poids de la politique", "Pesi della politica"),
+    fosterStatus: "reference",
     mechanism: {
-      en: "Derives exact binary rewards (1 or 0) from deterministic verifiers, SQL checks, and math rules.",
-      es: "Obtiene recompensas exactas (1 o 0) de verificadores deterministas, SQL y reglas matemáticas.",
-      de: "Liefert exakte binäre Signale (1/0) aus deterministischen SQL- und Rechenprüfern.",
-      fr: "Produit des récompenses exactes (1 ou 0) via des vérificateurs SQL et arithmétiques.",
-      it: "Ricava ricompense esatte (1 o 0) da verificatori deterministici SQL e matematici.",
-    },
-    fosterNote: {
-      en: "Core Foster gate · 14 elsinore.sqlite + CH-VAT + R01–R28 verifiers (0.85627)",
-      es: "Compuerta central Foster · 14 verificadores elsinore.sqlite + IVA-CH (0.85627)",
-      de: "Zentrales Foster-Tor · 14 elsinore.sqlite- + CH-MWST-Prüfer (0.85627)",
-      fr: "Socle Foster · 14 vérificateurs elsinore.sqlite + TVA-CH + R01–R28 (0.85627)",
-      it: "Nucleo Foster · 14 verificatori elsinore.sqlite + IVA-CH + R01–R28 (0.85627)",
+      en: "Uses a verifier to score sampled outputs and uses those rewards to update the policy.",
+      es: "Un verificador puntúa las salidas generadas y sus recompensas guían la actualización de la política.",
+      de: "Ein Prüfer bewertet erzeugte Antworten. Die Belohnung steuert das Training der Policy.",
+      fr: "Un vérificateur évalue les sorties générées. Ses récompenses guident la mise à jour de la politique.",
+      it: "Un verificatore valuta le risposte generate. Le ricompense guidano l’aggiornamento della politica.",
     },
   },
   {
     id: "multi-task",
     name: "Multi-Task Tuning",
+    localizedName: localized("Multi-task tuning", "Ajuste multitarea", "Multitask-Training", "Ajustement multitâche", "Addestramento multitask"),
     category: "Setup",
-    frozen: "Task heads (optional)",
-    trainable: "Shared weights across tasks",
-    fosterStatus: "applied",
+    frozen: localized("Depends on the recipe", "Depende de la configuración", "Je nach Verfahren", "Selon la configuration", "Secondo la configurazione"),
+    trainable: localized("Weights shared across tasks", "Pesos compartidos entre tareas", "Gemeinsame Gewichte der Aufgaben", "Poids partagés entre les tâches", "Pesi condivisi tra i compiti"),
+    fosterStatus: "reference",
     mechanism: {
       en: "Trains shared representations across extraction, grounding, and classification simultaneously.",
       es: "Entrena pesos compartidos en extracción, anclaje y clasificación simultáneamente.",
@@ -379,34 +385,21 @@ export const FINE_TUNING_TECHNIQUES: readonly FineTuningTechnique[] = [
       fr: "Entraîne un socle partagé sur l’extraction, l’ancrage et la décision simultanément.",
       it: "Addestra pesi condivisi su estrazione, ancoraggio e decisione in simultanea.",
     },
-    fosterNote: {
-      en: "Dual reader + auditor Apertus v1.5 (8B + 70B) across DE / FR / IT / EN",
-      es: "Doble rol lector + auditor Apertus v1.5 (8B + 70B) en DE / FR / IT / EN",
-      de: "Reader + Auditor auf Apertus v1.5 (8B + 70B) über DE / FR / IT / EN",
-      fr: "Double rôle lecteur + auditeur Apertus v1.5 (8B + 70B) en DE / FR / IT / EN",
-      it: "Doppio ruolo lettore + revisore Apertus v1.5 (8B + 70B) in DE / FR / IT / EN",
-    },
   },
   {
     id: "federated",
     name: "Federated Tuning",
+    localizedName: localized("Federated tuning", "Ajuste federado", "Föderiertes Training", "Ajustement fédéré", "Addestramento federato"),
     category: "Setup",
-    frozen: "Raw local invoices (locked)",
-    trainable: "Weight updates Δw only",
-    fosterStatus: "applied",
+    frozen: localized("Depends on the local model", "Depende del modelo local", "Je nach lokalem Modell", "Selon le modèle local", "Secondo il modello locale"),
+    trainable: localized("Model or adapter weights at each site", "Pesos del modelo o del adaptador en cada sede", "Modell- oder Adaptergewichte je Standort", "Poids du modèle ou de l’adaptateur sur chaque site", "Pesi del modello o dell’adattatore in ogni sede"),
+    fosterStatus: "reference",
     mechanism: {
       en: "Organizations train locally behind their firewall and exchange only adapter updates; raw data stays on site.",
       es: "Cada entidad entrena localmente y comparte solo actualizaciones Δw; las facturas no salen.",
       de: "Training erfolgt lokal im Unternehmen; Rohrechnungen verlassen den Standort nie.",
       fr: "L’entraînement reste local sur site ; seules les mises à jour Δw circulent.",
       it: "L’addestramento avviene in sede; le fatture grezze non lasciano mai l’azienda.",
-    },
-    fosterNote: {
-      en: "Sovereign on-premises Elsinore pilot · raw AP invoices never leave",
-      es: "Piloto soberano en instalaciones · las facturas nunca salen",
-      de: "Souveräner On-Premises-Pilot · Rechnungen bleiben vor Ort",
-      fr: "Pilote souverain sur site · aucune facture brute n’est exportée",
-      it: "Pilota sovrano on-premises · le fatture restano sempre in azienda",
     },
   },
 ];

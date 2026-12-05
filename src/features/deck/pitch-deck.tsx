@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePreferences } from "@/features/shell/preferences";
-import { kaggleResults, waveProvenanceUrl } from "../dashboard/kaggle-results";
+import { kaggleResults, waveProvenance, waveProvenanceUrl } from "../dashboard/kaggle-results";
 import { englishDeck } from "./content";
 import styles from "./deck.module.css";
 import { FineTuningPanel } from "./FineTuningPanel";
@@ -23,7 +23,7 @@ const sources = [
   `${evidenceRoot}?experiment=dataset`,
   `${evidenceRoot}?experiment=decisions`,
   "/evidence/organizer-pdf/score.json",
-  "/evidence/kaggle/submissions.json",
+  waveProvenance.archived_standings_url,
 ];
 const slideCount = englishDeck.slides.length;
 
@@ -70,11 +70,7 @@ async function toggleDocumentFullscreen() {
 export function PitchDeck() {
   const { locale } = usePreferences();
   const { slides: deckSlides, controls, visuals } = locale === "en" ? englishDeck : localizedDecks[locale];
-  const liveBoardChanged =
-    kaggleResults.public_leaderboard.score !== "0.85627" ||
-    kaggleResults.private_leaderboard?.score !== "0.81619";
-  const current = liveBoardChanged ? currentResultSlide(locale, kaggleResults) : null;
-  const resultSource = current?.waveProvenance ? waveProvenanceUrl : "/evidence/kaggle/submissions.json";
+  const current = currentResultSlide(locale, kaggleResults, waveProvenance.competition_close_utc);
   const slides = current ? [...deckSlides.slice(0, -1), current] : deckSlides;
   const index = useSyncExternalStore(observeSlide, readSlide, () => 0);
   const isFullscreen = useSyncExternalStore(observeFullscreen, readFullscreen, () => false);
@@ -85,6 +81,11 @@ export function PitchDeck() {
   const [captionTrackUrl, setCaptionTrackUrl] = useState<string | undefined>(undefined);
   const start = useRef<{ x: number; y: number } | null>(null);
   const ftCopy = fineTuningUiCopy[locale];
+  const openingCaption = slides[0].body;
+  const controlsCaption = slides[3].body;
+  const resultCaption = current
+    ? [current.title, ...current.items.map(item => `${item.label} ${item.value}`)].join(". ")
+    : slides[4].title;
 
   useEffect(() => {
     if (videoSource !== "local") return;
@@ -92,20 +93,20 @@ export function PitchDeck() {
       "WEBVTT",
       "",
       "00:00.000 --> 00:20.000",
-      slides[0].body,
+      openingCaption,
       "",
       "00:20.000 --> 00:40.000",
-      slides[3].body,
+      controlsCaption,
       "",
       "00:40.000 --> 01:05.000",
-      slides[4].title,
+      resultCaption,
     ].join("\n");
     const url = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
     setCaptionTrackUrl(url);
     return () => {
       URL.revokeObjectURL(url);
     };
-  }, [videoSource, slides]);
+  }, [videoSource, openingCaption, controlsCaption, resultCaption]);
 
   const isVideoOpen = index === 0 ? slide1VideoOpen : pinnedVideoOpen;
   const fullscreenLabel = isFullscreen ? controls.exitFullscreen : controls.enterFullscreen;
@@ -246,6 +247,7 @@ export function PitchDeck() {
         )}
         {slides.map((slide, i) => {
           const active = index === i;
+          const attributed = i === slideCount - 1 && current?.waveProvenance ? current : null;
           return (
             <article className={styles.slide} key={slide.short} data-active={active} aria-labelledby={`pitch-title-${i}`}>
               <div className={styles.narrative}>
@@ -275,8 +277,13 @@ export function PitchDeck() {
                 )}
                 <footer className={styles.note}>
                   <p>{slide.note}</p>
-                  <a href={current && i === slideCount - 1 ? resultSource : sources[i]} target="_blank" rel="noopener noreferrer">
-                    {controls.source}<span aria-hidden="true"> ↗</span>
+                  {attributed && (
+                    <a href={waveProvenanceUrl} target="_blank" rel="noopener noreferrer">
+                      {attributed.sourceLabels.method}<span aria-hidden="true"> ↗</span>
+                    </a>
+                  )}
+                  <a href={sources[i]} target="_blank" rel="noopener noreferrer">
+                    {attributed ? attributed.sourceLabels.standings : controls.source}<span aria-hidden="true"> ↗</span>
                   </a>
                 </footer>
               </div>

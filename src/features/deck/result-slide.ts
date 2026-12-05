@@ -8,8 +8,10 @@ const copy = {
     publicShort: "Public leaderboard", finalShort: "Final leaderboard", publicScore: "Best public score", finalScore: "Final private score",
     publicRank: "Public rank", finalRank: "Final rank", tied: "tied", submissions: "Team submissions",
     pilot: "We are seeking an accounts-payable team for a supervised on-premises pilot.",
-    waveMethod: "The team reports normalizing INV- prefixes, recovering 73 invoice numbers from headers and applying 14 calibrated rules.",
+    waveMethod: "The team reports normalizing INV- prefixes, recovering 73 missing invoice numbers from headers and applying 14 calibrated ledger, VAT and QR checks.",
     waveEntry: (ref: number) => `Kaggle ranked entry #${ref}. Foster calls it Wave 3.`,
+    waveTime: (accepted: string, seconds: string) => `Accepted ${accepted}, ${seconds} s before cutoff.`,
+    sourceLabels: { method: "Team method", standings: "Kaggle standings" },
     unverified: (ref: number) => `Team entry #${ref} matched the final score. Its method is unverified.`,
     publicNote: "Kaggle public leaderboard", finalNote: "Kaggle final private leaderboard", pending: "The final standings depend on Kaggle’s private test set.", missing: "Kaggle has not reported the team’s rank.",
   },
@@ -18,8 +20,10 @@ const copy = {
     publicShort: "Clasificación pública", finalShort: "Clasificación final", publicScore: "Mejor puntuación pública", finalScore: "Puntuación privada final",
     publicRank: "Puesto público", finalRank: "Puesto final", tied: "empatado", submissions: "Envíos del equipo",
     pilot: "Buscamos un equipo de cuentas por pagar para realizar un piloto supervisado en sus instalaciones.",
-    waveMethod: "El equipo informa que normalizó prefijos INV-, recuperó 73 números de factura de los encabezados y aplicó 14 reglas calibradas.",
+    waveMethod: "El equipo informa que normalizó los prefijos INV-, recuperó de los encabezados 73 números de factura que faltaban y aplicó 14 controles calibrados de contabilidad, IVA y códigos QR.",
     waveEntry: (ref: number) => `Kaggle clasificó el envío n.º ${ref}. Foster lo denomina «Wave 3».`,
+    waveTime: (accepted: string, seconds: string) => `Aceptado el ${accepted}, ${seconds} s antes del cierre.`,
+    sourceLabels: { method: "Método del equipo", standings: "Clasificación de Kaggle" },
     unverified: (ref: number) => `El envío del equipo n.º ${ref} obtuvo la puntuación final. Su método sigue sin verificar.`,
     publicNote: "Clasificación pública de Kaggle", finalNote: "Clasificación privada final de Kaggle", pending: "La clasificación final depende del conjunto de prueba privado de Kaggle.", missing: "Kaggle aún no ha publicado el puesto del equipo.",
   },
@@ -28,8 +32,10 @@ const copy = {
     publicShort: "Öffentliche Rangliste", finalShort: "Schlussrangliste", publicScore: "Beste öffentliche Punktzahl", finalScore: "Endgültige private Punktzahl",
     publicRank: "Öffentlicher Rang", finalRank: "Schlussrang", tied: "geteilt", submissions: "Einreichungen des Teams",
     pilot: "Für einen begleiteten Pilotversuch vor Ort suchen wir ein Team aus der Kreditorenbuchhaltung.",
-    waveMethod: "Nach Angaben des Teams vereinheitlichte es das Präfix „INV-“, gewann 73 Rechnungsnummern aus Kopfzeilen und nutzte 14 kalibrierte Regeln.",
+    waveMethod: "Das Team berichtet, dass es das Präfix „INV-“ vereinheitlichte, 73 fehlende Rechnungsnummern aus Kopfzeilen gewann und 14 kalibrierte Prüfungen für Buchhaltung, Mehrwertsteuer und QR-Codes anwandte.",
     waveEntry: (ref: number) => `Kaggle wertete Einreichung Nr. ${ref}. Foster nennt sie „Wave 3“.`,
+    waveTime: (accepted: string, seconds: string) => `Eingang ${accepted}, ${seconds} s vor Fristablauf.`,
+    sourceLabels: { method: "Methode des Teams", standings: "Kaggle-Rangliste" },
     unverified: (ref: number) => `Die Teameinreichung Nr. ${ref} erreichte die endgültige Punktzahl. Ihre Methode ist unbestätigt.`,
     publicNote: "Öffentliche Kaggle-Rangliste", finalNote: "Endgültige private Kaggle-Rangliste", pending: "Für die Schlussrangliste zählt der private Testsatz von Kaggle.", missing: "Kaggle hat den Rang des Teams noch nicht veröffentlicht.",
   },
@@ -38,8 +44,10 @@ const copy = {
     publicShort: "Classement public", finalShort: "Classement final", publicScore: "Meilleur score public", finalScore: "Score privé final",
     publicRank: "Rang public", finalRank: "Rang final", tied: "ex æquo", submissions: "Soumissions de l’équipe",
     pilot: "Nous cherchons une équipe de comptabilité fournisseurs pour un essai supervisé sur site.",
-    waveMethod: "L’équipe indique avoir normalisé les préfixes INV-, récupéré 73 numéros de facture dans les en-têtes et appliqué 14 règles calibrées.",
+    waveMethod: "L’équipe indique avoir normalisé les préfixes INV-, retrouvé 73 numéros de facture manquants dans les en-têtes et appliqué 14 contrôles calibrés sur le grand livre, la TVA et les codes QR.",
     waveEntry: (ref: number) => `Kaggle a classé la soumission nº ${ref}. Foster l’appelle « Wave 3 ».`,
+    waveTime: (accepted: string, seconds: string) => `Reçue le ${accepted}, ${seconds} s avant la clôture.`,
+    sourceLabels: { method: "Méthode de l’équipe", standings: "Classement Kaggle" },
     unverified: (ref: number) => `La soumission d’équipe nº ${ref} a obtenu le score final. Sa méthode reste à vérifier.`,
     publicNote: "Classement public Kaggle", finalNote: "Classement privé final Kaggle", pending: "Le classement final dépend du jeu de test privé de Kaggle.", missing: "Kaggle n’a pas encore publié le rang de l’équipe.",
   },
@@ -48,14 +56,19 @@ const copy = {
     publicShort: "Classifica pubblica", finalShort: "Classifica finale", publicScore: "Miglior punteggio pubblico", finalScore: "Punteggio privato finale",
     publicRank: "Posizione pubblica", finalRank: "Posizione finale", tied: "a pari merito", submissions: "Invii della squadra",
     pilot: "Cerchiamo una squadra di contabilità fornitori per un progetto pilota supervisionato presso l’azienda.",
-    waveMethod: "Il team riferisce di aver normalizzato i prefissi INV-, recuperato 73 numeri di fattura dalle intestazioni e applicato 14 regole calibrate.",
+    waveMethod: "Il team riferisce di aver normalizzato i prefissi INV-, recuperato dalle intestazioni 73 numeri di fattura mancanti e applicato 14 controlli calibrati su contabilità, IVA e codici QR.",
     waveEntry: (ref: number) => `Kaggle ha classificato l’invio n. ${ref}. Foster lo chiama «Wave 3».`,
+    waveTime: (accepted: string, seconds: string) => `Ricevuto il ${accepted}, ${seconds} s prima della chiusura.`,
+    sourceLabels: { method: "Metodo del team", standings: "Classifica Kaggle" },
     unverified: (ref: number) => `L’invio della squadra n. ${ref} ha ottenuto il punteggio finale. Il metodo resta da verificare.`,
     publicNote: "Classifica pubblica di Kaggle", finalNote: "Classifica privata finale di Kaggle", pending: "La classifica finale dipende dal set di test privato di Kaggle.", missing: "Kaggle non ha ancora pubblicato la posizione della squadra.",
   },
 };
 
-export function currentResultSlide(locale: keyof typeof copy, results: KaggleResults): (Slide & { waveProvenance: boolean }) | null {
+export function currentResultSlide(locale: keyof typeof copy, results: KaggleResults, cutoffUtc?: string): (Slide & {
+  waveProvenance: boolean;
+  sourceLabels: { method: string; standings: string };
+}) | null {
   const board = results.public_leaderboard;
   const final = results.private_leaderboard;
   const publicChanged = Number(board.score) !== Number(archived.public_score)
@@ -78,6 +91,12 @@ export function currentResultSlide(locale: keyof typeof copy, results: KaggleRes
   if (observed.rank === null) notes.push(t.missing);
   if (rankedWave) {
     notes.push(t.waveEntry(rankedWave.ref));
+    if (cutoffUtc) {
+      const seconds = (Date.parse(cutoffUtc) - Date.parse(rankedWave.submitted_utc)) / 1000;
+      if (Number.isFinite(seconds) && seconds >= 0) {
+        notes.push(t.waveTime(rankedWave.submitted_utc, seconds.toLocaleString(locale, { maximumFractionDigits: 3 })));
+      }
+    }
   } else if (final) {
     const matches = results.submissions.filter(entry => entry.private_score !== null && Number(entry.private_score) === Number(final.score));
     if (matches.length === 1 && matches[0].method === "unverifiedTeam") notes.push(t.unverified(matches[0].ref));
@@ -94,5 +113,6 @@ export function currentResultSlide(locale: keyof typeof copy, results: KaggleRes
     ],
     note: notes.join(" "),
     waveProvenance: Boolean(rankedWave),
+    sourceLabels: t.sourceLabels,
   };
 }
