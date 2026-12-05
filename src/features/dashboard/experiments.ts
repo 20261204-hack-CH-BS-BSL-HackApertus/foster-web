@@ -1,5 +1,6 @@
 import nativeControls from "../../../public/evidence/decision-controls/native.json";
 import organizerT4 from "../../../public/evidence/decision-controls/organizer-t4.json";
+import organizerPdfScore from "../../../public/evidence/organizer-pdf/score.json";
 
 type Locale = "en" | "es" | "de" | "fr" | "it";
 type Translation = Record<Locale, string>;
@@ -202,19 +203,20 @@ export const experiments: Experiment[] = [
   },
   {
     id: "organizer-pdf-controls",
-    kind: "pending",
+    kind: "document",
     title: {
-      en: "Organizer PDF validation", es: "Validación con PDF del organizador",
-      de: "Validierung mit Veranstalter-PDFs", fr: "Validation sur les PDF de l’organisateur",
-      it: "Validazione sui PDF dell’organizzatore",
+      en: "Organizer PDF controls · Official scorer", es: "Controles PDF del organizador · Evaluador oficial",
+      de: "Kontrollrechnungen des Veranstalters · Offizielles Bewertungsprogramm", fr: "PDF témoins de l’organisateur · Évaluateur officiel",
+      it: "PDF di controllo dell’organizzatore · Valutatore ufficiale",
     },
     detail: {
-      en: "Eight labeled organizer invoices were selected for the end-to-end PDF check. Overall field and payment scores await a verified result for every selected invoice.",
-      es: "Se seleccionaron ocho facturas etiquetadas del organizador para comprobar todo el proceso desde el PDF. Las puntuaciones globales de campos y pagos requieren un resultado verificado para cada factura.",
-      de: "Für die Prüfung des gesamten PDF-Ablaufs wurden acht beschriftete Rechnungen des Veranstalters ausgewählt. Gesamtwerte für Felder und Zahlungen stehen aus, bis für jede Rechnung ein geprüftes Ergebnis vorliegt.",
-      fr: "Huit factures annotées de l’organisateur ont été retenues pour évaluer la chaîne de traitement des PDF. Les scores globaux des champs et des paiements attendent un résultat vérifié pour chaque facture.",
-      it: "Per verificare l’intero flusso dai PDF sono state selezionate otto fatture etichettate dell’organizzatore. I punteggi complessivi per campi e pagamenti richiedono un risultato verificato per ogni fattura.",
+      en: "On eight preselected PDFs from the organizer’s labeled training set, weighted field accuracy was 61.44% and balanced payment decision accuracy was 50.00%. Foster held all eight, correctly holding 4/4 and approving 0/4 payable invoices. The official scorer multiplied the two metrics to give 0.3072.",
+      es: "En ocho PDF preseleccionados del conjunto de entrenamiento etiquetado del organizador, la exactitud ponderada de los campos fue del 61,44 % y la exactitud equilibrada de las decisiones de pago fue del 50,00 %. Foster retuvo los ocho pagos. Retuvo correctamente 4/4 y aprobó 0/4 de los pagos procedentes. El evaluador oficial multiplicó las dos métricas y obtuvo 0,3072.",
+      de: "Bei acht vorab ausgewählten, annotierten Trainingsrechnungen des Veranstalters lag die gewichtete Feldgenauigkeit bei 61,44 % und die balancierte Genauigkeit der Zahlungsentscheide bei 50,00 %. Foster stellte alle acht Zahlungen zurück. Es hielt 4/4 Zahlungen zu Recht zurück und gab 0/4 fällige Zahlungen frei. Das offizielle Bewertungsprogramm multiplizierte beide Werte und ergab 0,3072.",
+      fr: "Sur huit PDF présélectionnés parmi les factures d’entraînement annotées de l’organisateur, l’exactitude pondérée des champs a atteint 61,44 % et l’exactitude équilibrée des décisions de paiement 50,00 %. Foster a suspendu tous les paiements. Il a correctement bloqué 4/4 paiements et autorisé 0/4 paiements dus. L’évaluateur officiel a multiplié les deux mesures pour obtenir 0,3072.",
+      it: "Su otto PDF preselezionati tra le fatture annotate di addestramento dell’organizzatore, l’accuratezza ponderata dei campi è stata del 61,44% e l’accuratezza bilanciata delle decisioni di pagamento del 50,00%. Foster ha sospeso tutti gli otto pagamenti. Ha bloccato correttamente 4/4 pagamenti e approvato 0/4 pagamenti dovuti. Il valutatore ufficiale ha moltiplicato le due misure, ottenendo 0,3072.",
     },
-    result: "—",
+    result: organizerPdfScore.metrics.product.toFixed(4),
+    source: "/evidence/organizer-pdf/score.json",
   },
 ];

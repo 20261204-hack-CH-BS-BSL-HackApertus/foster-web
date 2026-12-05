@@ -1,0 +1,36 @@
+{
+  "scope": "Eight preselected, labeled organizer training PDFs evaluated end to end. Descriptive sample. The hidden competition test and leaderboard are scored separately.",
+  "invoice_count": 8,
+  "metrics": {
+    "weighted_extraction": 0.614423076923077,
+    "balanced_decision_accuracy": 0.5,
+    "product": 0.3072115384615385
+  },
+  "expected": {
+    "pay": 4,
+    "hold": 4
+  },
+  "predicted": {
+    "pay": 0,
+    "hold": 8
+  },
+  "correct": {
+    "pay": 0,
+    "hold": 4
+  },
+  "provenance": {
+    "scorer_repository": "HackApertus/basel-artificialy",
+    "scorer_commit": "78fedf6778571e2060b3d35bcb26f5ce3eb8d0e4",
+    "scorer_path": "utils/score.py",
+    "scorer_files_manifest_sha256": "26d5ba1f3d3fa64b89fdfda1afab01745568d18a27b8d0fbee3122a81d319033",
+    "audit_sha256": "1e21ce3a489546dad560f99c03e2fcc1bf8375e8e7030b227270fe7b5123f251",
+    "checked_utc": "2026-12-05T05:18:37Z",
+    "model": "swiss-ai/Apertus-v1.5-8B",
+    "model_revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "collector_agrees": true,
+    "proof_repository": "20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph",
+    "proof_commit": "0859a7d6a56724bbf4b4015b8d9cd02e89f32e74bcf999be18fb49acb43d02f5",
+    "proof_path": "deepsearch/benchmark/official-controls-holdouts-proof.json",
+    "proof_sha256": "0f75913eb6950756c86063e5827d65ef2083ec1a680d4a27390cf2fb4e3e7fc5"
+  }
+}

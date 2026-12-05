@@ -15,7 +15,7 @@ import styles from "./Dashboard.module.css";
 
 type Locale = keyof typeof dashboardCopy;
 type Filter = Experiment["kind"] | "all";
-const sectors: Filter[] = ["all", "document", "text", "pending"];
+const sectors: Filter[] = ["all", ...new Set(experiments.map((experiment) => experiment.kind))];
 
 function Dataset({ locale }: { locale: Locale }) {
   const t = dashboardCopy[locale];
