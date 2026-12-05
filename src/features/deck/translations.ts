@@ -44,7 +44,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
           { value: "11/16", label: "Decisiones correctas de Foster-One tras volver a cargar el adaptador" },
           { value: "16/16", label: "Decisiones correctas de cada modelo de comparación alojado, Gemini 4 Carbon y Gemini Decision 1" },
         ],
-        note: "Ambos modelos locales autorizaron los ocho pagos que procedían. De los ocho que debían retenerse, el adaptador detectó tres y el modelo base, dos. La prueba evalúa las decisiones a partir de texto estructurado.",
+        note: "En la H200, las retenciones detectadas pasaron de 2/8 a 3/8. Otro adaptador NF4, entrenado en una T4 con datos del organizador, bajó de 18/32 a 17/32 aciertos en sus registros de validación y de 9/16 a 8/16 en los mismos casos sintéticos.",
       },
       {
         short: "Prueba con PDF",
@@ -113,7 +113,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
           { value: "11/16", label: "Korrekte Entscheide von Foster-One nach erneutem Laden des Adapters" },
           { value: "16/16", label: "Korrekte Entscheide je gehostetem Vergleichsmodell (Gemini 4 Carbon und Gemini Decision 1)" },
         ],
-        note: "Beide lokalen Modelle gaben alle acht zahlbaren Rechnungen frei. Mit Adapter wurden drei von acht Zahlungen korrekt zurückgestellt, mit dem Basismodell zwei. Der Test misst Zahlungsentscheide anhand strukturierter Texte.",
+        note: "Auf der H200 stieg die Zahl korrekt erkannter Rückstellungen von 2/8 auf 3/8. Ein separater NF4-Adapter lernte auf einer T4 mit Veranstalterdaten. Auf reservierten Veranstalterdaten sank die Trefferquote von 18/32 auf 17/32, auf denselben synthetischen Fällen von 9/16 auf 8/16.",
       },
       {
         short: "PDF-Test",
@@ -182,7 +182,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
           { value: "11/16", label: "Décisions correctes avec Foster-One après rechargement de l’adaptateur" },
           { value: "16/16", label: "Décisions correctes pour chacun des modèles hébergés, Gemini 4 Carbon et Gemini Decision 1" },
         ],
-        note: "Les deux modèles locaux ont autorisé les huit paiements dus. Avec l’adaptateur, trois des huit paiements à suspendre ont été repérés, contre deux avec le modèle de base. Ce test évalue les décisions prises à partir de texte structuré.",
+        note: "Sur H200, les suspensions détectées sont passées de 2/8 à 3/8. Un autre adaptateur NF4, entraîné sur T4 avec les données de l’organisateur, est passé de 18/32 à 17/32 décisions correctes sur les dossiers de validation et de 9/16 à 8/16 sur les mêmes cas synthétiques.",
       },
       {
         short: "Essai sur PDF",
@@ -251,7 +251,7 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
           { value: "11/16", label: "Decisioni corrette di Foster-One dopo aver ricaricato l’adattatore" },
           { value: "16/16", label: "Decisioni corrette per ciascun modello ospitato di confronto, Gemini 4 Carbon e Gemini Decision 1" },
         ],
-        note: "Entrambi i modelli locali hanno autorizzato tutti e otto i pagamenti dovuti. Con l’adattatore, i pagamenti da sospendere individuati sono passati da due a tre su otto. Il test valuta le decisioni a partire da testo strutturato.",
+        note: "Sulla H200 i pagamenti da sospendere individuati sono passati da 2/8 a 3/8. Un altro adattatore NF4, addestrato su T4 con i dati dell’organizzatore, è sceso da 18/32 a 17/32 decisioni corrette sui dati di validazione e da 9/16 a 8/16 sugli stessi casi sintetici.",
       },
       {
         short: "Prova sui PDF",

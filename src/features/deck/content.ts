@@ -63,7 +63,7 @@ export const englishDeck: DeckCopy = {
         { value: "11/16", label: "Foster-One, correct decisions after reloading the adapter" },
         { value: "16/16", label: "Correct decisions for each hosted comparator, Gemini 4 Carbon and Gemini Decision 1" },
       ],
-      note: "Both local models approved all eight payable cases. The adapter caught three of eight holds, up from two. This test measures decisions from structured text.",
+      note: "H200 holds caught rose from 2/8 to 3/8. A separate NF4 adapter trained on organizer data on a T4 fell from 18/32 to 17/32 on held-out organizer records and from 9/16 to 8/16 on the same synthetic cases.",
     },
     {
       short: "PDF replay",

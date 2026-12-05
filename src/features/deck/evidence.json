@@ -178,6 +178,21 @@
       "native": "5426deab9e64f893defb250dfca5f1ebe6ef1435f524f19e9d4db925c52898e7",
       "carbon": "628cb502676ac317fce96c8ab59d46cb4016d13e12639b66771cfe3f5135b2fa",
       "decision": "f100d681cba1cf0d8f5fa2787af15e1f852999a1e6d40dfc88c309a07d9a73cf"
+    },
+    "organizer_trained_t4": {
+      "scope": "Separate NF4 T4 adapter trained on 64 organizer records. Evaluated on the same 16 synthetic decisions and a separate holdout of 32 structured organizer records.",
+      "synthetic_16_correct_base_then_adapter": [
+        9,
+        8
+      ],
+      "organizer_32_correct_base_then_adapter": [
+        18,
+        17
+      ],
+      "public_aggregate": "/evidence/decision-controls/organizer-t4.json",
+      "public_aggregate_sha256": "af3238121c6fa185fdb2e127540d51e0cec8409c8f49d15199550e4af8934c92",
+      "six_run_comparison": "https://github.com/20261204-hack-CH-BS-BSL-HackApertus/foster-ai-decision-model/blob/17cb7857a9f18972caf3bdf4908909624a24171876428a99af83555ada412c83/evidence/comparison.json",
+      "six_run_comparison_sha256": "14ec643c21ec3a34e29b8a9dd956f43004f46d0e1dc30b71204bac5981a38a08"
     }
   }
 }
