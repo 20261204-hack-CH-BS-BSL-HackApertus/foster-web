@@ -9,6 +9,14 @@ function select(question: string): Selection | undefined {
   const text = question.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
   const caseId = evidenceCases.find(id => text.includes(id)) ?? Object.entries(caseNumbers).find(([number]) => text.includes(number))?.[1];
   if (caseId) return {topic:'case',caseId};
+  const leaderboard = /\bleaderboard\b|clasificacion publica|tabla de posiciones|offentliche rangliste|classement public|classifica pubblica/.test(text);
+  const standing = /score|rank|standing|result|puntuacion|puesto|posicion|punto|rang|platz|wertung|punkt|rangliste|classifica|classement|punteggio|posizione|comp[ae]|vergleich|publi|offentlich/.test(text);
+  const kaggle = leaderboard || /\bkaggle\b/.test(text) && (standing || /^kaggle[ ?!.]*$/.test(text));
+  if (kaggle) {
+    const controls = /\bpdfs?\b/.test(text) && /organi[sz]|veranstalter|sponsor|etiquet|beschriftet|etichett|annot|label(?:l)?ed/.test(text) ||
+      /(?:eight|ocho|acht|huit|otto|8)\s+(?:labeled\s+|etiquetados\s+|beschriftete\w*\s+|annotes?\s+|etichettati\s+)?(?:control|kontroll|controll)/.test(text);
+    return {topic:'benchmark',view:controls ? 'kaggle-comparison' : 'kaggle-public'};
+  }
   const t4 = /\b(?:t[ -]?4|tesla t four|tesla te cuatro|tesla t vier|tesla te quatre|tesla ti quattro|nf[ -]?4)\b/.test(text);
   const h200 = /\b(?:h[ -]?200|bf[ -]?16)\b/.test(text);
   const hosted = /gemini|\bcarbon\b|\bdecision[ -]?1\b/.test(text);
@@ -16,9 +24,9 @@ function select(question: string): Selection | undefined {
   if (t4) return {topic:'benchmark',view:'organizer-t4'};
   const organizer = /organi[sz]|sponsor|artificialy|veranstalter|patrocin|offiziell|official|oficial|officiel|ufficial|labeled|labelled|etiquet|beschriftet|annot[eié]|etichett/.test(text);
   const invoiceScore = /\bpdfs?\b|\bocr\b|weighte?d extraction|\bscorer\b|\bscore\b|puntuaci|evaluador|bewertung|auswertung|punteggio|evaluation|benchmark/.test(text);
-  if ((organizer && invoiceScore) || /\b(?:challenge score|competition score|puntuacion del reto|wettbewerbswertung|score du defi|punteggio della sfida)\b/.test(text)) {
-    return {topic:'benchmark',view:'organizer-pdf'};
-  }
+  const competitionScore = /\b(?:challenge score|competition score|puntuacion del reto|wettbewerbswertung|score du defi|punteggio della sfida)\b/.test(text);
+  if (competitionScore && !/\bpdfs?\b/.test(text)) return {topic:'benchmark',view:'kaggle-public'};
+  if (organizer && invoiceScore) return {topic:'benchmark',view:'organizer-pdf'};
   if (/grounding|locali[sz]|lokalisier|recuadro|bounding box|\biou\b|\bp95\b.*\bpng\b/.test(text)) return {topic:'benchmark',view:'grounding'};
   if (/\bpdfs?\b|\bocr\b|falso (?:bloqueo|positivo)|false hold/.test(text)) return {topic:'benchmark',view:'pdf'};
   if (hosted && h200) return {topic:'benchmark',view:'h200-paired'};

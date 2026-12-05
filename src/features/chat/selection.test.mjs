@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import organizerT4 from "../../../public/evidence/decision-controls/organizer-t4.json" with { type: "json" };
 import organizerPdf from "../../../public/evidence/organizer-pdf/score.json" with { type: "json" };
-import { officialPdfCard, organizerT4Card } from "./evidence-copy.ts";
+import kaggle from "../../../public/evidence/kaggle/public-score.json" with { type: "json" };
+import { officialPdfCard, organizerT4Card, publicScoreCard } from "./evidence-copy.ts";
 import { isChatEvent, isEvidenceSource } from "./protocol.ts";
 import { selectEvidence } from "./selection.ts";
 
@@ -26,6 +27,14 @@ test("questions in all supported locales select their measured sources", () => {
     ["Wie lautet die offizielle Auswertung der acht Veranstalter-PDFs?", "benchmark", "organizer-pdf"],
     ["Quel est le score des PDF annotés de l’organisateur ?", "benchmark", "organizer-pdf"],
     ["Qual è il punteggio sui PDF etichettati dell’organizzatore?", "benchmark", "organizer-pdf"],
+    ["What was our competition score?", "benchmark", "kaggle-public"],
+    ["What is our publicly recorded Kaggle score and rank?", "benchmark", "kaggle-public"],
+    ["What did the H200 adapter do for our Kaggle project?", "benchmark", "native"],
+    ["Compara Kaggle con los ocho PDF etiquetados del organizador", "benchmark", "kaggle-comparison"],
+    ["Wann wurde unser Kaggle-Rang abgerufen?", "benchmark", "kaggle-public"],
+    ["Comparez le classement public Kaggle et les huit PDF annotés de l’organisateur", "benchmark", "kaggle-comparison"],
+    ["Qual è il punteggio nella classifica pubblica della nostra squadra?", "benchmark", "kaggle-public"],
+    ["Compare our Kaggle public score with the eight controls", "benchmark", "kaggle-comparison"],
     ["/benchmark", "benchmark", "organizer-pdf"],
     ["What happened on the two team-authored PDF invoices?", "benchmark", "pdf"],
   ]) {
@@ -60,7 +69,39 @@ test("official scorer cards preserve the denominator, decision errors and scored
   }
 });
 
-test("evidence events accept the nine published sources and reject substitutions", () => {
+test("public leaderboard and labeled control projections preserve independent measures and provenance", () => {
+  assert.match(kaggle.public_score, /^\d+(?:\.\d+)?$/);
+  assert.equal(kaggle.scope, "kaggle-public-leaderboard");
+  assert(kaggle.rank == null || (Number.isInteger(kaggle.rank) && kaggle.rank > 0));
+  if (kaggle.tied === true) assert(kaggle.rank > 0);
+  if (kaggle.ranked_teams !== undefined) assert(Number.isInteger(kaggle.ranked_teams) && kaggle.ranked_teams >= (kaggle.rank ?? 1));
+  assert.match(kaggle.observed_utc, /Z$/);
+  assert(Number.isFinite(Date.parse(kaggle.observed_utc)));
+  const leaderboard = new URL(kaggle.leaderboard_url);
+  assert.equal(leaderboard.protocol, "https:");
+  assert(["www.kaggle.com", "kaggle.com"].includes(leaderboard.hostname));
+  assert.equal(leaderboard.href, "https://www.kaggle.com/competitions/hackapertus-artificialy/leaderboard");
+  assert.match(leaderboard.pathname, /^\/competitions\/[^/]+\/leaderboard\/?$/);
+  if (kaggle.labeled_controls_url !== undefined) assert.equal(kaggle.labeled_controls_url, "/evidence/organizer-pdf/score.json");
+  for (const locale of ["en","es","de","fr","it"]) {
+    const single = publicScoreCard(locale, kaggle);
+    const paired = publicScoreCard(locale, kaggle, organizerPdf);
+    assert.equal(single.id, "kaggle-public");
+    assert.equal(paired.id, "kaggle-comparison");
+    for (const card of [single, paired]) {
+      assert.equal(card.source.url, "/evidence/kaggle/public-score.json");
+      assert.equal(isChatEvent({type:"evidence",evidence:card}), true);
+      assert.deepEqual(card.rows.slice(0,2).map(row => row.value), [kaggle.team,kaggle.public_score]);
+      assert.equal(card.rows[3].value, kaggle.observed_utc);
+      if (kaggle.rank == null) assert(!/^\d+$/.test(card.rows[2].value));
+      else assert.equal(card.rows[2].value, kaggle.ranked_teams == null ? String(kaggle.rank) : `${kaggle.rank} / ${kaggle.ranked_teams}`);
+    }
+    assert.equal(single.rows.length, 4);
+    assert.deepEqual(paired.rows.slice(4).map(row => row.value), ["8", new Intl.NumberFormat(locale, { maximumFractionDigits:6 }).format(organizerPdf.metrics.product), "0 / 8"]);
+  }
+});
+
+test("evidence events accept the ten published sources and reject substitutions", () => {
   function evidenceEvent(url) {
     return { type: "evidence", evidence: { id: "control", kind: "benchmark", title: "Measured", rows: [], source: { title: "Open", url }, note: "Test" } };
   }
@@ -70,7 +111,7 @@ test("evidence events accept the nine published sources and reject substitutions
     "/evidence/decision-controls/native.json", "/evidence/decision-controls/hosted.json",
     "/evidence/decision-controls/organizer-t4.json",
     "/evidence/organizer-preparation/manifest.json",
-    "/evidence/organizer-pdf/score.json",
+    "/evidence/organizer-pdf/score.json", "/evidence/kaggle/public-score.json",
   ];
   for (const url of sources) {
     assert.equal(isEvidenceSource(url), true);

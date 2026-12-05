@@ -5,7 +5,8 @@ import grounding from "../../../public/evidence/598c1a8/grounding.json";
 import pdf from "../../../public/evidence/598c1a8/pdf-cases.json";
 import textCases from "../../../public/evidence/598c1a8/text-cases.json";
 import officialPdf from "../../../public/evidence/organizer-pdf/score.json";
-import { evidenceCopy, imageEvidenceCopy, officialPdfCard } from "./evidence-copy";
+import publicScore from "../../../public/evidence/kaggle/public-score.json";
+import { evidenceCopy, imageEvidenceCopy, officialPdfCard, publicScoreCard } from "./evidence-copy";
 import type { Evidence, Locale } from "./protocol";
 import { studyEvidence, type Study } from "./study-evidence";
 
@@ -13,7 +14,7 @@ const receiptRoot = "/evidence/598c1a8";
 const row = (label: string, value: number | string) => ({ label, value: String(value) });
 
 type ImageBenchmark = "pdf" | "grounding";
-export type EvidenceView = ImageBenchmark | Study | "organizer-pdf";
+export type EvidenceView = ImageBenchmark | Study | "organizer-pdf" | "kaggle-public" | "kaggle-comparison";
 
 function imageBenchmark(view: ImageBenchmark, locale: Locale): Evidence {
   const c = imageEvidenceCopy[locale];
@@ -52,6 +53,9 @@ export function lookupEvidence(topic: Evidence["kind"], locale: Locale, caseId?:
     throw new RangeError("Invalid evidence request.");
   }
   if (view === "preparation" && topic === "dataset") return studyEvidence(view, locale);
+  if ((view === "kaggle-public" || view === "kaggle-comparison") && topic === "benchmark") {
+    return publicScoreCard(locale, publicScore, view === "kaggle-comparison" ? officialPdf : undefined);
+  }
   if (view === "organizer-pdf" && topic === "benchmark") return officialPdfCard(locale, officialPdf);
   if ((view === "native" || view === "hosted" || view === "paired" || view === "h200-paired" || view === "organizer-t4") && topic === "benchmark") return studyEvidence(view, locale);
   if (view === "pdf" || view === "grounding") {

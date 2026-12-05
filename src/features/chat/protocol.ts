@@ -31,7 +31,7 @@ const sources = new Set([
   '/evidence/decision-controls/hosted.json', '/evidence/decision-controls/native.json',
   '/evidence/decision-controls/organizer-t4.json',
   '/evidence/organizer-preparation/manifest.json',
-  '/evidence/organizer-pdf/score.json',
+  '/evidence/organizer-pdf/score.json', '/evidence/kaggle/public-score.json',
 ]);
 export function isEvidenceSource(value: unknown): value is string {
   return typeof value === 'string' && sources.has(value);

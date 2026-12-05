@@ -189,3 +189,34 @@ export function officialPdfCard(locale: Locale, score: OfficialPdfScore): Eviden
     note, source: { title: evidenceCopy[locale].source, url: "/evidence/organizer-pdf/score.json" },
   };
 }
+
+type PublicScore = { team: string; public_score: string; rank?: number | null; ranked_teams?: number; tied?: boolean; observed_utc: string };
+const publicScoreCopy = {
+  en: ["Kaggle public leaderboard", "Kaggle and eight labeled organizer PDFs", "Team", "Public score", "Public rank", "Observed (UTC)", "Unavailable in the receipt", "The score is the team’s published Kaggle public result at the recorded time.", "The organizer scored eight selected labeled training PDFs separately. Their product score and held predictions appear below."],
+  es: ["Clasificación pública de Kaggle", "Kaggle y ocho PDF etiquetados del organizador", "Equipo", "Puntuación pública", "Puesto público", "Hora de consulta (UTC)", "Sin dato en la fuente", "La puntuación corresponde al resultado público del equipo en Kaggle a la hora indicada.", "El organizador evaluó por separado ocho PDF etiquetados de entrenamiento. Se muestran su producto y el número de pagos retenidos."],
+  de: ["Öffentliche Kaggle-Rangliste", "Kaggle und acht beschriftete Veranstalter-PDFs", "Team", "Öffentlicher Punktwert", "Öffentlicher Rang", "Abrufzeit (UTC)", "In der Quelle nicht angegeben", "Der Punktwert stammt aus der öffentlichen Kaggle-Rangliste zum angegebenen Zeitpunkt.", "Die offizielle Auswertung prüfte acht ausgewählte beschriftete Trainings-PDFs separat. Ihr Produktwert und die Anzahl zurückgehaltener Zahlungen stehen unten."],
+  fr: ["Classement public Kaggle", "Kaggle et huit PDF annotés de l’organisateur", "Équipe", "Score public", "Rang public", "Heure du relevé (UTC)", "Non indiqué dans la source", "Le score correspond au résultat public de l’équipe sur Kaggle à l’heure du relevé.", "L’organisateur a évalué séparément huit PDF annotés d’entraînement. Leur score produit et le nombre de paiements retenus figurent ci-dessous."],
+  it: ["Classifica pubblica Kaggle", "Kaggle e otto PDF etichettati dell’organizzatore", "Squadra", "Punteggio pubblico", "Posizione pubblica", "Ora del rilevamento (UTC)", "Non indicata nella fonte", "Il punteggio corrisponde al risultato pubblico della squadra su Kaggle all’ora indicata.", "L’organizzatore ha valutato separatamente otto PDF di addestramento etichettati. Seguono il loro punteggio prodotto e il numero di pagamenti sospesi."],
+} as const;
+
+const tieNotes = {en:"Kaggle reports a tied rank.", es:"Kaggle indica un puesto compartido.", de:"Kaggle weist einen geteilten Rang aus.", fr:"Kaggle indique un rang ex æquo.", it:"Kaggle indica una posizione a pari merito."};
+export function publicScoreCard(locale: Locale, result: PublicScore, controls?: OfficialPdfScore): Evidence {
+  const [title, comparison, team, score, rank, utc, missing, note, scope] = publicScoreCopy[locale];
+  const position = result.rank == null ? missing : result.ranked_teams == null ? String(result.rank) : `${result.rank} / ${result.ranked_teams}`;
+  const rows = [
+    { label: team, value: result.team }, { label: score, value: result.public_score },
+    { label: rank, value: position },
+    { label: utc, value: result.observed_utc },
+  ];
+  if (controls) {
+    const [, invoices, , , product, , predicted] = scoredPdfCopy[locale];
+    rows.push({ label: invoices, value: String(controls.invoice_count) },
+      { label: product, value: new Intl.NumberFormat(locale,{maximumFractionDigits:6}).format(controls.metrics.product) },
+      { label: predicted, value: `${controls.predicted.pay} / ${controls.predicted.hold}` });
+  }
+  return {
+    id: controls ? "kaggle-comparison" : "kaggle-public", kind: "benchmark", title: controls ? comparison : title,
+    rows, note: [note, controls && scope, result.tied === true && result.rank != null && tieNotes[locale]].filter(Boolean).join(" "),
+    source: { title: evidenceCopy[locale].source, url: "/evidence/kaggle/public-score.json" },
+  };
+}
