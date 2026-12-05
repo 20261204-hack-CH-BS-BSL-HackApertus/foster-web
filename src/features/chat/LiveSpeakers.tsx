@@ -43,10 +43,26 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
   useEffect(() => { busyChanged.current = onBusy; }, [onBusy]);
   useEffect(() => {
     const probe = new AbortController();
-    hasLiveSpeakers(probe.signal).then((ok) => { if (!probe.signal.aborted) setAvailable(ok); })
-      .catch(() => { if (!probe.signal.aborted) setAvailable(false); });
+    let requesting = false;
+    let retry: number | undefined;
+    async function check(allowColdStartRetry = false) {
+      if (requesting || probe.signal.aborted) return;
+      requesting = true;
+      const ok = await hasLiveSpeakers(probe.signal);
+      requesting = false;
+      if (probe.signal.aborted) return;
+      setAvailable(ok);
+      if (!ok && allowColdStartRetry) retry = window.setTimeout(() => { void check(); }, 10_000);
+    }
+    function refresh() { if (!controller.current) void check(); }
+    void check(true);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
     return () => {
       probe.abort();
+      clearTimeout(retry);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
       controller.current?.abort();
       controller.current = null;
       stopWords.current?.();
