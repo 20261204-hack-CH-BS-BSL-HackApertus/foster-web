@@ -20,7 +20,7 @@ RUN bun run build
 FROM base AS runtime
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 NEXT_INTERNAL_HOST=127.0.0.1 NEXT_INTERNAL_PORT=3100
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
-COPY --from=build --chown=ubuntu:ubuntu /app/gateway.mjs ./
+COPY --from=build --chown=ubuntu:ubuntu /app/gateway.mjs /app/gateway-speakers.mjs ./
 COPY --from=build --chown=ubuntu:ubuntu /app/.next/standalone/ ./
 COPY --from=build --chown=ubuntu:ubuntu /app/.next/static/ ./.next/static/
 COPY --from=build --chown=ubuntu:ubuntu /app/public/ ./public/

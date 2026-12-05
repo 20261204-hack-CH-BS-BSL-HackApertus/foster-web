@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { openSpeakerSocket } from './gateway-speakers.mjs';
 
 // Only the public listener is reachable outside the container. Never derive
 // an upstream destination from a request URL, Host, or forwarding header.
@@ -22,6 +23,7 @@ const maximumEventBytes = 65536;
 const maximumResponseBytes = 524288;
 let socketReservations = 0;
 let reviewReservations = 0;
+let speakerReservations = 0;
 
 const configuredReviewOrigin = process.env.FOSTER_REVIEW_ORIGIN;
 const reviewOrigin = /^https:\/\/foster-review\.internal\.[a-z0-9-]+\.[a-z0-9-]+\.azurecontainerapps\.io$/.test(configuredReviewOrigin ?? '')
@@ -60,23 +62,24 @@ function privateHeaders(authority, cookie) {
     origin: authority.origin, 'sec-fetch-site': 'same-origin', cookie };
 }
 
-async function upgrade(request, authority, server, reviewTarget = null) {
+async function upgrade(request, authority, server, reviewTarget = null, speakers = false) {
   if (request.method !== 'GET' || request.headers.get('origin') !== authority.origin ||
       ![null, 'same-origin'].includes(request.headers.get('sec-fetch-site'))) {
     return new Response(null, { status: 403 });
   }
   const cookie = sessionCookie(request);
   if (!cookie) return new Response(null, { status: 401 });
-  if (socketReservations >= maximumSockets || (reviewTarget && reviewReservations >= 32)) return new Response(null, { status: 429 });
+  if (socketReservations >= maximumSockets || (reviewTarget && reviewReservations >= 32) || (speakers && speakerReservations >= 8)) return new Response(null, { status: 429 });
   socketReservations++;
   if (reviewTarget) reviewReservations++;
+  if (speakers) speakerReservations++;
   let upgraded = false;
   try {
     const headers = privateHeaders(authority, cookie);
     const session = await fetch(`${internalOrigin}/api/session`, { headers, redirect: 'error', signal: AbortSignal.timeout(5000) });
     if (!session.ok) return new Response(null, { status: 503 });
     if ((await session.json()).authenticated !== true) return new Response(null, { status: 401 });
-    upgraded = server.upgrade(request, { data: { headers, active: null, closed: false, reviewTarget } });
+    upgraded = server.upgrade(request, { data: { headers, active: null, closed: false, reviewTarget, speakers } });
     if (!upgraded) return new Response(null, { status: 400 });
   } catch {
     return new Response(null, { status: 503 });
@@ -84,6 +87,7 @@ async function upgrade(request, authority, server, reviewTarget = null) {
     if (!upgraded) {
       socketReservations--;
       if (reviewTarget) reviewReservations--;
+      if (speakers) speakerReservations--;
     }
   }
 }
@@ -241,6 +245,10 @@ const server = Bun.serve({
     if (!authority) return new Response(null, { status: 400 });
     const url = new URL(request.url);
     if (url.pathname === '/api/chat/socket' && !url.search) return upgrade(request, authority, server);
+    if (url.pathname === '/api/diarize/live/socket' && !url.search) {
+      if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return new Response(null, { status: 426 });
+      return upgrade(request, authority, server, null, true);
+    }
     const review = /^\/api\/reviews\/([a-z-]+)\/live$/.exec(url.pathname);
     if (review) return reviewUpgrade(request, authority, server, review[1], url);
     if (request.headers.has('upgrade')) return new Response(null, { status: 404 });
@@ -249,11 +257,21 @@ const server = Bun.serve({
   websocket: {
     maxPayloadLength: maximumRequestBytes, backpressureLimit: maximumResponseBytes, closeOnBackpressureLimit: true,
     idleTimeout: 150, perMessageDeflate: false,
-    open: openReview,
-    message(socket, raw) { return socket.data.reviewTarget ? sendReview(socket, raw) : dispatch(socket, raw); },
+    open(socket) {
+      if (socket.data.speakers) socket.data.speakerStream = openSpeakerSocket(socket, internalOrigin);
+      else openReview(socket);
+    },
+    message(socket, raw) {
+      if (socket.data.speakers) return socket.data.speakerStream.message(raw);
+      return socket.data.reviewTarget ? sendReview(socket, raw) : dispatch(socket, raw);
+    },
     close(socket) {
       socket.data.closed = true;
       socket.data.active?.abort();
+      if (socket.data.speakers) {
+        socket.data.speakerStream?.dispose();
+        speakerReservations--;
+      }
       if (socket.data.reviewTarget) {
         clearTimeout(socket.data.connectTimer);
         clearTimeout(socket.data.lifetimeTimer);
