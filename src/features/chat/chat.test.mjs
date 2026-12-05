@@ -103,8 +103,8 @@ test("the wave chart separates all official and late receipts and shows each boa
     const expected = row => [String(row.ref), row.public_score, row.private_score];
     assert.deepEqual(descriptor.waves.filter(row => row.official).map(scores), standings.submissions.map(expected));
     assert.deepEqual(descriptor.waves.filter(row => !row.official).map(scores), methods.practice.map(expected));
-    assert.deepEqual(descriptor.metrics.map(metric => metric.value), ["0.85627", "0.81619", "0.90347", "0.86807"]);
-    assert.deepEqual(descriptor.metrics.map(metric => metric.sub), ["#59392959 · 8/8", "#59392959 · 8/8", "#59395282", "#59395282"]);
+    assert.deepEqual(descriptor.metrics.map(metric => metric.value), ["0.85627", "0.81619", "0.99900", "0.99676"]);
+    assert.deepEqual(descriptor.metrics.map(metric => metric.sub), ["#59392959 · 8/8", "#59392959 · 8/8", "#59400031", "#59400031"]);
     for (const entry of [...methods.on_time, ...methods.practice]) {
       assert.equal(descriptor.waves.find(point => point.ref === String(entry.ref)).shaShort, entry.team_csv_sha256?.slice(0, 12));
     }

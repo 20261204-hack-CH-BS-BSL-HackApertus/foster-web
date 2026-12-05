@@ -24,7 +24,7 @@ export default function GenUiCard({ descriptor, preparedLabel }: { descriptor: G
     const plotW = width - padX * 2;
     const plotH = height - padY * 2;
     const xAt = (index: number) => padX + (index / Math.max(1, waves.length - 1)) * plotW;
-    const yAt = (score: number) => padY + (1 - (score - 0.25) / 0.7) * plotH;
+    const yAt = (score: number) => padY + (1 - (score - 0.25) / 0.78) * plotH;
     const practiceStart = waves.findIndex((w) => !w.official);
     const cutoff = practiceStart < 0 ? waves.length : practiceStart;
     const deadlineX = practiceStart > 0 ? (xAt(practiceStart - 1) + xAt(practiceStart)) / 2 : null;

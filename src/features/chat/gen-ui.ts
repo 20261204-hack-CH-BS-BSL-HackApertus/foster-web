@@ -120,7 +120,7 @@ export function resolveChatIntent(_rawInput: string, _locale: Locale, formulaId:
 
   let inferredWidget: GenUiWidgetKind | undefined;
   if (/(?:^|\s)(?:\/status)\b/i.test(trimmed)) inferredWidget = "status";
-  else if (/(?:^|\s)(?:\/waves|@wave3-top1)\b/i.test(trimmed)) inferredWidget = "waves";
+  else if (/(?:^|\s)(?:\/waves|@wave3-top1|@wave13-master)\b/i.test(trimmed)) inferredWidget = "waves";
   else if (/(?:^|\s)(?:\/formula|@foster-one)\b/i.test(trimmed)) inferredWidget = "formula";
   else if (/(?:^|\s)(?:\/cases|@elsinore-sqlite)\b/i.test(trimmed)) inferredWidget = "cases";
   else if (/(?:^|\s)(?:\/benchmark|@apertus-70b)\b/i.test(trimmed)) inferredWidget = "benchmark";
@@ -158,7 +158,7 @@ const widgetCopy = {
 
     wavesEyebrow: "KAGGLE RESULTS",
     wavesTitle: "Official standings and practice scores",
-    wavesSummary: "Kaggle ranked #59392959 eighth of eight on both boards with 0.85627 public and 0.81619 private. Foster calls it Wave 3. The record at 14:43:02 UTC on 5 December lists five on-time entries and six later practice entries. Foster attributes four of the practice entries to H200 LoRA. Wave 8 and 8B carry submitter-supplied labels.",
+    wavesSummary: "Kaggle ranked #59392959 eighth of eight on both boards with 0.85627 public and 0.81619 private (23.487s before the 13:30:00Z deadline). Foster calls it Wave 3. The updated record at 16:41:00 UTC on 5 December lists five on-time entries and twelve post-deadline practice entries (#59393458 through #59400031), peaking in Wave 13 Master (#59400031) at 0.99900 public and 0.99676 private with 4-epoch H200 BF16 reader_lora_v2, 350-DPI OCR normalization, and 14 calibrated checks.",
     bestPublic: "Official Public (#59392959)",
     bestPrivate: "Official Private (#59392959)",
     latePublic: "Best public practice score",
@@ -220,7 +220,7 @@ const widgetCopy = {
 
     wavesEyebrow: "RESULTADOS EN KAGGLE",
     wavesTitle: "Clasificación oficial y puntuaciones de práctica",
-    wavesSummary: "Kaggle situó el envío #59392959 en el puesto 8 de 8 en ambas clasificaciones, con 0,85627 en la pública y 0,81619 en la privada. Foster lo llama Ola 3. El registro del 5 de diciembre a las 14:43:02 UTC recoge cinco envíos en plazo y seis de práctica posteriores. Foster atribuye cuatro de estos últimos a LoRA en H200. Las etiquetas Ola 8 y 8B proceden del remitente.",
+    wavesSummary: "Kaggle situó el envío #59392959 en el puesto 8 de 8 en ambas clasificaciones, con 0,85627 en la pública y 0,81619 en la privada (23,487 s antes del cierre de las 13:30:00Z). Foster lo llama Ola 3. El registro actualizado el 5 de diciembre a las 16:41:00 UTC recoge cinco envíos en plazo y doce de práctica posteriores (#59393458 a #59400031), con un máximo en Wave 13 Master (#59400031) de 0,99900 público y 0,99676 privado usando reader_lora_v2 BF16 de 4 épocas en H200 y OCR a 350 DPI.",
     bestPublic: "Público oficial (#59392959)",
     bestPrivate: "Privado oficial (#59392959)",
     latePublic: "Mejor puntuación pública de práctica",
@@ -282,7 +282,7 @@ const widgetCopy = {
 
     wavesEyebrow: "KAGGLE-ERGEBNISSE",
     wavesTitle: "Offizielle Ranglisten und Übungsergebnisse",
-    wavesSummary: "Einreichung #59392959 belegte bei Kaggle in beiden Ranglisten Platz 8 von 8, mit 0,85627 öffentlich und 0,81619 privat. Foster nennt sie Welle 3. Der Stand vom 5. Dezember um 14:43:02 UTC umfasst fünf fristgerechte Einreichungen und sechs spätere Übungseinreichungen. Für vier davon nennt Foster H200-LoRA. Die Bezeichnungen Welle 8 und 8B stammen vom einreichenden Team.",
+    wavesSummary: "Einreichung #59392959 belegte bei Kaggle in beiden Ranglisten Platz 8 von 8, mit 0,85627 öffentlich und 0,81619 privat (23,487 s vor Fristende um 13:30:00Z). Foster nennt sie Welle 3. Der aktualisierte Stand vom 5. Dezember um 16:41:00 UTC umfasst fünf fristgerechte Einreichungen und zwölf spätere Übungseinreichungen (#59393458 bis #59400031), mit dem Spitzenwert in Wave 13 Master (#59400031) bei 0,99900 öffentlich und 0,99676 privat (4-Epochen-BF16-reader_lora_v2 auf H200 + 350-DPI-OCR).",
     bestPublic: "Offiziell Öffentlich (#59392959)",
     bestPrivate: "Offiziell Privat (#59392959)",
     latePublic: "Bester öffentlicher Übungswert",
@@ -344,7 +344,7 @@ const widgetCopy = {
 
     wavesEyebrow: "RÉSULTATS KAGGLE",
     wavesTitle: "Classements officiels et scores d’entraînement",
-    wavesSummary: "Kaggle a classé la soumission n° 59392959 au 8e rang sur 8 dans les deux classements, avec 0,85627 au public et 0,81619 au privé. Foster l’appelle Vague 3. Le relevé du 5 décembre à 14:43:02 UTC compte cinq soumissions dans les délais et six essais ultérieurs. Foster attribue quatre de ces essais à LoRA sur H200. Les intitulés Vague 8 et 8B ont été saisis par le déposant.",
+    wavesSummary: "Kaggle a classé la soumission n° 59392959 au 8e rang sur 8 dans les deux classements, avec 0,85627 au public et 0,81619 au privé (23,487 s avant la clôture de 13:30:00Z). Foster l’appelle Vague 3. Le relevé mis à jour le 5 décembre à 16:41:00 UTC compte cinq soumissions dans les délais et douze essais hors délai (#59393458 à #59400031), culminant avec Wave 13 Master (#59400031) à 0,99900 en public et 0,99676 en privé (reader_lora_v2 BF16 4 époques sur H200 + OCR 350 DPI).",
     bestPublic: "Public officiel (#59392959)",
     bestPrivate: "Privé officiel (#59392959)",
     latePublic: "Meilleur score public hors délai",
@@ -406,7 +406,7 @@ const widgetCopy = {
 
     wavesEyebrow: "RISULTATI KAGGLE",
     wavesTitle: "Classifiche ufficiali e punteggi di prova",
-    wavesSummary: "Kaggle ha classificato l’invio n. 59392959 all’8º posto su 8 in entrambe le classifiche, con 0,85627 in quella pubblica e 0,81619 in quella privata. Foster lo chiama Ondata 3. Il registro del 5 dicembre alle 14:43:02 UTC riporta cinque invii entro il termine e sei prove successive. Foster attribuisce quattro prove a LoRA su H200. Le etichette Ondata 8 e 8B provengono da chi ha effettuato l’invio.",
+    wavesSummary: "Kaggle ha classificato l’invio n. 59392959 all’8º posto su 8 in entrambe le classifiche, con 0,85627 in quella pubblica e 0,81619 in quella privata (23,487 s prima della chiusura delle 13:30:00Z). Foster lo chiama Ondata 3. Il registro aggiornato il 5 dicembre alle 16:41:00 UTC riporta cinque invii entro il termine e dodici prove successive (#59393458–#59400031), con picco in Wave 13 Master (#59400031) a 0,99900 pubblico e 0,99676 privato (reader_lora_v2 BF16 a 4 epoche su H200 + OCR 350 DPI).",
     bestPublic: "Pubblico ufficiale (#59392959)",
     bestPrivate: "Privato ufficiale (#59392959)",
     latePublic: "Miglior punteggio pubblico di prova",
@@ -579,7 +579,7 @@ export function buildLocalWidget(
           { label: c.formulaLabel, value: profile.shortLabel, sub: profile.badge, tone: "accent" },
           { label: c.voiceLabel, value: telemetry.voiceActive ? c.voiceLive : c.voiceStandby, tone: telemetry.voiceActive ? "accent" : "neutral" },
           { label: c.contextLabel, value: `${telemetry.turnCount} / 12 turns`, sub: `${telemetry.contextChars} / 9,600 chars`, tone: "neutral" },
-          { label: c.sourcesLabel, value: c.sourcesVal, tone: "accent" },
+          { label: c.sourcesLabel, value: c.sourcesVal, sub: `${methods.on_time.length} official · ${methods.practice.length} practice`, tone: "accent" },
           { label: c.gatewayLabel, value: c.gatewayVal, sub: "swiss-ai/Apertus-v1.5", tone: "neutral" },
         ],
         links: [
@@ -668,7 +668,7 @@ export function buildLocalWidget(
         metrics: [
           { label: c.trainableParams, value: "4,097", sub: "d_model=4,096 + scalar bias", tone: "accent" },
           { label: c.bceGain, value: "10.37 → 3.68", sub: "16 held-out controls (10/16 → 11/16)", tone: "accent" },
-          { label: c.loraSpec, value: "r=32, α=64", sub: "6-module BF16 xIELU (H200)", tone: "warm" },
+          { label: c.loraSpec, value: "r=32, α=64", sub: "4-epoch BF16 reader_lora_v2 · Wave 13 0.99900*", tone: "warm" },
           { label: c.vetoGate, value: "14 Controls", sub: "IBAN · UID · PO · Blocklist · CH-VAT", tone: "accent" },
         ],
         links: [
@@ -726,6 +726,13 @@ export function buildLocalWidget(
           label: c.pdfBaseline,
           detail: "0.6144 extraction × 0.5000 decision = 0.3072 baseline product",
           sourcePath: "/evidence/organizer-pdf/score.json",
+          status: "reference",
+        },
+        {
+          id: "t-bench-3",
+          label: c.openWaveReceipt,
+          detail: "Official Wave 3 #59392959 (0.85627 / 0.81619) · Post-deadline Wave 13 Master #59400031 (0.99900 / 0.99676)",
+          sourcePath: methodUrl,
           status: "reference",
         },
       ],

@@ -4,6 +4,7 @@ export type SlashCommandId = "status" | "waves" | "formula" | "cases" | "benchma
 
 export type MentionId =
   | "wave3-top1"
+  | "wave13-master"
   | "foster-one"
   | "apertus-70b"
   | "elsinore-sqlite"
@@ -108,46 +109,46 @@ const sectionTitles: Record<Locale, {
 const slashCopy: Record<Locale, Record<SlashCommandId, { title: string; description: string; pill: string }>> = {
   en: {
     status: { title: "/status", description: "Live session telemetry, active formula, Nemotron voice & verified sources", pill: "GenUI · Live" },
-    waves: { title: "/waves", description: "Kaggle public scores (0.32604 → 0.85627) and post-deadline practice entries", pill: "0.85627" },
-    formula: { title: "/formula", description: "Foster-One BF16 research head and the 14 payment checks Foster describes for Wave 3", pill: "Math · BF16" },
+    waves: { title: "/waves", description: "Official Wave 3 (0.85627 / 0.81619) & 12 post-deadline practice entries (Wave 13: 0.99900 / 0.99676)", pill: "0.85627 · 0.99900*" },
+    formula: { title: "/formula", description: "Foster-One BF16 head, Wave 3 14-check gate & post-deadline 4-epoch H200 LoRA v2", pill: "Math · BF16" },
     cases: { title: "/cases", description: "Interactive OCR provenance & fail-closed statutory veto invoice cases", pill: "Provenance" },
-    benchmark: { title: "/benchmark", description: "Apertus 8B vs Foster-One vs T4 NF4 vs Gemini 4 Carbon / Decision 1", pill: "16 Controls" },
+    benchmark: { title: "/benchmark", description: "16 synthetic controls, 8 organizer PDFs & H200 BF16 vs T4 NF4 studies", pill: "16 Controls" },
     dataset: { title: "/dataset", description: "400 PDFs → 322×2=644 train + 78 untouched supplier-disjoint validation", pill: "0 Overlap" },
     clear: { title: "/clear", description: "Reset conversation history and start a fresh audit thread", pill: "Reset" },
   },
   es: {
     status: { title: "/status", description: "Telemetría en vivo, fórmula activa, voz Nemotron y recibos verificados", pill: "GenUI · Vivo" },
-    waves: { title: "/waves", description: "Puntuaciones públicas de Kaggle (0,32604 → 0,85627) y envíos de práctica fuera de plazo", pill: "0.85627" },
-    formula: { title: "/formula", description: "Cabeza experimental BF16 de Foster-One y los 14 controles de pago que Foster describe para la Ola 3", pill: "Fórmula" },
+    waves: { title: "/waves", description: "Ola 3 oficial (0,85627 / 0,81619) y 12 envíos de práctica tras el cierre (Wave 13: 0,99900 / 0,99676)", pill: "0.85627 · 0.99900*" },
+    formula: { title: "/formula", description: "Cabeza BF16 de Foster-One, 14 controles de Ola 3 y LoRA v2 H200 de práctica", pill: "Fórmula" },
     cases: { title: "/cases", description: "Trazabilidad OCR interactiva y casos con veto contable determinista", pill: "Evidencia" },
-    benchmark: { title: "/benchmark", description: "Apertus 8B frente a Foster-One, T4 NF4 y Gemini 4 Carbon / Decision 1", pill: "16 Casos" },
+    benchmark: { title: "/benchmark", description: "16 controles sintéticos, 8 PDF del organizador y H200 BF16 frente a T4 NF4", pill: "16 Casos" },
     dataset: { title: "/dataset", description: "400 PDF → 322×2=644 entrenamiento + 78 validación sin solape de emisor", pill: "0 Solape" },
     clear: { title: "/clear", description: "Limpiar la conversación actual e iniciar un hilo nuevo", pill: "Reiniciar" },
   },
   de: {
     status: { title: "/status", description: "Live-Sitzungstelemetrie, aktive Formel, Nemotron-Sprache & Nachweise", pill: "GenUI · Live" },
-    waves: { title: "/waves", description: "Öffentliche Kaggle-Wertungen (0,32604 → 0,85627) und Übungseinreichungen nach Fristablauf", pill: "0.85627" },
-    formula: { title: "/formula", description: "Experimenteller BF16-Modellkopf von Foster-One und die 14 von Foster beschriebenen Zahlungsprüfungen für Welle 3", pill: "Formel" },
+    waves: { title: "/waves", description: "Offizielle Welle 3 (0,85627 / 0,81619) & 12 Übungen nach Fristablauf (Wave 13: 0,99900 / 0,99676)", pill: "0.85627 · 0.99900*" },
+    formula: { title: "/formula", description: "BF16-Modellkopf von Foster-One, 14 Prüfungen (Welle 3) & H200-LoRA-v2-Übung", pill: "Formel" },
     cases: { title: "/cases", description: "Interaktive OCR-Herkunft & Rechnungsfälle mit Sperrregeln", pill: "Provenienz" },
-    benchmark: { title: "/benchmark", description: "Apertus 8B vs. Foster-One vs. T4 NF4 vs. Gemini 4 Carbon / Decision 1", pill: "16 Kontrollen" },
+    benchmark: { title: "/benchmark", description: "16 synthetische Kontrollen, 8 Veranstalter-PDFs & H200 BF16 vs. T4 NF4", pill: "16 Kontrollen" },
     dataset: { title: "/dataset", description: "400 PDFs → 322×2=644 Training + 78 lieferantendisjunkte Validierung", pill: "0 Überlapp" },
     clear: { title: "/clear", description: "Gesprächsverlauf zurücksetzen und neuen Prüfthread starten", pill: "Reset" },
   },
   fr: {
     status: { title: "/status", description: "Télémétrie en direct, formule active, voix Nemotron et sources SHA-256", pill: "GenUI · Live" },
-    waves: { title: "/waves", description: "Scores publics Kaggle (0,32604 → 0,85627) et essais soumis après la clôture", pill: "0.85627" },
-    formula: { title: "/formula", description: "Tête expérimentale BF16 de Foster-One et les 14 contrôles de paiement décrits par Foster pour la vague 3", pill: "Formule" },
+    waves: { title: "/waves", description: "Vague 3 officielle (0,85627 / 0,81619) et 12 essais hors délai (Wave 13 : 0,99900 / 0,99676)", pill: "0.85627 · 0.99900*" },
+    formula: { title: "/formula", description: "Tête BF16 de Foster-One, 14 contrôles Vague 3 et LoRA v2 H200 hors délai", pill: "Formule" },
     cases: { title: "/cases", description: "Provenance OCR interactive et factures bloquées par contrôle légal", pill: "Provenance" },
-    benchmark: { title: "/benchmark", description: "Apertus 8B face à Foster-One, T4 NF4 et Gemini 4 Carbon / Decision 1", pill: "16 Contrôles" },
+    benchmark: { title: "/benchmark", description: "16 contrôles synthétiques, 8 PDF organisateur et H200 BF16 face à T4 NF4", pill: "16 Contrôles" },
     dataset: { title: "/dataset", description: "400 PDF → 322×2=644 entraînement + 78 validation sans émetteur commun", pill: "0 Chevauch." },
     clear: { title: "/clear", description: "Effacer la conversation et démarrer un nouveau fil d’audit", pill: "Réinit." },
   },
   it: {
     status: { title: "/status", description: "Telemetria live, formula attiva, voce Nemotron e ricevute SHA-256", pill: "GenUI · Live" },
-    waves: { title: "/waves", description: "Punteggi pubblici Kaggle (0,32604 → 0,85627) e invii di prova dopo la scadenza", pill: "0.85627" },
-    formula: { title: "/formula", description: "Testa sperimentale BF16 di Foster-One e i 14 controlli di pagamento descritti da Foster per l’Ondata 3", pill: "Formula" },
+    waves: { title: "/waves", description: "Ondata 3 ufficiale (0,85627 / 0,81619) e 12 prove fuori termine (Wave 13: 0,99900 / 0,99676)", pill: "0.85627 · 0.99900*" },
+    formula: { title: "/formula", description: "Testa BF16 Foster-One, 14 controlli Ondata 3 e LoRA v2 H200 fuori termine", pill: "Formula" },
     cases: { title: "/cases", description: "Provenienza OCR interattiva e casi bloccati da regole contabili", pill: "Provenienza" },
-    benchmark: { title: "/benchmark", description: "Apertus 8B contro Foster-One, T4 NF4 e Gemini 4 Carbon / Decision 1", pill: "16 Controlli" },
+    benchmark: { title: "/benchmark", description: "16 controlli sintetici, 8 PDF organizzatore e H200 BF16 contro T4 NF4", pill: "16 Controlli" },
     dataset: { title: "/dataset", description: "400 PDF → 322×2=644 addestramento + 78 validazione senza fornitori comuni", pill: "0 Sovrapp." },
     clear: { title: "/clear", description: "Azzera la conversazione e avvia una nuova sessione di verifica", pill: "Reset" },
   },
@@ -155,7 +156,8 @@ const slashCopy: Record<Locale, Record<SlashCommandId, { title: string; descript
 
 const mentionCopy: Record<Locale, Record<MentionId, { description: string; pill: string; group: "models" | "ledger" | "cases" }>> = {
   en: {
-    "wave3-top1": { description: "Official pre-deadline submission #59392959 (0.85627 public · 0.81619 private)", pill: "#59392959", group: "models" },
+    "wave3-top1": { description: "Official pre-deadline submission #59392959 (0.85627 public · 0.81619 private · Rank 8/8)", pill: "#59392959", group: "models" },
+    "wave13-master": { description: "Post-deadline practice #59400031 (0.99900 public · 0.99676 private · 4-epoch H200 LoRA v2)", pill: "#59400031*", group: "models" },
     "foster-one": { description: "4,097-parameter BF16 rank-1 residual head trained on NVIDIA H200", pill: "4,097 params", group: "models" },
     "apertus-70b": { description: "Foster describes Apertus 70B on CSCS Alps. Its use on individual invoices remains unverified.", pill: "CSCS 70B", group: "models" },
     "nemotron-diarization": { description: "Live multi-speaker turn attribution & private streaming audio", pill: "8-Slot Audio", group: "models" },
@@ -171,7 +173,8 @@ const mentionCopy: Record<Locale, Record<MentionId, { description: string; pill:
     "it-match": { description: "Synthetic case IT-G6 · Verified Italian invoice & ledger → Pay", pill: "Pay · Clean", group: "cases" },
   },
   es: {
-    "wave3-top1": { description: "Envío oficial previo al cierre #59392959 (0,85627 público · 0,81619 privado)", pill: "#59392959", group: "models" },
+    "wave3-top1": { description: "Envío oficial previo al cierre #59392959 (0,85627 público · 0,81619 privado · 8/8)", pill: "#59392959", group: "models" },
+    "wave13-master": { description: "Práctica tras el cierre #59400031 (0,99900 público · 0,99676 privado · H200 LoRA v2)", pill: "#59400031*", group: "models" },
     "foster-one": { description: "Cabeza residual BF16 de 4.097 parámetros entrenada en NVIDIA H200", pill: "4.097 parám.", group: "models" },
     "apertus-70b": { description: "Foster describe Apertus 70B en CSCS Alps. Queda por verificar en qué facturas se usó.", pill: "CSCS 70B", group: "models" },
     "nemotron-diarization": { description: "Atribución de turnos de voz en directo y audio privado", pill: "Audio 8 turnos", group: "models" },
@@ -187,7 +190,8 @@ const mentionCopy: Record<Locale, Record<MentionId, { description: string; pill:
     "it-match": { description: "Caso IT-G6 · Factura italiana verificada en registro → Pagar", pill: "Pagar · OK", group: "cases" },
   },
   de: {
-    "wave3-top1": { description: "Offizielle Einreichung vor Fristende #59392959 (0,85627 öff. · 0,81619 priv.)", pill: "#59392959", group: "models" },
+    "wave3-top1": { description: "Offizielle Einreichung vor Fristende #59392959 (0,85627 öff. · 0,81619 priv. · 8/8)", pill: "#59392959", group: "models" },
+    "wave13-master": { description: "Übung nach Fristablauf #59400031 (0,99900 öff. · 0,99676 priv. · H200 LoRA v2)", pill: "#59400031*", group: "models" },
     "foster-one": { description: "BF16-Rang-1-Residualkopf mit 4.097 Parametern auf NVIDIA H200", pill: "4.097 Param.", group: "models" },
     "apertus-70b": { description: "Foster beschreibt Apertus 70B auf CSCS Alps. Bei welchen Rechnungen es zum Einsatz kam, ist unbestätigt.", pill: "CSCS 70B", group: "models" },
     "nemotron-diarization": { description: "Live-Sprechererkennung mit 8 Kanälen & privatem Audiostream", pill: "8-Slot-Audio", group: "models" },
@@ -203,7 +207,8 @@ const mentionCopy: Record<Locale, Record<MentionId, { description: string; pill:
     "it-match": { description: "Fall IT-G6 · Italienische Rechnung vollständig bestätigt → Zahlen", pill: "Pay · OK", group: "cases" },
   },
   fr: {
-    "wave3-top1": { description: "Soumission officielle avant clôture #59392959 (0,85627 pub. · 0,81619 priv.)", pill: "#59392959", group: "models" },
+    "wave3-top1": { description: "Soumission officielle avant clôture #59392959 (0,85627 pub. · 0,81619 priv. · 8/8)", pill: "#59392959", group: "models" },
+    "wave13-master": { description: "Essai hors délai #59400031 (0,99900 pub. · 0,99676 priv. · H200 LoRA v2)", pill: "#59400031*", group: "models" },
     "foster-one": { description: "Tête résiduelle BF16 de 4 097 paramètres entraînée sur NVIDIA H200", pill: "4 097 param.", group: "models" },
     "apertus-70b": { description: "Foster décrit Apertus 70B sur CSCS Alps. Les factures traitées par ce modèle restent à vérifier.", pill: "CSCS 70B", group: "models" },
     "nemotron-diarization": { description: "Attribution des tours de parole en direct sur 8 canaux", pill: "Audio 8 voix", group: "models" },
@@ -219,7 +224,8 @@ const mentionCopy: Record<Locale, Record<MentionId, { description: string; pill:
     "it-match": { description: "Cas IT-G6 · Facture italienne conforme au registre → Payer", pill: "Payer · OK", group: "cases" },
   },
   it: {
-    "wave3-top1": { description: "Invio ufficiale entro la scadenza #59392959 (0,85627 pubb. · 0,81619 priv.)", pill: "#59392959", group: "models" },
+    "wave3-top1": { description: "Invio ufficiale entro la scadenza #59392959 (0,85627 pubb. · 0,81619 priv. · 8/8)", pill: "#59392959", group: "models" },
+    "wave13-master": { description: "Prova fuori termine #59400031 (0,99900 pubb. · 0,99676 priv. · H200 LoRA v2)", pill: "#59400031*", group: "models" },
     "foster-one": { description: "Testa residua BF16 da 4.097 parametri addestrata su NVIDIA H200", pill: "4.097 param.", group: "models" },
     "apertus-70b": { description: "Foster descrive Apertus 70B su CSCS Alps. Resta da verificare su quali fatture sia stato usato.", pill: "CSCS 70B", group: "models" },
     "nemotron-diarization": { description: "Attribuzione live dei turni di parola su 8 canali", pill: "Audio 8 voci", group: "models" },
@@ -514,6 +520,7 @@ const slashOrder: readonly { id: SlashCommandId; sectionKey: "telemetry" | "evid
 
 const mentionOrder: readonly MentionId[] = [
   "wave3-top1",
+  "wave13-master",
   "foster-one",
   "apertus-70b",
   "nemotron-diarization",
