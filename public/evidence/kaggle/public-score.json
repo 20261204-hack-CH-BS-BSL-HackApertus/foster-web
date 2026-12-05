@@ -1,0 +1,12 @@
+{
+  "scope": "kaggle-public-leaderboard",
+  "team": "Foster",
+  "public_score": "0.32604",
+  "rank": 8,
+  "ranked_teams": 8,
+  "tied": false,
+  "observed_utc": "2026-12-05T06:23:28Z",
+  "leaderboard_url": "https://www.kaggle.com/competitions/hackapertus-artificialy/leaderboard",
+  "provenance_sha256": "5b4d22c7802f784c5a3950351c36fc370af41bf6f12388cc0aade26728a7900d",
+  "labeled_controls_url": "/evidence/organizer-pdf/score.json"
+}

@@ -11,6 +11,8 @@ import { experiments, type Experiment } from "./experiments";
 import CorpusExplorer from "./explorer/CorpusExplorer";
 import invoices from "../../../public/evidence/598c1a8/pdf-cases.json";
 import TrainingPanel from "./training/TrainingPanel";
+import KaggleLeaderboard from "./KaggleLeaderboard";
+import kaggleScore from "../../../public/evidence/kaggle/public-score.json";
 import styles from "./Dashboard.module.css";
 
 type Locale = keyof typeof dashboardCopy;
@@ -107,6 +109,7 @@ function Experiments({ locale }: { locale: Locale }) {
         </li>
       ))}</ul>
       <aside className={styles.scoring}><h3>{t.scoreTitle}</h3><p>{t.scoreDescription} {t.noScore}</p></aside>
+      <KaggleLeaderboard locale={locale} receipt={kaggleScore} />
     </section>
   );
 }
