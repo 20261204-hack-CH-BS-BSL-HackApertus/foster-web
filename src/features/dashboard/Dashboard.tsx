@@ -6,6 +6,7 @@ import { usePreferences } from "@/features/shell/preferences";
 import LiveReview from "@/features/review/LiveReview";
 import { dashboardCopy } from "./dashboard-copy";
 import { dataset } from "./data";
+import ArchitecturePanel from "./architecture/ArchitecturePanel";
 import { experiments, type Experiment } from "./experiments";
 import CorpusExplorer from "./explorer/CorpusExplorer";
 import invoices from "../../../public/evidence/598c1a8/pdf-cases.json";
@@ -120,13 +121,14 @@ export default function Dashboard() {
         <nav aria-label={t.title}><Link className={styles.cta} href="/chat">{t.chat} ↗</Link><Link href="/deck/202612051000">{t.deck}</Link></nav>
       </header>
       <nav className={styles.sections} aria-label={t.inspection}>
-        <a href="#dataset">{t.dataset}</a><a href="#pipeline">{t.pipeline}</a><a href="#experiments">{t.experiments}</a><a href="#training">{t.training}</a><a href="#explorer">{t.inspection}</a>
+        <a href="#dataset">{t.dataset}</a><a href="#pipeline">{t.pipeline}</a><a href="#experiments">{t.experiments}</a><a href="#training">{t.training}</a><a href="#explorer">{t.inspection}</a><a href="#architecture">{t.architecture}</a>
       </nav>
       <div className={styles.primary}><Dataset locale={locale} /><Pipeline locale={locale} /></div>
       <div className={styles.block} id="review"><LiveReview locale={locale} /></div>
       <Experiments locale={locale} />
       <div className={styles.block} id="training"><TrainingPanel locale={locale} /></div>
       <div className={styles.block} id="explorer"><CorpusExplorer locale={locale} /></div>
+      <div className={styles.block} id="architecture"><ArchitecturePanel locale={locale} /></div>
     </main>
   );
 }
