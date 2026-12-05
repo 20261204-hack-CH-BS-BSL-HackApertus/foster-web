@@ -1,0 +1,70 @@
+{
+  "text": {
+    "scope": "Eight team-authored multilingual text fixtures evaluated on December 4, 2026. Each contains four fields and one decision.",
+    "source": "deepsearch/benchmark/receipts.json",
+    "results": {
+      "joint": {
+        "model": "swiss-ai/Apertus-v1.5-8B",
+        "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+        "device": "Tesla T4",
+        "quantization": "NF4-double",
+        "compute_dtype": "float32",
+        "cases": 8,
+        "valid_json_contract": 1,
+        "four_fields_exact": 1,
+        "all_exact": 1,
+        "decision_recall": {
+          "pay": 0.25,
+          "not_pay": 0.0
+        },
+        "balanced_accuracy": 0.125,
+        "median_generation_s": 6.224197274999824
+      },
+      "extract": {
+        "model": "swiss-ai/Apertus-v1.5-8B",
+        "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+        "device": "Tesla T4",
+        "quantization": "NF4-double",
+        "compute_dtype": "float32",
+        "cases": 8,
+        "valid_json_contract": 8,
+        "four_fields_exact": 8,
+        "all_exact": 8,
+        "decision_recall": {
+          "pay": 1.0,
+          "not_pay": 1.0
+        },
+        "balanced_accuracy": 1.0,
+        "median_generation_s": 4.08277406399975
+      }
+    }
+  },
+  "pdf": {
+    "scope": "Two team-authored raster PDFs processed on December 4, 2026. Each row describes one warm PDF-to-CSV run.",
+    "source": "deepsearch/benchmark/uid-evidence-receipt.json",
+    "model": "swiss-ai/Apertus-v1.5-8B",
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "results": [
+      {
+        "case": "authored-raster-invoice-v1",
+        "expected_disposition": "not_pay",
+        "predicted_disposition": "not_pay",
+        "exact_non_null_fields": 7,
+        "expected_non_null_fields": 7,
+        "total_leaf_fields": 15,
+        "exact_leaf_fields": 15,
+        "elapsed_s": 17.4454
+      },
+      {
+        "case": "authored-two-party-uids-v1",
+        "expected_disposition": "pay",
+        "predicted_disposition": "not_pay",
+        "exact_non_null_fields": 8,
+        "expected_non_null_fields": 9,
+        "total_leaf_fields": 15,
+        "exact_leaf_fields": 13,
+        "elapsed_s": 21.5747
+      }
+    ]
+  }
+}
