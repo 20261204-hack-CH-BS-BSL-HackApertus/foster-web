@@ -26,6 +26,7 @@ const experimentDetails = new Map([
   ["native-70b-decisions", lazy(() => import("./Native70bDetails"))],
   ["native-70b-historical24", lazy(() => import("./Historical70bDetails"))],
   ["foster-one-focused32", lazy(() => import("./FosterOneHistoricalDetails"))],
+  ["three-method-37-status", lazy(() => import("./ThreeMethodStatusDetails"))],
 ]);
 
 function Dataset({ locale }: { locale: Locale }) {

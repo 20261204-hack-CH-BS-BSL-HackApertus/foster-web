@@ -1,0 +1,28 @@
+{
+  "schema": "foster-three-method-technical-status-v1",
+  "status": "incomplete_unscored",
+  "planned_invoices": 37,
+  "planned_suppliers": 21,
+  "methods": {
+    "original": {
+      "verified_predictions": 37
+    },
+    "focused": {
+      "verified_predictions": 32
+    },
+    "lean": {
+      "verified_predictions": 32
+    }
+  },
+  "paired_verified_predictions": 32,
+  "suppliers_represented_in_paired_set": null,
+  "accepted_scopes": 4,
+  "planned_scopes": 5,
+  "last_start_utc": "2026-12-05T15:00:00Z",
+  "census_observed_utc": "2026-12-05T15:13:06Z",
+  "gold_opened": false,
+  "source_sha256": "73266b40e2298b9dff31a4210c9b913b0bf3ae22baf620f62b0054e446baf0ff",
+  "source_signature_sha256": "d6fc777ea775c3172889fe41cbcce35d82b5f9128d49748b921d9003848c9977",
+  "source_public_key_spki_sha256": "3c2ff79eb5f15ac3f994bfa309000aba7b2bcc4f77cf308e8ed9d7845860ca5e",
+  "registered_plan_sha256": "ece19d584578b42a6f3ffee0e977fe724679aa3ef4c640d4fa52b9806f604b3b"
+}

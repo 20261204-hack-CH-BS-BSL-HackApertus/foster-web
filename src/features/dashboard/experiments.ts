@@ -1,6 +1,7 @@
 import nativeControls from "../../../public/evidence/decision-controls/native.json";
 import organizerT4 from "../../../public/evidence/decision-controls/organizer-t4.json";
 import organizerPdfScore from "../../../public/evidence/organizer-pdf/score.json";
+import { closedStudy } from "./three-method-status";
 
 type Locale = "en" | "es" | "de" | "fr" | "it";
 type Translation = Record<Locale, string>;
@@ -23,6 +24,7 @@ const t4Receipt = "/evidence/decision-controls/organizer-t4.json";
 const { synthetic_controls: syntheticT4, organizer_holdout: heldOutT4 } = organizerT4;
 
 export const experiments: Experiment[] = [
+  ...closedStudy,
   {
     id: "absent-supplier-id",
     kind: "document",
