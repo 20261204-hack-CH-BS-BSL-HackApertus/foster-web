@@ -1,0 +1,23 @@
+{
+  "scope": "kaggle-team-submissions",
+  "team": "Foster",
+  "public_leaderboard": {
+    "score": "0.32604",
+    "rank": 8,
+    "ranked_teams": 8,
+    "tied": false,
+    "observed_utc": "2026-12-05T12:51:14Z",
+    "provenance_sha256": "922b5b08805113dae5a2d1982e3dbf77c44c9fbde2d184bec5681ff15c23251a"
+  },
+  "private_leaderboard": null,
+  "submissions": [
+    {
+      "ref": 59378143,
+      "method": "original8",
+      "submitted_utc": "2026-12-05T06:22Z",
+      "public_score": "0.32604",
+      "private_score": null,
+      "provenance_sha256": "2edf8b626bdb6a96568a6ff26ae423bc302473e51cdee6020da0890fec0b29fa"
+    }
+  ]
+}

@@ -5,3 +5,11 @@
 .facts dd { margin: .18rem 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .sources { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
 .sources a { color: var(--accent); font-weight: 600; text-underline-offset: .22em; }
+.leaderboard h4 { margin: 1rem 0 .5rem; font-size: .97rem; }
+.pending { color: var(--muted); font-size: .85rem; }
+.entries { margin: 0 0 1rem; padding: 0; list-style: none; }
+.entries li { padding: .65rem 0; border-top: 1px solid var(--soft-border); }
+.entries h5 { margin: 0; font-size: .91rem; }
+.entries .facts { margin-bottom: 0; }
+.facts > div { min-width: 0; }
+.facts dt, .entries h5, .sources a { overflow-wrap: anywhere; }
