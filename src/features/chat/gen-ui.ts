@@ -1,5 +1,7 @@
 import type { Locale } from "./protocol";
 import type { FormulaProfileId } from "./catalog";
+import standings from "../../../public/evidence/kaggle/submissions.json" with { type: "json" };
+import methods from "../../../public/evidence/kaggle/wave-provenance.json" with { type: "json" };
 
 export type GenUiWidgetKind = "status" | "waves" | "formula" | "cases" | "benchmark" | "dataset";
 
@@ -9,8 +11,8 @@ export interface ToolTraceRow {
   detail: string;
   sourcePath: string;
   sha256?: string;
-  durationMs: number;
-  status: "verified" | "active" | "warning";
+  durationMs?: number;
+  status: "reference";
 }
 
 export interface GenUiMetric {
@@ -26,7 +28,7 @@ export interface GenUiWavePoint {
   publicScore: number;
   privateScore: number;
   official: boolean;
-  shaShort: string;
+  shaShort?: string;
 }
 
 export interface GenUiCaseField {
@@ -62,6 +64,7 @@ export interface GenUiDescriptor {
   formulaBlock?: string;
   metrics: GenUiMetric[];
   waves?: GenUiWavePoint[];
+  waveHeadings?: { ref: string; wave: string; public: string; private: string; checksum: string; official: string; practice: string };
   cases?: GenUiCaseSample[];
   bars?: GenUiBarItem[];
   links: { label: string; href: string; external?: boolean }[];
@@ -91,9 +94,9 @@ const localCommandMap: Record<string, GenUiWidgetKind> = {
 
 const profileSummary: Record<FormulaProfileId, { shortLabel: string; badge: string; promptHint: string }> = {
   "wave3-dual": {
-    shortLabel: "Wave 3 · Apertus 8B+70B",
-    badge: "0.85627 Official Top-1",
-    promptHint: "Context: Wave 3 Sovereign Apertus v1.5 8B+70B + 14-Veto Calibrated Gate (0.85627 public / 0.81619 private).",
+    shortLabel: "Wave 3 · Foster",
+    badge: "#59392959 · 8/8",
+    promptHint: "Foster calls the ranked submission Wave 3. Kaggle recorded 0.85627 public and 0.81619 private, eighth of eight on both boards.",
   },
   "foster-one": {
     shortLabel: "Foster-One · BF16 Residual",
@@ -139,31 +142,31 @@ export function resolveChatIntent(_rawInput: string, _locale: Locale, formulaId:
 
 const widgetCopy = {
   en: {
-    statusEyebrow: "LIVE SESSION TELEMETRY",
-    statusTitle: "Foster Sovereign Companion · Runtime State",
-    statusSummary: "Zero-trust invoice intelligence bound to allowlisted SHA-256 receipts and Keera / CSCS Alps inference.",
+    statusEyebrow: "SESSION SETTINGS",
+    statusTitle: "Foster Companion",
+    statusSummary: "The session shows the selected formula, voice input state, context usage and links to published evidence.",
     sessionLabel: "Session ID",
-    formulaLabel: "Active Formula",
-    voiceLabel: "Voice & Diarization",
-    voiceLive: "Active · Nemotron-3 8-slot ready",
-    voiceStandby: "Standby · On-device + Nemotron-3",
+    formulaLabel: "Selected formula",
+    voiceLabel: "Voice input",
+    voiceLive: "Active",
+    voiceStandby: "Standby",
     contextLabel: "Context Budget",
-    sourcesLabel: "Verified Receipts",
-    sourcesVal: "13 SHA-256 manifests",
-    gatewayLabel: "Sovereign Gateway",
+    sourcesLabel: "Evidence sources",
+    sourcesVal: "Published records",
+    gatewayLabel: "Reference gateway",
     gatewayVal: "Keera · CSCS Alps",
 
-    wavesEyebrow: "KAGGLE OFFICIAL PROGRESSION",
-    wavesTitle: "0.32604 → 0.85627 Official Wave Trajectory (+ H200 LoRA Ablations)",
-    wavesSummary: "Three pre-deadline sovereign Apertus v1.5 waves climbed +0.53023 on the public leaderboard (23.5s before 13:30 UTC), followed by post-deadline H200 BF16 xIELU LoRA ablations reaching 0.87798 public / 0.86168 private.",
+    wavesEyebrow: "KAGGLE RESULTS",
+    wavesTitle: "Official standings and practice scores",
+    wavesSummary: "Kaggle ranked #59392959 eighth of eight on both boards with 0.85627 public and 0.81619 private. Foster calls it Wave 3. The record at 14:43:02 UTC on 5 December lists five on-time entries and six later practice entries. Foster attributes four of the practice entries to H200 LoRA. Wave 8 and 8B carry submitter-supplied labels.",
     bestPublic: "Official Public (#59392959)",
     bestPrivate: "Official Private (#59392959)",
-    latePublic: "Post-Deadline LoRA Public",
-    latePrivate: "Post-Deadline LoRA Private",
+    latePublic: "Best public practice score",
+    latePrivate: "Best private practice score",
 
     formulaEyebrow: "MATHEMATICAL ARCHITECTURE",
-    formulaTitle: "Wave 3 Multiplicative Scorer & Foster-One BF16 Residual",
-    formulaSummary: "Official competition score multiplies weighted 15-field extraction F1 by balanced payment disposition accuracy. Foster-One calibrates the frozen Apertus-8B hidden state with 4,097 BF16 parameters while Elsinore enforces 14 deterministic vetoes.",
+    formulaTitle: "Competition scoring and Foster-One experiments",
+    formulaSummary: "The competition multiplies weighted field extraction by balanced pay-or-hold accuracy. Foster separately evaluated a 4,097-parameter BF16 head on frozen Apertus 8B. The team record lists no on-time LoRA submission.",
     trainableParams: "Foster-One Params",
     bceGain: "Hold/Pay BCE Loss",
     loraSpec: "H200 xIELU LoRA",
@@ -171,7 +174,7 @@ const widgetCopy = {
 
     casesEyebrow: "DOCUMENT PROVENANCE & VETOES",
     casesTitle: "Synthetic Swiss & EU Invoice Audit Cases",
-    casesSummary: "Every disposition separates OCR/QR span extraction from deterministic ledger & statutory VAT verification. Select any case below or open the full interactive bounding-box studio.",
+    casesSummary: "These four synthetic examples show how OCR and QR fields feed ledger and VAT checks. Select a case to inspect its annotations and decision.",
     casesCount: "Preloaded Audit Cases",
     vetoPolicy: "Disposition Policy",
     vetoPolicyVal: "Fail-Closed Hold",
@@ -180,9 +183,9 @@ const widgetCopy = {
 
     benchEyebrow: "CONTROLLED EVALUATION",
     benchTitle: "Apertus v1.5, Foster-One, T4 NF4 & Hosted Controls",
-    benchSummary: "Sixteen held-out synthetic controls (8 payable, 8 holds across EN/DE/FR/IT) isolate decision calibration from OCR noise, paired against the 8-PDF official organizer scorer.",
+    benchSummary: "The offline text evaluation used 16 synthetic controls in EN, DE, FR and IT, with 8 expected payments and 8 expected holds. A separate run applied the organizer’s scorer to 8 labeled PDFs.",
     cohortSize: "Shared Text Controls",
-    pdfBaseline: "8-PDF Official Scorer",
+    pdfBaseline: "8 labeled PDFs · organizer scorer",
     quantFinding: "4-bit NF4 Effect",
     quantFindingVal: "Hold recall 1/8 → 0/8",
 
@@ -197,35 +200,35 @@ const widgetCopy = {
     openProvenance: "Open OCR & Provenance Studio",
     openFormula: "Open Interactive Formula Studio",
     openExperiments: "View Kaggle Leaderboard",
-    openWaveReceipt: "Wave SHA-256 Receipt (JSON)",
+    openWaveReceipt: "Foster’s method and file-audit record (JSON)",
     openExplorer: "Open CSV Corpus Explorer",
   },
   es: {
-    statusEyebrow: "TELEMETRÍA DE SESIÓN EN VIVO",
-    statusTitle: "Asistente Soberano Foster · Estado de Ejecución",
-    statusSummary: "Inteligencia de facturas de confianza cero vinculada a recibos SHA-256 verificados e inferencia en Keera / CSCS Alps.",
+    statusEyebrow: "AJUSTES DE LA SESIÓN",
+    statusTitle: "Asistente Foster",
+    statusSummary: "La sesión muestra la fórmula seleccionada, el estado de la entrada de voz, el uso de contexto y los enlaces a las fuentes publicadas.",
     sessionLabel: "ID de sesión",
-    formulaLabel: "Fórmula activa",
-    voiceLabel: "Voz y diarización",
-    voiceLive: "Activa · Nemotron-3 8 turnos",
-    voiceStandby: "En espera · Local + Nemotron-3",
+    formulaLabel: "Fórmula seleccionada",
+    voiceLabel: "Entrada de voz",
+    voiceLive: "Activa",
+    voiceStandby: "En espera",
     contextLabel: "Presupuesto de contexto",
-    sourcesLabel: "Recibos verificados",
-    sourcesVal: "13 manifiestos SHA-256",
-    gatewayLabel: "Pasarela soberana",
+    sourcesLabel: "Fuentes",
+    sourcesVal: "Registros publicados",
+    gatewayLabel: "Pasarela de referencia",
     gatewayVal: "Keera · CSCS Alps",
 
-    wavesEyebrow: "PROGRESIÓN OFICIAL EN KAGGLE",
-    wavesTitle: "Trayectoria oficial 0,32604 → 0,85627 (+ ablaciones LoRA H200)",
-    wavesSummary: "Tres olas soberanas con Apertus v1.5 antes del cierre subieron +0,53023 en la tabla pública, seguidas de ablaciones LoRA BF16 xIELU en H200 con 0,87798 público y 0,86168 privado.",
+    wavesEyebrow: "RESULTADOS EN KAGGLE",
+    wavesTitle: "Clasificación oficial y puntuaciones de práctica",
+    wavesSummary: "Kaggle situó el envío #59392959 en el puesto 8 de 8 en ambas clasificaciones, con 0,85627 en la pública y 0,81619 en la privada. Foster lo llama Ola 3. El registro del 5 de diciembre a las 14:43:02 UTC recoge cinco envíos en plazo y seis de práctica posteriores. Foster atribuye cuatro de estos últimos a LoRA en H200. Las etiquetas Ola 8 y 8B proceden del remitente.",
     bestPublic: "Público oficial (#59392959)",
     bestPrivate: "Privado oficial (#59392959)",
-    latePublic: "LoRA post-cierre público",
-    latePrivate: "LoRA post-cierre privado",
+    latePublic: "Mejor puntuación pública de práctica",
+    latePrivate: "Mejor puntuación privada de práctica",
 
     formulaEyebrow: "ARQUITECTURA MATEMÁTICA",
-    formulaTitle: "Puntuación multiplicativa Ola 3 y cabeza residual Foster-One BF16",
-    formulaSummary: "La métrica oficial multiplica la extracción ponderada por la exactitud balanceada de pago. Foster-One calibra Apertus-8B con 4.097 parámetros BF16 bajo 14 controles deterministas en Elsinore.",
+    formulaTitle: "Métrica del concurso y experimentos con Foster-One",
+    formulaSummary: "El concurso multiplica la extracción ponderada de campos por la exactitud equilibrada de las decisiones de pagar o retener. Foster evaluó por separado una capa de decisión BF16 de 4.097 parámetros sobre Apertus 8B congelado. El registro del equipo no recoge ningún envío LoRA en plazo.",
     trainableParams: "Parámetros Foster-One",
     bceGain: "Pérdida BCE",
     loraSpec: "LoRA xIELU H200",
@@ -233,7 +236,7 @@ const widgetCopy = {
 
     casesEyebrow: "TRAZABILIDAD DOCUMENTAL Y VETOS",
     casesTitle: "Casos sintéticos de auditoría Suiza y UE",
-    casesSummary: "Cada decisión separa la lectura OCR/QR de la verificación contable e IVA legal. Selecciona un caso o abre el inspector interactivo de coordenadas.",
+    casesSummary: "Estos cuatro ejemplos sintéticos muestran cómo se usan los campos OCR y QR en las comprobaciones contables y del IVA. Selecciona un caso para ver sus anotaciones y su decisión.",
     casesCount: "Casos precargados",
     vetoPolicy: "Política de decisión",
     vetoPolicyVal: "Retención preventiva",
@@ -242,9 +245,9 @@ const widgetCopy = {
 
     benchEyebrow: "EVALUACIÓN CONTROLADA",
     benchTitle: "Apertus v1.5, Foster-One, T4 NF4 y referencias alojadas",
-    benchSummary: "Dieciséis controles sintéticos (8 pagos y 8 retenciones en EN/DE/FR/IT) aíslan la calibración de decisión frente al evaluador oficial de 8 PDF.",
+    benchSummary: "La evaluación de texto usó 16 controles sintéticos en EN, DE, FR e IT, con 8 pagos y 8 retenciones esperados. En otra prueba se aplicó el evaluador del organizador a 8 PDF etiquetados.",
     cohortSize: "Controles compartidos",
-    pdfBaseline: "Evaluador oficial 8 PDF",
+    pdfBaseline: "8 PDF etiquetados · evaluador del organizador",
     quantFinding: "Efecto NF4 4 bits",
     quantFindingVal: "Retenciones 1/8 → 0/8",
 
@@ -259,35 +262,35 @@ const widgetCopy = {
     openProvenance: "Abrir estudio OCR y trazabilidad",
     openFormula: "Abrir estudio de fórmulas",
     openExperiments: "Ver clasificación Kaggle",
-    openWaveReceipt: "Recibo SHA-256 de olas (JSON)",
+    openWaveReceipt: "Métodos de Foster y auditoría de archivos (JSON)",
     openExplorer: "Abrir explorador CSV",
   },
   de: {
-    statusEyebrow: "LIVE-SITZUNGSTELEMETRIE",
-    statusTitle: "Foster Souveräner Assistent · Laufzeitstatus",
-    statusSummary: "Zero-Trust-Rechnungsprüfung mit verifizierten SHA-256-Nachweisen und souveräner Inferenz über Keera / CSCS Alps.",
+    statusEyebrow: "SITZUNGSEINSTELLUNGEN",
+    statusTitle: "Foster-Assistent",
+    statusSummary: "Die Sitzung zeigt die gewählte Formel, den Status der Spracheingabe, die Kontextnutzung und Links zu veröffentlichten Nachweisen.",
     sessionLabel: "Sitzungs-ID",
-    formulaLabel: "Aktive Formel",
-    voiceLabel: "Sprache & Diarisierung",
-    voiceLive: "Aktiv · Nemotron-3 (8 Kanäle)",
-    voiceStandby: "Bereit · Lokal + Nemotron-3",
+    formulaLabel: "Gewählte Formel",
+    voiceLabel: "Spracheingabe",
+    voiceLive: "Aktiv",
+    voiceStandby: "Bereit",
     contextLabel: "Kontextbudget",
-    sourcesLabel: "Verifizierte Quellen",
-    sourcesVal: "13 SHA-256-Manifeste",
-    gatewayLabel: "Souveränes Gateway",
+    sourcesLabel: "Quellen",
+    sourcesVal: "Veröffentlichte Nachweise",
+    gatewayLabel: "Referenz-Gateway",
     gatewayVal: "Keera · CSCS Alps",
 
-    wavesEyebrow: "OFFIZIELLE KAGGLE-ENTWICKLUNG",
-    wavesTitle: "0,32604 → 0,85627 Offizielle Wellen (+ H200-LoRA-Ablationen)",
-    wavesSummary: "Drei offizielle Apertus-v1.5-Einreichungen vor Fristende steigerten den öffentlichen Score um +0,53023; nachgelagerte H200-BF16-xIELU-LoRA-Läufe erreichten 0,87798 öffentlich / 0,86168 privat.",
+    wavesEyebrow: "KAGGLE-ERGEBNISSE",
+    wavesTitle: "Offizielle Ranglisten und Übungsergebnisse",
+    wavesSummary: "Einreichung #59392959 belegte bei Kaggle in beiden Ranglisten Platz 8 von 8, mit 0,85627 öffentlich und 0,81619 privat. Foster nennt sie Welle 3. Der Stand vom 5. Dezember um 14:43:02 UTC umfasst fünf fristgerechte Einreichungen und sechs spätere Übungseinreichungen. Für vier davon nennt Foster H200-LoRA. Die Bezeichnungen Welle 8 und 8B stammen vom einreichenden Team.",
     bestPublic: "Offiziell Öffentlich (#59392959)",
     bestPrivate: "Offiziell Privat (#59392959)",
-    latePublic: "Nach Frist LoRA Öff.",
-    latePrivate: "Nach Frist LoRA Priv.",
+    latePublic: "Bester öffentlicher Übungswert",
+    latePrivate: "Bester privater Übungswert",
 
     formulaEyebrow: "MATHEMATISCHE ARCHITEKTUR",
-    formulaTitle: "Multiplikative Welle-3-Wertung & Foster-One BF16-Residuum",
-    formulaSummary: "Der Wettbewerbsscore multipliziert gewichtete Feldextraktion mit balancierter Entscheidungsgenauigkeit. Foster-One kalibriert Apertus-8B mit 4.097 BF16-Parametern vor 14 deterministischen Sperrregeln.",
+    formulaTitle: "Wettbewerbswertung und Foster-One-Experimente",
+    formulaSummary: "Der Wettbewerb multipliziert die gewichtete Feldextraktion mit der balancierten Genauigkeit für Zahlungsfreigaben und Sperren. Foster untersuchte separat einen BF16-Entscheidungskopf mit 4.097 Parametern auf eingefrorenem Apertus 8B. Der Teamnachweis führt keine fristgerechte LoRA-Einreichung auf.",
     trainableParams: "Foster-One-Parameter",
     bceGain: "BCE-Verlust",
     loraSpec: "H200 xIELU LoRA",
@@ -295,7 +298,7 @@ const widgetCopy = {
 
     casesEyebrow: "DOKUMENTENHERKUNFT & SPERRREGELN",
     casesTitle: "Synthetische Schweizer & EU-Prüffälle",
-    casesSummary: "Jede Entscheidung trennt OCR-/QR-Extraktion strikt vom Register- und MWST-Abgleich. Wähle unten einen Fall oder öffne das interaktive Bounding-Box-Studio.",
+    casesSummary: "Vier synthetische Beispiele zeigen, wie OCR- und QR-Felder in Register- und MWST-Prüfungen eingehen. Wähle einen Fall, um seine Markierungen und die Entscheidung zu sehen.",
     casesCount: "Geladene Prüffälle",
     vetoPolicy: "Entscheidungsregel",
     vetoPolicyVal: "Fail-Closed-Sperre",
@@ -304,9 +307,9 @@ const widgetCopy = {
 
     benchEyebrow: "KONTROLLIERTE AUSWERTUNG",
     benchTitle: "Apertus v1.5, Foster-One, T4 NF4 & Referenzmodelle",
-    benchSummary: "Sechzehn zurückgehaltene Kontrollfälle (8 Zahlungen, 8 Sperren in EN/DE/FR/IT) isolieren die Entscheidungsqualität gegenüber den 8 Veranstalter-PDFs.",
+    benchSummary: "Die separate Textauswertung nutzte 16 synthetische Kontrollfälle auf EN, DE, FR und IT mit je 8 erwarteten Freigaben und Sperren. Ein weiterer Lauf wertete 8 beschriftete PDFs mit dem Bewertungsprogramm des Veranstalters aus.",
     cohortSize: "Gemeinsame Kontrollen",
-    pdfBaseline: "Offizieller 8-PDF-Scorer",
+    pdfBaseline: "8 beschriftete PDFs · Veranstalterwertung",
     quantFinding: "4-Bit-NF4-Effekt",
     quantFindingVal: "Sperr-Recall 1/8 → 0/8",
 
@@ -321,35 +324,35 @@ const widgetCopy = {
     openProvenance: "OCR- & Provenienz-Studio öffnen",
     openFormula: "Interaktives Formel-Studio öffnen",
     openExperiments: "Kaggle-Rangliste ansehen",
-    openWaveReceipt: "Wellen-SHA-256-Nachweis (JSON)",
+    openWaveReceipt: "Fosters Methodennachweis und Dateiprüfung (JSON)",
     openExplorer: "CSV-Explorer öffnen",
   },
   fr: {
-    statusEyebrow: "TÉLÉMÉTRIE DE SESSION EN DIRECT",
-    statusTitle: "Compagnon Souverain Foster · État d’exécution",
-    statusSummary: "Analyse de factures zéro-confiance ancrée sur des reçus SHA-256 vérifiés et l’inférence souveraine Keera / CSCS Alps.",
+    statusEyebrow: "PARAMÈTRES DE SESSION",
+    statusTitle: "Compagnon Foster",
+    statusSummary: "La session affiche la formule choisie, l’état de la saisie vocale, l’utilisation du contexte et des liens vers les sources publiées.",
     sessionLabel: "ID de session",
-    formulaLabel: "Formule active",
-    voiceLabel: "Voix & diarisation",
-    voiceLive: "Active · Nemotron-3 (8 voix)",
-    voiceStandby: "Prête · Locale + Nemotron-3",
+    formulaLabel: "Formule choisie",
+    voiceLabel: "Saisie vocale",
+    voiceLive: "Active",
+    voiceStandby: "En veille",
     contextLabel: "Budget contexte",
-    sourcesLabel: "Justificatifs vérifiés",
-    sourcesVal: "13 manifestes SHA-256",
-    gatewayLabel: "Passerelle souveraine",
+    sourcesLabel: "Sources",
+    sourcesVal: "Relevés publiés",
+    gatewayLabel: "Passerelle de référence",
     gatewayVal: "Keera · CSCS Alps",
 
-    wavesEyebrow: "PROGRESSION OFFICIELLE KAGGLE",
-    wavesTitle: "Trajectoire officielle 0,32604 → 0,85627 (+ ablations LoRA H200)",
-    wavesSummary: "Trois vagues officielles Apertus v1.5 avant l’échéance ont gagné +0,53023 au classement public, complétées après clôture par des ablations LoRA BF16 xIELU sur H200 à 0,87798 public / 0,86168 privé.",
+    wavesEyebrow: "RÉSULTATS KAGGLE",
+    wavesTitle: "Classements officiels et scores d’entraînement",
+    wavesSummary: "Kaggle a classé la soumission n° 59392959 au 8e rang sur 8 dans les deux classements, avec 0,85627 au public et 0,81619 au privé. Foster l’appelle Vague 3. Le relevé du 5 décembre à 14:43:02 UTC compte cinq soumissions dans les délais et six essais ultérieurs. Foster attribue quatre de ces essais à LoRA sur H200. Les intitulés Vague 8 et 8B ont été saisis par le déposant.",
     bestPublic: "Public officiel (#59392959)",
     bestPrivate: "Privé officiel (#59392959)",
-    latePublic: "LoRA hors-délai public",
-    latePrivate: "LoRA hors-délai privé",
+    latePublic: "Meilleur score public hors délai",
+    latePrivate: "Meilleur score privé hors délai",
 
     formulaEyebrow: "ARCHITECTURE MATHÉMATIQUE",
-    formulaTitle: "Score multiplicatif Vague 3 & résidu BF16 Foster-One",
-    formulaSummary: "Le score officiel multiplie l’extraction pondérée des 15 champs par l’exactitude équilibrée des décisions. Foster-One calibre Apertus-8B avec 4 097 paramètres BF16 sous 14 contrôles déterministes.",
+    formulaTitle: "Calcul du score et expériences Foster-One",
+    formulaSummary: "Le concours multiplie l’extraction pondérée des champs par l’exactitude équilibrée des décisions de paiement ou de retenue. Foster a évalué séparément une tête de décision BF16 de 4 097 paramètres sur Apertus 8B gelé. Le relevé de l’équipe ne mentionne aucune soumission LoRA dans les délais.",
     trainableParams: "Paramètres Foster-One",
     bceGain: "Perte BCE",
     loraSpec: "LoRA xIELU H200",
@@ -357,7 +360,7 @@ const widgetCopy = {
 
     casesEyebrow: "PROVENANCE DOCUMENTAIRE & VÉTOS",
     casesTitle: "Cas synthétiques d’audit Suisse & UE",
-    casesSummary: "Chaque décision sépare la lecture OCR/QR du contrôle comptable et TVA légal. Sélectionnez un cas ci-dessous ou ouvrez le studio interactif.",
+    casesSummary: "Ces quatre exemples synthétiques illustrent l’utilisation des champs OCR et QR lors des contrôles comptables et de TVA. Choisissez un cas pour consulter ses annotations et sa décision.",
     casesCount: "Cas préchargés",
     vetoPolicy: "Politique de décision",
     vetoPolicyVal: "Blocage préventif",
@@ -366,9 +369,9 @@ const widgetCopy = {
 
     benchEyebrow: "ÉVALUATION CONTRÔLÉE",
     benchTitle: "Apertus v1.5, Foster-One, T4 NF4 & modèles hébergés",
-    benchSummary: "Seize contrôles synthétiques (8 paiements, 8 retenues en EN/DE/FR/IT) isolent la décision face à l’évaluateur officiel sur 8 PDF.",
+    benchSummary: "L’évaluation sur texte a porté sur 16 contrôles synthétiques en EN, DE, FR et IT, avec 8 paiements et 8 retenues attendus. Un autre essai a appliqué l’évaluateur de l’organisateur à 8 PDF annotés.",
     cohortSize: "Contrôles partagés",
-    pdfBaseline: "Score officiel 8 PDF",
+    pdfBaseline: "8 PDF annotés · évaluateur de l’organisateur",
     quantFinding: "Effet NF4 4 bits",
     quantFindingVal: "Rappel retenues 1/8 → 0/8",
 
@@ -383,35 +386,35 @@ const widgetCopy = {
     openProvenance: "Ouvrir le studio OCR & provenance",
     openFormula: "Ouvrir le studio de formules",
     openExperiments: "Voir le classement Kaggle",
-    openWaveReceipt: "Reçu SHA-256 des vagues (JSON)",
+    openWaveReceipt: "Méthodes de Foster et contrôle des fichiers (JSON)",
     openExplorer: "Ouvrir l’explorateur CSV",
   },
   it: {
-    statusEyebrow: "TELEMETRIA DI SESSIONE LIVE",
-    statusTitle: "Assistente Sovrano Foster · Stato di esecuzione",
-    statusSummary: "Verifica fatture zero-trust ancorata a ricevute SHA-256 verificate e inferenza sovrana su Keera / CSCS Alps.",
+    statusEyebrow: "IMPOSTAZIONI DELLA SESSIONE",
+    statusTitle: "Assistente Foster",
+    statusSummary: "La sessione mostra la formula scelta, lo stato dell’ingresso vocale, l’utilizzo del contesto e i collegamenti ai documenti pubblicati.",
     sessionLabel: "ID sessione",
-    formulaLabel: "Formula attiva",
-    voiceLabel: "Voce e diarizzazione",
-    voiceLive: "Attiva · Nemotron-3 (8 voci)",
-    voiceStandby: "Pronta · Locale + Nemotron-3",
+    formulaLabel: "Formula scelta",
+    voiceLabel: "Ingresso vocale",
+    voiceLive: "Attivo",
+    voiceStandby: "In attesa",
     contextLabel: "Budget contesto",
-    sourcesLabel: "Fonti verificate",
-    sourcesVal: "13 manifesti SHA-256",
-    gatewayLabel: "Gateway sovrano",
+    sourcesLabel: "Fonti",
+    sourcesVal: "Documenti pubblicati",
+    gatewayLabel: "Gateway di riferimento",
     gatewayVal: "Keera · CSCS Alps",
 
-    wavesEyebrow: "PROGRESSIONE UFFICIALE KAGGLE",
-    wavesTitle: "Traiettoria ufficiale 0,32604 → 0,85627 (+ ablazioni LoRA H200)",
-    wavesSummary: "Tre ondate ufficiali Apertus v1.5 prima della scadenza hanno guadagnato +0,53023 nella classifica pubblica, seguite da ablazioni LoRA BF16 xIELU su H200 fino a 0,87798 pubblico / 0,86168 privato.",
+    wavesEyebrow: "RISULTATI KAGGLE",
+    wavesTitle: "Classifiche ufficiali e punteggi di prova",
+    wavesSummary: "Kaggle ha classificato l’invio n. 59392959 all’8º posto su 8 in entrambe le classifiche, con 0,85627 in quella pubblica e 0,81619 in quella privata. Foster lo chiama Ondata 3. Il registro del 5 dicembre alle 14:43:02 UTC riporta cinque invii entro il termine e sei prove successive. Foster attribuisce quattro prove a LoRA su H200. Le etichette Ondata 8 e 8B provengono da chi ha effettuato l’invio.",
     bestPublic: "Pubblico ufficiale (#59392959)",
     bestPrivate: "Privato ufficiale (#59392959)",
-    latePublic: "LoRA post-scadenza pubb.",
-    latePrivate: "LoRA post-scadenza priv.",
+    latePublic: "Miglior punteggio pubblico di prova",
+    latePrivate: "Miglior punteggio privato di prova",
 
     formulaEyebrow: "ARCHITETTURA MATEMATICA",
-    formulaTitle: "Punteggio moltiplicativo Ondata 3 & residuo BF16 Foster-One",
-    formulaSummary: "Il punteggio ufficiale moltiplica l’estrazione pesata dei 15 campi per l’accuratezza bilanciata di pagamento. Foster-One calibra Apertus-8B con 4.097 parametri BF16 sotto 14 controlli deterministici.",
+    formulaTitle: "Punteggio della gara ed esperimenti con Foster-One",
+    formulaSummary: "La gara moltiplica l’estrazione pesata dei campi per l’accuratezza bilanciata delle decisioni di pagamento o sospensione. Foster ha valutato separatamente una testa decisionale BF16 con 4.097 parametri su Apertus 8B congelato. Il registro della squadra non riporta invii LoRA entro il termine.",
     trainableParams: "Parametri Foster-One",
     bceGain: "Perdita BCE",
     loraSpec: "LoRA xIELU H200",
@@ -419,7 +422,7 @@ const widgetCopy = {
 
     casesEyebrow: "PROVENIENZA DOCUMENTALE E VETI",
     casesTitle: "Casi sintetici di revisione Svizzera e UE",
-    casesSummary: "Ogni decisione separa l’estrazione OCR/QR dalla verifica contabile e IVA legale. Seleziona un caso o apri lo studio interattivo.",
+    casesSummary: "Questi quattro esempi sintetici mostrano come i campi OCR e QR vengono utilizzati nei controlli contabili e IVA. Seleziona un caso per visualizzare le annotazioni e la decisione.",
     casesCount: "Casi precaricati",
     vetoPolicy: "Politica decisionale",
     vetoPolicyVal: "Blocco prudenziale",
@@ -428,9 +431,9 @@ const widgetCopy = {
 
     benchEyebrow: "VALUTAZIONE CONTROLLATA",
     benchTitle: "Apertus v1.5, Foster-One, T4 NF4 e modelli ospitati",
-    benchSummary: "Sedici controlli sintetici (8 pagamenti, 8 sospensioni in EN/DE/FR/IT) isolano la calibrazione decisionale rispetto al valutatore ufficiale su 8 PDF.",
+    benchSummary: "La valutazione su testo ha usato 16 controlli sintetici in EN, DE, FR e IT, con 8 pagamenti e 8 sospensioni attesi. Una prova separata ha applicato il valutatore dell’organizzatore a 8 PDF annotati.",
     cohortSize: "Controlli condivisi",
-    pdfBaseline: "Valutatore ufficiale 8 PDF",
+    pdfBaseline: "8 PDF annotati · valutatore dell’organizzatore",
     quantFinding: "Effetto NF4 4 bit",
     quantFindingVal: "Richiamo blocchi 1/8 → 0/8",
 
@@ -445,21 +448,45 @@ const widgetCopy = {
     openProvenance: "Apri studio OCR e provenienza",
     openFormula: "Apri studio delle formule",
     openExperiments: "Apri classifica Kaggle",
-    openWaveReceipt: "Ricevuta SHA-256 ondate (JSON)",
+    openWaveReceipt: "Metodi di Foster e verifica dei file (JSON)",
     openExplorer: "Apri esploratore CSV",
   },
 } as const;
 
-const wavePoints: GenUiWavePoint[] = [
-  { ref: "59378143", label: "Baseline 8B", publicScore: 0.32604, privateScore: 0.32226, official: true, shaShort: "5b4d22c7802f" },
-  { ref: "59392546", label: "Focused 8B", publicScore: 0.35982, privateScore: 0.35618, official: true, shaShort: "c0330976d256" },
-  { ref: "59392746", label: "Wave 1 · 14-Veto", publicScore: 0.43988, privateScore: 0.44130, official: true, shaShort: "461bbe260255" },
-  { ref: "59392881", label: "Wave 2 · CH-VAT", publicScore: 0.63997, privateScore: 0.68690, official: true, shaShort: "851ebbcb8df9" },
-  { ref: "59392959", label: "Wave 3 · Official Best", publicScore: 0.85627, privateScore: 0.81619, official: true, shaShort: "a163f0a9b9d4" },
-  { ref: "59393458", label: "Late 5A · H200 LoRA", publicScore: 0.84930, privateScore: 0.86168, official: false, shaShort: "ed354bbda397" },
-  { ref: "59393653", label: "Late 6 · LoRA Master", publicScore: 0.87798, privateScore: 0.80076, official: false, shaShort: "cfedb3bfa4f2" },
-  { ref: "59393722", label: "Late 7 · Grounded LoRA", publicScore: 0.87339, privateScore: 0.85453, official: false, shaShort: "042e9e16e753" },
-];
+const methodUrl = "/evidence/kaggle/wave-provenance.json";
+const wave3Recovery = {
+  en: "Foster reports recovering 73 invoice-number headers. Their accuracy and contribution to the score were not independently measured.",
+  es: "Foster afirma haber recuperado 73 números de factura en los encabezados. No se midieron de forma independiente su exactitud ni su contribución a la puntuación.",
+  de: "Foster berichtet von 73 wiederhergestellten Rechnungsnummern in Kopfzeilen. Ihre Richtigkeit und ihr Beitrag zur Punktzahl wurden nicht unabhängig gemessen.",
+  fr: "Foster indique avoir retrouvé 73 numéros de facture dans les en-têtes. Leur exactitude et leur contribution au score n’ont pas été mesurées indépendamment.",
+  it: "Foster riferisce di aver recuperato 73 numeri di fattura dalle intestazioni. La loro correttezza e il loro contributo al punteggio non sono stati misurati in modo indipendente.",
+};
+const waveTableCopy = {
+  en: { ref: "Ref", wave: "Wave", public: "Public", private: "Private", checksum: "Team CSV SHA-256", official: "On time", practice: "Late practice", original: "Original 8B", focused: "Focused 8B" },
+  es: { ref: "Ref.", wave: "Ola", public: "Pública", private: "Privada", checksum: "SHA-256 del CSV del equipo", official: "En plazo", practice: "Práctica fuera de plazo", original: "8B original", focused: "8B con extracción dirigida" },
+  de: { ref: "Ref.", wave: "Welle", public: "Öffentlich", private: "Privat", checksum: "SHA-256 der Team-CSV", official: "Fristgerecht", practice: "Übung nach Fristablauf", original: "Ursprüngliches 8B", focused: "8B mit gezielter Extraktion" },
+  fr: { ref: "Réf.", wave: "Vague", public: "Public", private: "Privé", checksum: "SHA-256 du CSV de l’équipe", official: "Dans les délais", practice: "Essai hors délai", original: "8B initial", focused: "8B à extraction ciblée" },
+  it: { ref: "Rif.", wave: "Ondata", public: "Pubblico", private: "Privato", checksum: "SHA-256 del CSV della squadra", official: "Entro il termine", practice: "Prova fuori termine", original: "8B originale", focused: "8B con estrazione mirata" },
+};
+
+function wavePoints(locale: Locale): GenUiWavePoint[] {
+  const copy = waveTableCopy[locale];
+  const official = standings.submissions.map(entry => {
+    const team = methods.on_time.find(item => item.ref === entry.ref && item.public_score === entry.public_score
+      && item.private_score === entry.private_score && Date.parse(item.accepted_utc) === Date.parse(entry.submitted_utc));
+    const method = team?.method ?? entry.method;
+    const label = method === "original8" ? copy.original : method === "focused8" ? copy.focused
+      : /^wave[123]$/.test(method) ? `${copy.wave} ${method.slice(4)}` : `#${entry.ref}`;
+    return { ref: String(entry.ref), label, publicScore: Number(entry.public_score), privateScore: Number(entry.private_score),
+      official: true, shaShort: team?.team_csv_sha256.slice(0, 12) };
+  });
+  const practice = methods.practice.map(entry => ({
+    ref: String(entry.ref), label: entry.label.replace(/^Wave\b/, copy.wave),
+    publicScore: Number(entry.public_score), privateScore: Number(entry.private_score), official: false,
+    shaShort: entry.team_csv_sha256?.slice(0, 12),
+  }));
+  return [...official, ...practice];
+}
 
 const syntheticPreviewCases: GenUiCaseSample[] = [
   {
@@ -529,20 +556,17 @@ export function buildLocalWidget(
       traces: [
         {
           id: "t-session",
-          label: "Inspected session & sovereign gateway binding",
-          detail: `Keera / CSCS Alps · ${profile.shortLabel}`,
-          sourcePath: "/api/chat · session-guard",
-          durationMs: 4,
-          status: "verified",
+          label: c.formulaLabel,
+          detail: profile.shortLabel,
+          sourcePath: "/workspace#formula-studio",
+          status: "reference",
         },
         {
           id: "t-manifests",
-          label: "Verified 13 allowlisted public evidence manifests",
-          detail: "All SHA-256 receipts intact · zero external untrusted URLs",
-          sourcePath: "/evidence/kaggle/wave-receipt.json",
-          sha256: "a163f0a9b9d4bb29da1b746f93f52cf32fb8639f7b497c887abd0482431c7132",
-          durationMs: 7,
-          status: "verified",
+          label: c.openWaveReceipt,
+          detail: methods.observed_utc,
+          sourcePath: methodUrl,
+          status: "reference",
         },
       ],
       descriptor: {
@@ -551,17 +575,17 @@ export function buildLocalWidget(
         title: c.statusTitle,
         summary: c.statusSummary,
         metrics: [
-          { label: c.sessionLabel, value: `#${telemetry.sessionId}`, sub: "Zero-retention demo scope", tone: "accent" },
+          { label: c.sessionLabel, value: `#${telemetry.sessionId}`, tone: "accent" },
           { label: c.formulaLabel, value: profile.shortLabel, sub: profile.badge, tone: "accent" },
           { label: c.voiceLabel, value: telemetry.voiceActive ? c.voiceLive : c.voiceStandby, tone: telemetry.voiceActive ? "accent" : "neutral" },
           { label: c.contextLabel, value: `${telemetry.turnCount} / 12 turns`, sub: `${telemetry.contextChars} / 9,600 chars`, tone: "neutral" },
-          { label: c.sourcesLabel, value: c.sourcesVal, sub: "Allowlisted in protocol.ts", tone: "accent" },
+          { label: c.sourcesLabel, value: c.sourcesVal, tone: "accent" },
           { label: c.gatewayLabel, value: c.gatewayVal, sub: "swiss-ai/Apertus-v1.5", tone: "neutral" },
         ],
         links: [
           { label: c.openProvenance, href: "/workspace#provenance" },
           { label: c.openFormula, href: "/workspace#formula-studio" },
-          { label: c.openWaveReceipt, href: "/evidence/kaggle/wave-receipt.json", external: true },
+          { label: c.openWaveReceipt, href: methodUrl, external: true },
         ],
       },
       answer: c.statusSummary,
@@ -569,25 +593,28 @@ export function buildLocalWidget(
   }
 
   if (kind === "waves") {
+    const bestPractice = (field: "public_score" | "private_score") =>
+      methods.practice.reduce((best, entry) => Number(entry[field]) > Number(best[field]) ? entry : best);
+    const publicPractice = bestPractice("public_score");
+    const privatePractice = bestPractice("private_score");
+    const publicBoard = standings.public_leaderboard;
+    const privateBoard = standings.private_leaderboard;
     return {
       traces: [
         {
           id: "t-sub",
-          label: "Viewed kaggle/submissions.json & wave-receipt.json",
-          detail: "5 pre-deadline official entries + 4 post-deadline H200 BF16 LoRA ablations",
-          sourcePath: "/evidence/kaggle/wave-receipt.json",
-          sha256: "a163f0a9b9d4bb29da1b746f93f52cf32fb8639f7b497c887abd0482431c7132",
-          durationMs: 6,
-          status: "verified",
+          label: c.openWaveReceipt,
+          detail: `${methods.observed_utc} · ${wave3Recovery[locale]}`,
+          sourcePath: methodUrl,
+          status: "reference",
         },
         {
           id: "t-veto",
-          label: "Cross-checked Wave 1 → Wave 2 → Wave 3 deltas",
-          detail: "+0.20009 from CH-VAT/UID calibration · +0.21630 from 73 INV header recoveries",
-          sourcePath: "/evidence/kaggle/submissions.json",
-          sha256: "c0330976d2569066390a647fa3f5e454cd42eb416783f68284f88146bb3c0fce",
-          durationMs: 9,
-          status: "verified",
+          label: c.wavesTitle,
+          detail: publicBoard.observed_utc,
+          sourcePath: methods.archived_standings_url,
+          sha256: methods.archived_standings_sha256,
+          status: "reference",
         },
       ],
       descriptor: {
@@ -596,14 +623,16 @@ export function buildLocalWidget(
         title: c.wavesTitle,
         summary: c.wavesSummary,
         metrics: [
-          { label: c.bestPublic, value: "0.85627", sub: "Submitted 13:29:36 UTC (-23.5s)", tone: "accent" },
-          { label: c.bestPrivate, value: "0.81619", sub: "200 hidden test PDFs", tone: "accent" },
-          { label: c.latePublic, value: "0.87798", sub: "Late #59393653 · H200 LoRA", tone: "warm" },
-          { label: c.latePrivate, value: "0.86168", sub: "Late #59393458 · H200 LoRA", tone: "warm" },
+          { label: c.bestPublic, value: publicBoard.score, sub: `#${methods.ranked_submission_ref} · ${publicBoard.rank}/${publicBoard.ranked_teams}`, tone: "accent" },
+          { label: c.bestPrivate, value: privateBoard.score, sub: `#${methods.ranked_submission_ref} · ${privateBoard.rank}/${privateBoard.ranked_teams}`, tone: "accent" },
+          { label: c.latePublic, value: publicPractice.public_score, sub: `#${publicPractice.ref}`, tone: "warm" },
+          { label: c.latePrivate, value: privatePractice.private_score, sub: `#${privatePractice.ref}`, tone: "warm" },
         ],
-        waves: wavePoints,
+        waves: wavePoints(locale),
+        waveHeadings: waveTableCopy[locale],
         links: [
-          { label: c.openWaveReceipt, href: "/evidence/kaggle/wave-receipt.json", external: true },
+          { label: c.bestPublic + " / " + c.bestPrivate, href: methods.archived_standings_url, external: true },
+          { label: c.openWaveReceipt, href: methodUrl, external: true },
           { label: c.openExperiments, href: "/workspace#experiments" },
           { label: c.openFormula, href: "/workspace#formula-studio" },
         ],
@@ -617,21 +646,17 @@ export function buildLocalWidget(
       traces: [
         {
           id: "t-foster",
-          label: "Evaluated Foster-One BF16 rank-1 residual receipt",
-          detail: "NVIDIA H200 · 4,097 trainable params · exact BF16 reload verified",
+          label: c.trainableParams,
+          detail: "Foster-One · NVIDIA H200 · 4,097",
           sourcePath: "/evidence/decision-controls/native.json",
-          sha256: "c3d48861265a833e2b58aedcbeec9fd41295692b95cee5560f45de9d2292c64f",
-          durationMs: 8,
-          status: "verified",
+          status: "reference",
         },
         {
           id: "t-gate",
-          label: "Loaded Wave 3 multiplicative scorer & 14-veto gate",
-          detail: "FieldF1(15 printed leaves) × BalAcc(elsinore.sqlite ∧ CH-VAT)",
-          sourcePath: "/evidence/kaggle/wave-receipt.json",
-          sha256: "14155c7044a50d5af5c60f8912effd06334cba2ef8744cc4f97c0b2143602780",
-          durationMs: 5,
-          status: "verified",
+          label: c.openWaveReceipt,
+          detail: methods.observed_utc,
+          sourcePath: methodUrl,
+          status: "reference",
         },
       ],
       descriptor: {
@@ -639,7 +664,7 @@ export function buildLocalWidget(
         eyebrow: c.formulaEyebrow,
         title: c.formulaTitle,
         summary: c.formulaSummary,
-        formulaBlock: "Score = FieldF1(OCR ⊕ SPC_0200 ⊕ R01..R28) × Gate_14(z_base + s·(wᵀh_last + b), elsinore.sqlite)",
+        formulaBlock: "Kaggle = E × BA\nFoster-One (H200) · Δz = wᵀh + b",
         metrics: [
           { label: c.trainableParams, value: "4,097", sub: "d_model=4,096 + scalar bias", tone: "accent" },
           { label: c.bceGain, value: "10.37 → 3.68", sub: "16 held-out controls (10/16 → 11/16)", tone: "accent" },
@@ -660,11 +685,10 @@ export function buildLocalWidget(
       traces: [
         {
           id: "t-cases",
-          label: "Checked elsinore.sqlite · 14 statutory & register controls",
-          detail: "Loaded 4 representative PDF/QR provenance cases + 8 text controls",
-          sourcePath: "/evidence/598c1a8/pdf-cases.json",
-          durationMs: 7,
-          status: "verified",
+          label: c.casesTitle,
+          detail: c.casesSummary,
+          sourcePath: "/workspace#provenance",
+          status: "reference",
         },
       ],
       descriptor: {
@@ -673,7 +697,7 @@ export function buildLocalWidget(
         title: c.casesTitle,
         summary: c.casesSummary,
         metrics: [
-          { label: c.casesCount, value: "4 PDF/QR + 8 Text", sub: "EN · DE · FR · IT", tone: "accent" },
+          { label: c.casesCount, value: String(syntheticPreviewCases.length), tone: "accent" },
           { label: c.vetoPolicy, value: c.vetoPolicyVal, sub: "Zero autonomous payout", tone: "warm" },
           { label: c.qrStandard, value: c.qrStandardVal, sub: "Cross-checked vs OCR", tone: "neutral" },
         ],
@@ -692,20 +716,17 @@ export function buildLocalWidget(
       traces: [
         {
           id: "t-bench-1",
-          label: "Loaded paired H200 BF16, T4 NF4 & hosted decision receipts",
-          detail: "Cohort SHA-256 d55c2d8c4354… (16 shared controls, 4 languages)",
+          label: c.benchTitle,
+          detail: c.benchSummary,
           sourcePath: "/evidence/decision-controls/native.json",
-          sha256: "d55c2d8c4354ecc0754ab220ec110d89afa021552e98ab09c70ee61bf46a3038",
-          durationMs: 8,
-          status: "verified",
+          status: "reference",
         },
         {
           id: "t-bench-2",
-          label: "Compared against official 8-PDF organizer scorer",
+          label: c.pdfBaseline,
           detail: "0.6144 extraction × 0.5000 decision = 0.3072 baseline product",
           sourcePath: "/evidence/organizer-pdf/score.json",
-          durationMs: 5,
-          status: "verified",
+          status: "reference",
         },
       ],
       descriptor: {
@@ -740,12 +761,10 @@ export function buildLocalWidget(
     traces: [
       {
         id: "t-manifest",
-        label: "Viewed organizer-preparation/manifest.json",
+        label: c.dataTitle,
         detail: "400 PDFs → 112 train issuer groups (322×2=644) · 21 validation groups (78)",
         sourcePath: "/evidence/organizer-preparation/manifest.json",
-        sha256: "442ee3c0157120e5aed4eb12248c22e1f65e7019bf594aaccca6beba969d94c7",
-        durationMs: 6,
-        status: "verified",
+        status: "reference",
       },
     ],
     descriptor: {

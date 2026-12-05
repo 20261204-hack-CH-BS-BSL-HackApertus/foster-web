@@ -8,6 +8,8 @@ import {
   groupPopoverEntries,
 } from "./catalog.ts";
 import { buildLocalWidget, resolveChatIntent } from "./gen-ui.ts";
+import standings from "../../../public/evidence/kaggle/submissions.json" with { type: "json" };
+import methods from "../../../public/evidence/kaggle/wave-provenance.json" with { type: "json" };
 
 const locales = ["en", "es", "de", "fr", "it"];
 
@@ -69,7 +71,7 @@ test("resolveChatIntent handles local GenUI commands, /clear, and augmented prom
   }
 });
 
-test("buildLocalWidget returns verified SHA-256 traces and metrics for every GenUI card", () => {
+test("each prepared widget returns its references without claiming timed tool execution", () => {
   const kinds = ["status", "waves", "formula", "cases", "benchmark", "dataset"];
   for (const locale of locales) {
     for (const kind of kinds) {
@@ -83,7 +85,30 @@ test("buildLocalWidget returns verified SHA-256 traces and metrics for every Gen
       assert.equal(built.descriptor.kind, kind);
       assert.ok(built.descriptor.metrics.length >= 3);
       assert.ok(built.traces.length >= 1);
+      for (const trace of built.traces) {
+        assert.equal(trace.status, "reference");
+        assert.equal(trace.durationMs, undefined);
+      }
       assert.ok(built.answer.length > 20);
     }
+  }
+});
+
+test("the wave chart separates all official and late receipts and shows each board’s actual best", () => {
+  for (const locale of locales) {
+    const { descriptor, traces } = buildLocalWidget("waves", locale, {
+      sessionId: "test", formulaId: "wave3-dual", voiceActive: false, turnCount: 0, contextChars: 0,
+    });
+    const scores = row => [row.ref, row.publicScore.toFixed(5), row.privateScore.toFixed(5)];
+    const expected = row => [String(row.ref), row.public_score, row.private_score];
+    assert.deepEqual(descriptor.waves.filter(row => row.official).map(scores), standings.submissions.map(expected));
+    assert.deepEqual(descriptor.waves.filter(row => !row.official).map(scores), methods.practice.map(expected));
+    assert.deepEqual(descriptor.metrics.map(metric => metric.value), ["0.85627", "0.81619", "0.90347", "0.86807"]);
+    assert.deepEqual(descriptor.metrics.map(metric => metric.sub), ["#59392959 · 8/8", "#59392959 · 8/8", "#59395282", "#59395282"]);
+    for (const entry of [...methods.on_time, ...methods.practice]) {
+      assert.equal(descriptor.waves.find(point => point.ref === String(entry.ref)).shaShort, entry.team_csv_sha256?.slice(0, 12));
+    }
+    assert.ok(traces.some(trace => trace.sourcePath === methods.archived_standings_url && trace.sha256 === methods.archived_standings_sha256));
+    assert.ok(descriptor.links.some(link => link.href === "/evidence/kaggle/wave-provenance.json"));
   }
 });

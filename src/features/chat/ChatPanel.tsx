@@ -28,6 +28,7 @@ type Turn = {
   question: string;
   formulaLabel: string;
   answer: string;
+  preparedOnly?: boolean;
   genUi?: GenUiDescriptor;
   localTraces: ToolTraceRow[];
   cards: Evidence[];
@@ -55,15 +56,15 @@ const workspaceUiCopy: Record<Locale, {
   formulaHeader: string;
   quickCommands: string;
   quickMentions: string;
-  verifiedTrace: string;
+  preparedSource: string;
   serverTrace: string;
 }> = {
   en: {
     eyebrow: "SOVEREIGN AI WORKSPACE · APERTUS v1.5",
     subtitle: "Inspect Kaggle waves, verify synthetic Swiss & EU invoices against Elsinore SQLite, or run instant /commands.",
     session: "Session",
-    voiceLive: "Live Audio · Nemotron-3",
-    voiceReady: "Voice & Diarization Ready",
+    voiceLive: "Voice active",
+    voiceReady: "Voice idle",
     newThread: "New thread",
     sampleBtn: "Insert audit prompt",
     slashBtn: "Slash commands (/)",
@@ -73,15 +74,15 @@ const workspaceUiCopy: Record<Locale, {
     formulaHeader: "ACTIVE FORMULA & MODEL",
     quickCommands: "Instant Generative UI Commands",
     quickMentions: "Ground with Sovereign Mentions",
-    verifiedTrace: "Verified provenance step",
+    preparedSource: "Prepared reference",
     serverTrace: "Keera / CSCS runtime trace",
   },
   es: {
     eyebrow: "ESPACIO IA SOBERANO · APERTUS v1.5",
     subtitle: "Inspecciona las olas de Kaggle, audita facturas sintéticas frente a Elsinore SQLite o ejecuta comandos / al instante.",
     session: "Sesión",
-    voiceLive: "Audio en vivo · Nemotron-3",
-    voiceReady: "Voz y diarización listas",
+    voiceLive: "Voz activa",
+    voiceReady: "Voz inactiva",
     newThread: "Nuevo hilo",
     sampleBtn: "Insertar consulta de auditoría",
     slashBtn: "Comandos (/)",
@@ -91,15 +92,15 @@ const workspaceUiCopy: Record<Locale, {
     formulaHeader: "FÓRMULA Y MODELO ACTIVOS",
     quickCommands: "Comandos con interfaz generativa",
     quickMentions: "Anclar con menciones verificadas",
-    verifiedTrace: "Paso de trazabilidad verificado",
+    preparedSource: "Referencia preparada",
     serverTrace: "Traza de ejecución Keera / CSCS",
   },
   de: {
     eyebrow: "SOUVERÄNER KI-ARBEITSBEREICH · APERTUS v1.5",
     subtitle: "Kaggle-Wellen prüfen, Rechnungen gegen Elsinore SQLite validieren oder direkte /-Befehle ausführen.",
     session: "Sitzung",
-    voiceLive: "Live-Audio · Nemotron-3",
-    voiceReady: "Sprache & Diarisierung bereit",
+    voiceLive: "Audio aktiv",
+    voiceReady: "Audio inaktiv",
     newThread: "Neuer Thread",
     sampleBtn: "Beispiel-Prüffrage einfügen",
     slashBtn: "Slash-Befehle (/)",
@@ -109,15 +110,15 @@ const workspaceUiCopy: Record<Locale, {
     formulaHeader: "AKTIVE FORMEL & MODELL",
     quickCommands: "Direkte Generative-UI-Befehle",
     quickMentions: "Mit Nachweisen verknüpfen",
-    verifiedTrace: "Verifizierter Prüfschritt",
+    preparedSource: "Vorbereiteter Nachweis",
     serverTrace: "Keera / CSCS Laufzeitprotokoll",
   },
   fr: {
     eyebrow: "ESPACE IA SOUVERAIN · APERTUS v1.5",
     subtitle: "Inspectez les vagues Kaggle, vérifiez les factures face à Elsinore SQLite ou lancez les commandes / instantanées.",
     session: "Session",
-    voiceLive: "Audio en direct · Nemotron-3",
-    voiceReady: "Voix & diarisation prêtes",
+    voiceLive: "Audio actif",
+    voiceReady: "Audio inactif",
     newThread: "Nouveau fil",
     sampleBtn: "Insérer une question d’audit",
     slashBtn: "Commandes (/)",
@@ -127,15 +128,15 @@ const workspaceUiCopy: Record<Locale, {
     formulaHeader: "FORMULE & MODÈLE ACTIFS",
     quickCommands: "Commandes Generative UI instantanées",
     quickMentions: "Ancrer sur les sources souveraines",
-    verifiedTrace: "Étape de provenance vérifiée",
+    preparedSource: "Référence préparée",
     serverTrace: "Trace d’exécution Keera / CSCS",
   },
   it: {
     eyebrow: "SPAZIO IA SOVRANO · APERTUS v1.5",
     subtitle: "Esamina le ondate Kaggle, verifica le fatture su Elsinore SQLite o esegui i comandi / istantanei.",
     session: "Sessione",
-    voiceLive: "Audio live · Nemotron-3",
-    voiceReady: "Voce e diarizzazione pronte",
+    voiceLive: "Audio attivo",
+    voiceReady: "Audio inattivo",
     newThread: "Nuova conversazione",
     sampleBtn: "Inserisci domanda di verifica",
     slashBtn: "Comandi (/)",
@@ -145,7 +146,7 @@ const workspaceUiCopy: Record<Locale, {
     formulaHeader: "FORMULA E MODELLO ATTIVI",
     quickCommands: "Comandi Generative UI istantanei",
     quickMentions: "Ancora alle fonti sovrane",
-    verifiedTrace: "Passaggio di provenienza verificato",
+    preparedSource: "Riferimento preparato",
     serverTrace: "Traccia di esecuzione Keera / CSCS",
   },
 };
@@ -193,10 +194,9 @@ function receive(turn: Turn, event: ChatEvent): Turn {
       return { ...turn, answer: turn.answer + event.text };
     case "error":
       if (event.code === "cancelled") return { ...turn, status: "stopped" };
-      if (turn.genUi) return { ...turn, status: "complete" };
       return { ...turn, status: "error", error: errorKey(event.code) };
     case "done":
-      return { ...turn, status: "complete" };
+      return turn.answer.trim() ? { ...turn, status: "complete" } : { ...turn, status: "error", error: "empty" };
   }
 }
 
@@ -322,6 +322,7 @@ export default function ChatPanel({ locale }: { locale: Locale }) {
         question: questionLabel,
         formulaLabel: activeProfile.shortLabel,
         answer: built.answer,
+        preparedOnly: true,
         genUi: built.descriptor,
         localTraces: built.traces,
         cards: [],
@@ -394,16 +395,12 @@ export default function ChatPanel({ locale }: { locale: Locale }) {
       if (active.current?.id === id) {
         update(id, (turn) => {
           if (turn.status !== "pending") return turn;
-          if (turn.genUi) return { ...turn, answer: turn.answer || attached?.answer || "", status: "complete" };
           return { ...turn, status: "error", error: "offline" };
         });
       }
     } catch (error) {
       if (!controller.signal.aborted && active.current?.id === id) {
-        update(id, (turn) => {
-          if (turn.genUi) return { ...turn, answer: turn.answer || attached?.answer || "", status: "complete" };
-          return { ...turn, status: "error", error: errorKey(error instanceof Error ? error.message : "") };
-        });
+        update(id, (turn) => ({ ...turn, status: "error", error: errorKey(error instanceof Error ? error.message : "") }));
       }
     } finally {
       if (active.current?.id === id) active.current = null;
@@ -605,10 +602,10 @@ export default function ChatPanel({ locale }: { locale: Locale }) {
                     {totalTraceCount > 0 && (
                       <div className={styles.traceStack}>
                         {turn.localTraces.map((step) => (
-                          <details key={step.id} className={styles.traceItem}>
+                          <details key={step.id} className={styles.traceItem} data-source="prepared">
                             <summary className={styles.traceSummary}>
                               <span className={styles.traceLabel}>{step.label}</span>
-                              <span className={styles.traceDuration}>{step.durationMs} ms</span>
+                              <span className={styles.traceDuration}>{uiText.preparedSource}</span>
                             </summary>
                             <div className={styles.traceBody}>
                               <p>{step.detail}</p>
@@ -645,24 +642,24 @@ export default function ChatPanel({ locale }: { locale: Locale }) {
                       </div>
                     )}
 
-                    {turn.genUi && <GenUiCard descriptor={turn.genUi} />}
+                    {turn.error && (
+                      <p className={styles.error} role="alert">
+                        {turn.answer && `${copy.partial}. `}
+                        {copy[turn.error]}{" "}
+                        {turn.error === "unauthorized" && <a href="/">{copy.relogin}</a>}
+                      </p>
+                    )}
+                    {turn.genUi && <GenUiCard descriptor={turn.genUi} preparedLabel={uiText.preparedSource} />}
 
                     {turn.cards.map((card) => (
                       <EvidenceCard key={card.id} evidence={card} locale={locale} />
                     ))}
 
-                    {turn.answer && <p className={styles.answer}>{turn.answer}</p>}
+                    {turn.answer && !turn.preparedOnly && <p className={styles.answer}>{turn.answer}</p>}
 
                     <output aria-live="polite">
                       {turn.status === "pending" && <p className={styles.indicator}>{copy.waiting}</p>}
                       {turn.status === "stopped" && <p className={styles.notice}>{copy.cancelled}</p>}
-                      {turn.error && (
-                        <p className={styles.error}>
-                          {turn.answer && `${copy.partial}. `}
-                          {copy[turn.error]}{" "}
-                          {turn.error === "unauthorized" && <a href="/">{copy.relogin}</a>}
-                        </p>
-                      )}
                     </output>
                   </div>
                 </article>

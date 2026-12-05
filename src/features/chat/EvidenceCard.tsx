@@ -1,6 +1,6 @@
 import { waveProvenanceUrl } from "../dashboard/kaggle-results";
 import styles from "./EvidenceCard.module.css";
-import { kaggleLinks, originalPublicScoreUrl, submissionsUrl, waveReceiptUrl } from "./kaggle-links";
+import { kaggleLinks, originalPublicScoreUrl, submissionsUrl } from "./kaggle-links";
 import { type Evidence, isEvidenceSource, type Locale } from "./protocol";
 
 export default function EvidenceCard({ evidence, locale }: { evidence: Evidence; locale: Locale }) {
@@ -23,14 +23,11 @@ export default function EvidenceCard({ evidence, locale }: { evidence: Evidence;
       <div className={styles.links}>
         {showKaggleHistory && (
           <>
-            <a href={waveReceiptUrl} rel="noopener noreferrer" target="_blank">
-              {kaggleLinks[locale].waves} <span aria-hidden="true">↗</span>
+            <a href={submissionsUrl} rel="noopener noreferrer" target="_blank">
+              {kaggleLinks[locale].history} <span aria-hidden="true">↗</span>
             </a>
             <a href={waveProvenanceUrl} rel="noopener noreferrer" target="_blank">
               {kaggleLinks[locale].methods} <span aria-hidden="true">↗</span>
-            </a>
-            <a href={submissionsUrl} rel="noopener noreferrer" target="_blank">
-              {kaggleLinks[locale].history} <span aria-hidden="true">↗</span>
             </a>
           </>
         )}
