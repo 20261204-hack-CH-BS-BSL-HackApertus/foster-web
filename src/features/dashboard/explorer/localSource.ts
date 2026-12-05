@@ -8,6 +8,16 @@ const SIGNATURES = {
   "image/jpeg": [0xff, 0xd8, 0xff],
 } satisfies Record<SourceType, number[]>;
 
+function matchesSignature(type: SourceType, bytes: Uint8Array) {
+  return SIGNATURES[type].every((byte, index) => bytes[index] === byte);
+}
+
+export function rasterType(bytes: Uint8Array) {
+  if (matchesSignature("image/png", bytes)) return "image/png";
+  if (matchesSignature("image/jpeg", bytes)) return "image/jpeg";
+  return null;
+}
+
 export function validateSource(id: string, name: string, size: number, signature: Uint8Array): SourceType {
   const dot = name.lastIndexOf(".");
   if (dot < 1 || !id || name.slice(0, dot) !== id) throw new Error("sourceName");
@@ -22,7 +32,7 @@ export function validateSource(id: string, name: string, size: number, signature
     default: throw new Error("sourceType");
   }
   const prefix = SIGNATURES[type];
-  if (size < prefix.length || !prefix.every((byte, i) => signature[i] === byte)) {
+  if (size < prefix.length || !matchesSignature(type, signature)) {
     throw new Error("sourceType");
   }
   return type;

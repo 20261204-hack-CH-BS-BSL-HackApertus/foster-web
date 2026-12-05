@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "invoiceId": "invoice",
+  "sourceSha256": "023bf5112cdd069ee7f3c6bae771ae303f6ddcf409f365ecf38b6c5cab90a819",
+  "pages": [
+    {
+      "page": 1,
+      "width": 512,
+      "height": 274,
+      "imageSha256": "023bf5112cdd069ee7f3c6bae771ae303f6ddcf409f365ecf38b6c5cab90a819",
+      "regions": [
+        {"path": "supplier", "rect": {"x": 172, "y": 96, "width": 91, "height": 22}},
+        {"path": "customer", "rect": {"x": 166, "y": 145, "width": 89, "height": 23}},
+        {"path": "reference", "rect": {"x": 172, "y": 43, "width": 84, "height": 27}},
+        {"path": "amount", "rect": {"x": 174, "y": 188, "width": 105, "height": 27}}
+      ]
+    }
+  ]
+}

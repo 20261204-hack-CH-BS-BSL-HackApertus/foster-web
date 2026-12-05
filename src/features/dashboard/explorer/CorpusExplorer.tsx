@@ -8,6 +8,7 @@ import { serializeReviewHistory } from "./reviewRestore";
 import { fingerprintSource } from "./sourceFingerprint";
 import { downloadFile, ReviewForm } from "./ReviewForm";
 import { SourcePreview } from "./SourcePreview";
+import { fieldLocationCopy } from "./fieldLocationCopy";
 import { initialReviews, reviewCsv, reviewJson } from "./reviews";
 import styles from "./CorpusExplorerStyles.module.css";
 
@@ -19,23 +20,6 @@ type DecisionFilter = "all" | Disposition;
 
 function decisionLabel(labels: Labels, disposition: Disposition) {
   return disposition ? labels[disposition] : labels.unassigned;
-}
-
-function Inspector({ row, labels, disposition }: { row: Invoice; labels: Labels; disposition: Disposition }) {
-  return (
-    <article className={styles.inspector}>
-      <h4>{row.id}</h4>
-      <p>{labels.decision} · {decisionLabel(labels, disposition)}</p>
-      {row.fields.length ? (
-        <table>
-          <thead><tr><th scope="col">{labels.fields}</th><th scope="col">{labels.value}</th></tr></thead>
-          <tbody>{row.fields.map(({ path, value }) => (
-            <tr key={path}><th scope="row"><code>{path}</code></th><td><bdi>{value}</bdi></td></tr>
-          ))}</tbody>
-        </table>
-      ) : <p>{labels.fields} · {labels.absent}</p>}
-    </article>
-  );
 }
 
 function InvoiceList({ rows, labels, locale, sourceSha256 }: {
@@ -102,8 +86,8 @@ function InvoiceList({ rows, labels, locale, sourceSha256 }: {
           </div>}
         </div>
         <div>
-          <Inspector row={current} labels={labels} disposition={review.edits.get(current.id) ?? current.disposition} />
-          <SourcePreview key={current.id} id={current.id} labels={labels} />
+          <SourcePreview key={current.id} row={current} labels={labels} locations={fieldLocationCopy[locale]}
+            decision={decisionLabel(labels, review.edits.get(current.id) ?? current.disposition)} />
           <ReviewForm key={current.id + ":" + (review.edits.get(current.id) ?? current.disposition)}
             row={current} labels={labels} state={review} setState={setReview} />
           <InvoiceReviewHistory history={review.history.filter((event) => event.id === current.id)} locale={locale} />
@@ -165,6 +149,7 @@ export default function CorpusExplorer({ locale }: { locale: Locale }) {
       <p className={styles.actions}>
         <a href="/examples/invoice-explorer/invoice.csv" download="invoice.csv">{labels.sampleCsv}</a>
         <a href="/examples/invoice-explorer/invoice.png" download="invoice.png">{labels.sampleImage}</a>
+        <a href="/examples/invoice-explorer/regions.json" download="regions.json">{fieldLocationCopy[locale].sample}</a>
       </p>
       {busy && <p role="status">{labels.busy}</p>}
       {error && <p role="alert">{labels[error.key]} {error.row && <b>#{error.row}</b>}</p>}

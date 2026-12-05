@@ -53,3 +53,7 @@ button.row { display: flex; justify-content: space-between; align-items: center;
 .sourceFile { min-width: 0; overflow-wrap: anywhere; }
 .sourceFile a { color: var(--accent); }
 .preview { display: block; max-width: 100%; max-height: 36rem; object-fit: contain; }
+.pageFrame { position: relative; width: fit-content; max-width: 100%; margin-block-start: var(--explorer-gap); }
+.pageFrame svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pageFrame rect { stroke: var(--accent); stroke-width: 3; fill: var(--glow); }
+.inspector button[aria-pressed="true"] { border-color: var(--accent); }
