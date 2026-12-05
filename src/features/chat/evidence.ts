@@ -51,7 +51,7 @@ export function lookupEvidence(topic: Evidence["kind"], locale: Locale, caseId?:
     throw new RangeError("Invalid evidence request.");
   }
   if (view === "preparation" && topic === "dataset") return studyEvidence(view, locale);
-  if ((view === "native" || view === "hosted" || view === "paired") && topic === "benchmark") return studyEvidence(view, locale);
+  if ((view === "native" || view === "hosted" || view === "paired" || view === "h200-paired" || view === "organizer-t4") && topic === "benchmark") return studyEvidence(view, locale);
   if (view === "pdf" || view === "grounding") {
     if (topic === "benchmark") return imageBenchmark(view, locale);
   }

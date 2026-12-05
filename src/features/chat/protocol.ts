@@ -29,6 +29,7 @@ const sources = new Set([
   '/evidence/598c1a8/dataset.json', '/evidence/598c1a8/text-cases.json',
   '/evidence/598c1a8/pdf-cases.json', '/evidence/598c1a8/grounding.json',
   '/evidence/decision-controls/hosted.json', '/evidence/decision-controls/native.json',
+  '/evidence/decision-controls/organizer-t4.json',
   '/evidence/organizer-preparation/manifest.json',
 ]);
 export function isEvidenceSource(value: unknown): value is string {

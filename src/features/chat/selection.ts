@@ -9,9 +9,15 @@ function select(question: string): Selection | undefined {
   const text = question.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
   const caseId = evidenceCases.find(id => text.includes(id)) ?? Object.entries(caseNumbers).find(([number]) => text.includes(number))?.[1];
   if (caseId) return {topic:'case',caseId};
+  const t4 = /\b(?:t[ -]?4|tesla t four|tesla te cuatro|tesla t vier|tesla te quatre|tesla ti quattro|nf[ -]?4)\b/.test(text);
+  const h200 = /\b(?:h[ -]?200|bf[ -]?16)\b/.test(text);
+  const hosted = /gemini|\bcarbon\b|\bdecision[ -]?1\b/.test(text);
+  if ((t4 && (h200 || hosted)) || /\b(?:six[ -]runs?|seis ejecuciones|sechs laufe|six essais|sei esecuzioni)\b/.test(text)) return {topic:'benchmark',view:'paired'};
+  if (t4) return {topic:'benchmark',view:'organizer-t4'};
   if (/grounding|locali[sz]|lokalisier|recuadro|bounding box|\biou\b|\bp95\b.*\bpng\b/.test(text)) return {topic:'benchmark',view:'grounding'};
   if (/\bpdfs?\b|\bocr\b|falso (?:bloqueo|positivo)|false hold/.test(text)) return {topic:'benchmark',view:'pdf'};
-  if (/gemini|\bcarbon\b|\bdecision[ -]?1\b/.test(text)) {
+  if (hosted && h200) return {topic:'benchmark',view:'h200-paired'};
+  if (hosted) {
     return {topic:'benchmark',view:/apertus|foster[ -]?one|\bh200\b|\bbf16\b/.test(text) ? 'paired' : 'hosted'};
   }
   if (/foster[ -]?one|\bh200\b|\bbf16\b|rank.one/.test(text)) return {topic:'benchmark',view:'native'};

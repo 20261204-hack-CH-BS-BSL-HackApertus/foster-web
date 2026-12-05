@@ -1,4 +1,4 @@
-import type { Locale } from "./protocol";
+import type { Evidence, Locale } from "./protocol";
 
 const en = {
   dataset: "Artificialy invoice dataset",
@@ -137,3 +137,28 @@ export const imageEvidenceCopy = {
     groundingNote: "Il team ha generato i PNG in quattro lingue. I tempi si riferiscono a una pagina alla volta ed escludono il transito di rete e l’avvio del cloud.",
   },
 } satisfies Record<Locale, Record<string, string>>;
+
+type T4Receipt = typeof import("../../../public/evidence/decision-controls/organizer-t4.json");
+const t4Copy = {
+  en: ["Team text controls", "Organizer holdout", "Correct", "Correct holds", "Correct pays", "The T4 adapter was fitted on 64 organizer examples from 48 issuer groups. Both evaluations used structured evidence. The organizer holdout contains 32 labeled invoices from 14 other issuer groups and measures payment decisions."],
+  es: ["Controles de texto del equipo", "Validación del organizador", "Aciertos", "Retenciones correctas", "Pagos correctos", "El adaptador T4 se ajustó con 64 ejemplos del organizador de 48 grupos de emisores. Ambas evaluaciones usaron datos estructurados. La validación del organizador mide decisiones de pago sobre 32 facturas etiquetadas de otros 14 grupos."],
+  de: ["Textkontrollen des Teams", "Prüfdaten des Veranstalters", "Korrekt", "Richtig zurückgehalten", "Richtig gezahlt", "Der T4-Adapter wurde an 64 Veranstalterbeispielen aus 48 Ausstellergruppen angepasst. Beide Auswertungen nutzten strukturierte Angaben. Die Prüfdaten des Veranstalters messen Zahlungsentscheidungen auf 32 beschrifteten Rechnungen aus 14 weiteren Gruppen."],
+  fr: ["Contrôles textuels de l’équipe", "Validation de l’organisateur", "Décisions correctes", "Retenues correctes", "Paiements corrects", "L’adaptateur T4 a été ajusté sur 64 exemples de l’organisateur provenant de 48 groupes d’émetteurs. Les deux évaluations utilisent des données structurées. La validation mesure les décisions sur 32 factures annotées provenant de 14 autres groupes."],
+  it: ["Controlli testuali del team", "Verifica dell’organizzatore", "Decisioni corrette", "Sospensioni corrette", "Pagamenti corretti", "L’adattatore T4 è stato addestrato su 64 esempi dell’organizzatore provenienti da 48 gruppi di emittenti. Entrambe le valutazioni usano dati strutturati. La verifica misura le decisioni su 32 fatture etichettate di altri 14 gruppi."],
+} as const;
+
+export function organizerT4Card(locale: Locale, run: T4Receipt): Evidence {
+  const [synthetic, official, correct, holds, pays, note] = t4Copy[locale];
+  return {
+    id: "organizer-t4", kind: "benchmark", title: `Apertus → Foster-One · ${run.model.device} · ${run.model.quantization}`,
+    rows: ([[synthetic, run.synthetic_controls], [official, run.organizer_holdout]] as const).flatMap(([title, cohort]) => {
+      const { base, foster_one: fitted } = cohort;
+      return [
+        { label: `${title} · ${correct}`, value: `${base.correct}/${base.cases} → ${fitted.correct}/${fitted.cases}` },
+        { label: `${title} · ${holds}`, value: `${base.by_class.hold.correct}/${base.by_class.hold.count} → ${fitted.by_class.hold.correct}/${fitted.by_class.hold.count}` },
+        { label: `${title} · ${pays}`, value: `${base.by_class.pay.correct}/${base.by_class.pay.count} → ${fitted.by_class.pay.correct}/${fitted.by_class.pay.count}` },
+      ];
+    }),
+    note, source: { title: evidenceCopy[locale].source, url: "/evidence/decision-controls/organizer-t4.json" },
+  };
+}
