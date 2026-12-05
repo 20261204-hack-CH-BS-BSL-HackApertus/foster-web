@@ -258,4 +258,27 @@ export const experiments: Experiment[] = [
     },
     source: "/evidence/native-70b/assessment.json",
   },
+  {
+    id: "native-70b-historical24",
+    kind: "document",
+    title: {
+      en: "70B payment decisions · 24 previously reviewed invoices",
+      es: "Decisiones de pago de 70B · 24 facturas ya revisadas",
+      de: "Zahlungsentscheide mit 70B · 24 bereits geprüfte Rechnungen",
+      fr: "Décisions de paiement de 70B · 24 factures déjà examinées",
+      it: "Decisioni di pagamento di 70B · 24 fatture già esaminate",
+    },
+    detail: {
+      en: "In this retrospective replay, 70B falsely approved 19 of 21 invoices that required a hold. Holding every payment had produced zero false approvals. With the same extracted fields, 70B recovered all three payable invoices, but correct decisions fell from 21/24 to 5/24. The replay generated no new Kaggle score or live payment.",
+      es: "En esta evaluación retrospectiva, 70B aprobó por error 19 de las 21 facturas que debían retenerse. Retener todos los pagos había evitado las aprobaciones erróneas. Con los mismos campos extraídos, 70B recuperó las tres facturas pagaderas, pero las decisiones correctas bajaron de 21/24 a 5/24. No se obtuvo una nueva puntuación de Kaggle ni se efectuaron pagos.",
+      de: "Bei dieser rückblickenden Auswertung gab 70B 19 von 21 Zahlungen mit Sperrgrund fälschlich frei. Bei durchgehender Rückstellung hatte es keine Fehlfreigaben gegeben. Mit denselben extrahierten Feldern gab 70B alle drei fälligen Zahlungen korrekt frei, doch die Zahl richtiger Entscheide sank von 21/24 auf 5/24. Es gab keine neue Kaggle-Wertung und keine tatsächlichen Zahlungen.",
+      fr: "Lors de cette évaluation rétrospective, 70B a autorisé à tort 19 des 21 paiements à suspendre. Le blocage systématique n’avait entraîné aucune autorisation erronée. Avec les mêmes champs extraits, 70B a autorisé les trois paiements dus, mais le nombre de décisions correctes est passé de 21/24 à 5/24. Cet essai n’a produit aucun nouveau score Kaggle ni paiement réel.",
+      it: "In questa valutazione retrospettiva, 70B ha approvato per errore 19 dei 21 pagamenti da bloccare. Il blocco di tutti i pagamenti non aveva prodotto approvazioni errate. Con gli stessi campi estratti, 70B ha approvato tutti e tre i pagamenti dovuti, ma le decisioni corrette sono scese da 21/24 a 5/24. La prova non ha generato un nuovo punteggio Kaggle o pagamenti reali.",
+    },
+    result: {
+      en: "19/21 false approvals", es: "19/21 aprobaciones erróneas", de: "19/21 Fehlfreigaben",
+      fr: "19/21 autorisations erronées", it: "19/21 approvazioni errate",
+    },
+    source: "/evidence/native-70b/historical24.json",
+  },
 ];

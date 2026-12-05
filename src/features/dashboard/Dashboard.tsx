@@ -21,6 +21,7 @@ const sectors: Filter[] = ["all", ...new Set(experiments.map((experiment) => exp
 const experimentDetails = new Map([
   ["supplier-extraction-holdout", lazy(() => import("./SupplierHoldoutDetails"))],
   ["native-70b-decisions", lazy(() => import("./Native70bDetails"))],
+  ["native-70b-historical24", lazy(() => import("./Historical70bDetails"))],
 ]);
 
 function Dataset({ locale }: { locale: Locale }) {

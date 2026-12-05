@@ -1,0 +1,73 @@
+{
+  "scope": "retrospective-native-70b-historical24",
+  "description": "Historical decision replay on 24 previously examined labeled organizer training invoices from 24 suppliers. Both methods used identical extracted fields. The competition-score criterion concerns reconsideration for submission.",
+  "invoice_count": 24,
+  "supplier_count": 24,
+  "expected": {
+    "pay": 3,
+    "hold": 21
+  },
+  "methods": {
+    "all_hold": {
+      "weighted_extraction": 0.7493589743589744,
+      "balanced_decision_accuracy": 0.5,
+      "product": 0.3746794871794872,
+      "correct": {
+        "pay": 0,
+        "hold": 21
+      },
+      "false_approvals": 0,
+      "false_holds": 3,
+      "total_correct": 21,
+      "class_recall": {
+        "pay": 0.0,
+        "hold": 1.0
+      }
+    },
+    "native_70b": {
+      "weighted_extraction": 0.7493589743589744,
+      "balanced_decision_accuracy": 0.5476190476190477,
+      "product": 0.4103632478632479,
+      "correct": {
+        "pay": 3,
+        "hold": 2
+      },
+      "false_approvals": 19,
+      "false_holds": 0,
+      "total_correct": 5,
+      "class_recall": {
+        "pay": 1.0,
+        "hold": 0.09523809523809523
+      }
+    }
+  },
+  "ledger_veto": {
+    "decisions_changed": 0,
+    "false_approvals_prevented": 0,
+    "correct_approvals_withheld": 0,
+    "product": 0.4103632478632479
+  },
+  "criteria": {
+    "operational_pass": false,
+    "competition_score_only_pass": true,
+    "minimum_product_gain": 0.025,
+    "product_gain": 0.035683760683760724,
+    "change_in_total_correct": -16,
+    "supplier_folds": 24,
+    "positive_supplier_folds": 24,
+    "minimum_supplier_balanced_accuracy_gain": 0.025,
+    "maximum_supplier_balanced_accuracy_gain": 0.05
+  },
+  "new_kaggle_score": false,
+  "changed_live_payment_policy": false,
+  "provenance": {
+    "repository": "20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph",
+    "commit": "32fc74fd2a259139319fea071402f308fdf34327b49456807d1ddcf29b86f088",
+    "path": "deepsearch/benchmark/size70-decisions/historical24-proof.json",
+    "sha256": "8ce47ad7aa9e898ccf97160b4f03ffc3e6a94b6b4198f54561ba948630ed8fc2",
+    "scorer": "HackApertus/basel-artificialy@78fedf6778571e2060b3d35bcb26f5ce3eb8d0e4",
+    "scoring_completed_utc": "2026-12-05T09:44:19+00:00",
+    "official_score_sha256": "57958b6857d98cdfd7df52074707f8239205347e39322ea6e688d7f95e1d2919",
+    "verified_score_sha256": "ced832aeec7afbacb7273a51a48c1220a81003846d2ffdf04ad15397520e9af1"
+  }
+}
