@@ -82,6 +82,7 @@ export function FineTuningPanel({ locale, onClose }: FineTuningPanelProps) {
           {FINE_TUNING_TECHNIQUES.map((tech) => (
             <li
               key={tech.id}
+              data-technique-id={tech.id}
               className={styles.techniqueCard}
               data-status={tech.fosterStatus}
             >

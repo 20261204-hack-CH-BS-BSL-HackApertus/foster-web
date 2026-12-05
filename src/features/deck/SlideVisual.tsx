@@ -1,4 +1,5 @@
 import standings from "../../../public/evidence/kaggle/submissions.json" with { type: "json" };
+import provenance from "../../../public/evidence/kaggle/wave-provenance.json" with { type: "json" };
 import type { DeckVisuals } from "./content";
 import styles from "./deck.module.css";
 
@@ -8,7 +9,7 @@ type SlideVisualProps = {
 };
 
 const KAGGLE_TRAJECTORY = standings.submissions.map((entry, index) => ({
-  x: 86 + 98 * index,
+  x: 88 + 76 * index,
   ref: entry.ref,
   time: entry.submitted_utc.split("T")[1],
   pub: Number(entry.public_score),
@@ -17,8 +18,12 @@ const KAGGLE_TRAJECTORY = standings.submissions.map((entry, index) => ({
   privText: entry.private_score,
 }));
 
+const PRACTICE_PEAK = provenance.practice.reduce(
+  (best, entry) => (Number(entry.public_score) > Number(best.public_score) ? entry : best),
+);
+
 function scoreToY(score: number): number {
-  return Number((302 - ((score - 0.25) / 0.67) * 236).toFixed(1));
+  return Number((302 - ((score - 0.25) / 0.78) * 232).toFixed(1));
 }
 
 export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
@@ -362,7 +367,12 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
   const v = visuals.slide5;
   const pubPoints = KAGGLE_TRAJECTORY.map((pt) => `${pt.x},${scoreToY(pt.pub)}`).join(" ");
   const privPoints = KAGGLE_TRAJECTORY.map((pt) => `${pt.x},${scoreToY(pt.priv)}`).join(" ");
-  const gridTicks = [0.3, 0.45, 0.6, 0.75, 0.9];
+  const gridTicks = [0.3, 0.5, 0.7, 0.85, 1.0];
+  const peakX = 486;
+  const peakPubY = scoreToY(Number(PRACTICE_PEAK.public_score));
+  const peakPrivY = scoreToY(Number(PRACTICE_PEAK.private_score));
+  const peakTime = PRACTICE_PEAK.accepted_utc.split("T")[1];
+  const baseBarY = 306;
 
   return (
     <figure className={styles.visualCard}>
@@ -375,16 +385,17 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
         <rect x="12" y="12" width="536" height="362" rx="10" fill="var(--raised)" stroke="var(--border)" />
 
         {/* Legend */}
-        <line x1="28" y1="36" x2="54" y2="36" stroke="var(--accent)" strokeWidth="2.5" />
-        <circle cx="41" cy="36" r="4" fill="var(--accent)" />
-        <text x="62" y="40" fill="var(--text)" fontSize="11" fontWeight="650">{v.publicLegend} ({standings.public_leaderboard.score})</text>
+        <line x1="28" y1="36" x2="50" y2="36" stroke="var(--accent)" strokeWidth="2.5" />
+        <circle cx="39" cy="36" r="4" fill="var(--accent)" />
+        <text x="56" y="40" fill="var(--text)" fontSize="10.5" fontWeight="650">{v.publicLegend} ({standings.public_leaderboard.score} · {PRACTICE_PEAK.public_score}*)</text>
 
-        <line x1="234" y1="36" x2="260" y2="36" stroke="var(--warm)" strokeWidth="2" strokeDasharray="5 3" />
-        <circle cx="247" cy="36" r="3.5" fill="var(--warm)" />
-        <text x="268" y="40" fill="var(--text)" fontSize="11" fontWeight="650">{v.privateLegend} ({standings.private_leaderboard.score})</text>
+        <line x1="292" y1="36" x2="314" y2="36" stroke="var(--warm)" strokeWidth="2" strokeDasharray="5 3" />
+        <circle cx="303" cy="36" r="3.5" fill="var(--warm)" />
+        <text x="320" y="40" fill="var(--text)" fontSize="10.5" fontWeight="650">{v.privateLegend} ({standings.private_leaderboard.score} · {PRACTICE_PEAK.private_score}*)</text>
 
         {/* Plot Canvas */}
         <rect x="62" y="56" width="468" height="254" rx="6" fill="var(--surface)" stroke="var(--soft-border)" />
+        <rect x="434" y="58" width="94" height="250" rx="4" fill="var(--raised)" opacity="0.55" />
 
         {/* Horizontal Y-axis gridlines */}
         {gridTicks.map((tick) => {
@@ -399,9 +410,70 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           );
         })}
 
+        {/* Progression Bars for 5 Official Entries */}
+        {KAGGLE_TRAJECTORY.map((pt, idx) => {
+          const yPub = scoreToY(pt.pub);
+          const yPriv = scoreToY(pt.priv);
+          const isFinal = idx === KAGGLE_TRAJECTORY.length - 1;
+          return (
+            <g key={`bar-${pt.ref}`}>
+              <rect
+                x={pt.x - 13}
+                y={yPub}
+                width="12"
+                height={Math.max(4, baseBarY - yPub)}
+                rx="3"
+                fill="var(--accent)"
+                opacity={isFinal ? "0.42" : "0.22"}
+              />
+              <rect
+                x={pt.x + 1}
+                y={yPriv}
+                width="12"
+                height={Math.max(4, baseBarY - yPriv)}
+                rx="3"
+                fill="var(--warm)"
+                opacity={isFinal ? "0.42" : "0.22"}
+              />
+            </g>
+          );
+        })}
+
         {/* Official 13:30:00Z Deadline vertical line */}
-        <line x1="514" y1="62" x2="514" y2="306" stroke="var(--border)" strokeWidth="1.4" strokeDasharray="4 3" />
-        <text x="508" y="76" fill="var(--muted)" fontSize="9.5" fontWeight="650" textAnchor="end">{v.deadlineLabel}</text>
+        <line x1="434" y1="60" x2="434" y2="308" stroke="var(--border)" strokeWidth="1.5" strokeDasharray="4 3" />
+        <text x="428" y="73" fill="var(--muted)" fontSize="9" fontWeight="650" textAnchor="end">{v.deadlineLabel}</text>
+
+        {/* Connector & Progression Bars for Post-Deadline Wave 13 Master Peak */}
+        <line
+          x1={KAGGLE_TRAJECTORY[KAGGLE_TRAJECTORY.length - 1].x}
+          y1={scoreToY(KAGGLE_TRAJECTORY[KAGGLE_TRAJECTORY.length - 1].pub)}
+          x2={peakX}
+          y2={peakPubY}
+          stroke="var(--accent)"
+          strokeWidth="1.8"
+          strokeDasharray="3 3"
+          opacity="0.7"
+        />
+        <g data-practice-peak-ref={PRACTICE_PEAK.ref}>
+          <rect x={peakX - 15} y={peakPubY} width="14" height={Math.max(4, baseBarY - peakPubY)} rx="3" fill="var(--accent)" opacity="0.82" />
+          <rect x={peakX + 1} y={peakPrivY} width="14" height={Math.max(4, baseBarY - peakPrivY)} rx="3" fill="var(--warm)" opacity="0.78" />
+          <circle cx={peakX - 8} cy={peakPubY} r="4.5" fill="var(--accent)" />
+          <circle cx={peakX + 8} cy={peakPrivY} r="4" fill="var(--warm)" />
+          <rect x={peakX - 38} y={peakPubY - 16} width="76" height="15" rx="7.5" fill="var(--accent)" />
+          <text x={peakX} y={peakPubY - 5.5} fill="var(--on-accent)" fontSize="9.5" fontWeight="750" textAnchor="middle" className={styles.tabularNums}>
+            {PRACTICE_PEAK.public_score}
+          </text>
+          <rect x={peakX - 38} y={peakPrivY + 9} width="76" height="15" rx="7.5" fill="var(--surface)" stroke="var(--warm)" strokeWidth="1.2" />
+          <text x={peakX} y={peakPrivY + 19.5} fill="var(--warm)" fontSize="9.5" fontWeight="750" textAnchor="middle" className={styles.tabularNums}>
+            {PRACTICE_PEAK.private_score}
+          </text>
+          <text x={peakX} y="326" fill="var(--warm)" fontSize="10" fontWeight="750" textAnchor="middle">
+            Wave 13*
+          </text>
+          <text x={peakX} y="340" fill="var(--muted)" fontSize="8.5" textAnchor="middle" className={styles.tabularNums}>
+            {peakTime}
+          </text>
+        </g>
 
         {/* Private Leaderboard dashed line */}
         <polyline fill="none" stroke="var(--warm)" strokeWidth="2.1" strokeDasharray="6 4" points={privPoints} />
@@ -419,15 +491,15 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
               <title>{`#${pt.ref} · ${pt.time} · ${v.publicLegend} ${pt.pubText} · ${v.privateLegend} ${pt.privText}`}</title>
               <circle cx={pt.x} cy={yPriv} r={isFinal ? 5 : 3.5} fill="var(--warm)" />
               <circle cx={pt.x} cy={yPub} r={isFinal ? 6 : 4.2} fill="var(--accent)" />
-              {isFinal && <circle cx={pt.x} cy={yPub} r="10" fill="none" stroke="var(--accent)" strokeWidth="1.5" />}
+              {isFinal && <circle cx={pt.x} cy={yPub} r="9.5" fill="none" stroke="var(--accent)" strokeWidth="1.5" />}
 
               {/* Public score label */}
               {idx < 3 && (
                 <text
                   x={pt.x}
-                  y={yPub - 11}
+                  y={yPub - 10}
                   fill="var(--text)"
-                  fontSize="10.5"
+                  fontSize="10"
                   fontWeight="650"
                   textAnchor="middle"
                   className={styles.tabularNums}
@@ -437,32 +509,32 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
               )}
               {idx === 3 && (
                 <>
-                  <text x={pt.x - 6} y={yPriv - 10} fill="var(--warm)" fontSize="10" fontWeight="650" textAnchor="middle" className={styles.tabularNums}>
+                  <text x={pt.x - 4} y={yPriv - 10} fill="var(--warm)" fontSize="9.5" fontWeight="650" textAnchor="middle" className={styles.tabularNums}>
                     {pt.privText}
                   </text>
-                  <text x={pt.x + 8} y={yPub + 18} fill="var(--accent)" fontSize="10.5" fontWeight="700" textAnchor="start" className={styles.tabularNums}>
+                  <text x={pt.x} y={yPub + 16} fill="var(--accent)" fontSize="10" fontWeight="700" textAnchor="middle" className={styles.tabularNums}>
                     {pt.pubText}
                   </text>
                 </>
               )}
               {isFinal && (
                 <>
-                  <rect x={pt.x - 74} y={yPub - 24} width="64" height="20" rx="10" fill="var(--accent)" />
-                  <text x={pt.x - 42} y={yPub - 10} fill="var(--on-accent)" fontSize="10.5" fontWeight="750" textAnchor="middle" className={styles.tabularNums}>
+                  <rect x={pt.x - 62} y={yPub - 23} width="58" height="18" rx="9" fill="var(--accent)" />
+                  <text x={pt.x - 33} y={yPub - 10.5} fill="var(--on-accent)" fontSize="10" fontWeight="750" textAnchor="middle" className={styles.tabularNums}>
                     {pt.pubText}
                   </text>
-                  <rect x={pt.x - 74} y={yPriv + 5} width="64" height="20" rx="10" fill="var(--raised)" stroke="var(--warm)" strokeWidth="1.3" />
-                  <text x={pt.x - 42} y={yPriv + 19} fill="var(--warm)" fontSize="10.5" fontWeight="750" textAnchor="middle" className={styles.tabularNums}>
+                  <rect x={pt.x - 62} y={yPriv + 5} width="58" height="18" rx="9" fill="var(--raised)" stroke="var(--warm)" strokeWidth="1.3" />
+                  <text x={pt.x - 33} y={yPriv + 17.5} fill="var(--warm)" fontSize="10" fontWeight="750" textAnchor="middle" className={styles.tabularNums}>
                     {pt.privText}
                   </text>
                 </>
               )}
 
               {/* X-axis step labels */}
-              <text x={pt.x} y="326" fill="var(--text)" fontSize="10.5" fontWeight={isFinal ? "700" : "600"} textAnchor="middle">
+              <text x={pt.x} y="326" fill="var(--text)" fontSize="10" fontWeight={isFinal ? "700" : "600"} textAnchor="middle">
                 {v.stepLabels[idx]}
               </text>
-              <text x={pt.x} y="340" fill="var(--muted)" fontSize="9" textAnchor="middle" className={styles.tabularNums}>
+              <text x={pt.x} y="340" fill="var(--muted)" fontSize="8.5" textAnchor="middle" className={styles.tabularNums}>
                 {pt.time}
               </text>
             </g>
@@ -470,7 +542,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
         })}
 
         {/* Provenance footer strip */}
-        <text x="280" y="362" fill="var(--muted)" fontSize="9.5" textAnchor="middle" className={styles.tabularNums}>
+        <text x="280" y="362" fill="var(--muted)" fontSize="9.2" textAnchor="middle" className={styles.tabularNums}>
           {v.rankedEntry}
         </text>
       </svg>

@@ -42,6 +42,9 @@ test("the server renders a complete SVG tooltip for each official submission", a
     const { publicLegend, privateLegend } = englishDeck.visuals.slide5;
     assert.deepEqual(titles, kaggleResults.submissions.map(entry =>
       `#${entry.ref} · ${entry.submitted_utc.split("T")[1]} · ${publicLegend} ${entry.public_score} · ${privateLegend} ${entry.private_score}`));
+    assert.ok(svg.includes('data-practice-peak-ref="59400031"'));
+    assert.ok(svg.includes("0.99900"));
+    assert.ok(svg.includes("0.99676"));
   } finally {
     loader.deregister();
   }
@@ -70,6 +73,12 @@ test("pitch evidence preserves the archived five-entry score history and exact c
   const archivedDigest = createHash("sha256").update(archivedBytes).digest("hex");
   assert.equal(archivedDigest, "4634b6ff98b8399187a2bbce27d32bdf66f41733ddc0fb5e2a0f4d957b323d9f");
   assert.equal(waveProvenance.archived_standings_sha256, archivedDigest);
+  const receipt = JSON.parse(readFileSync(path.join(dir, "../../../public/evidence/kaggle/wave-receipt.json"), "utf8"));
+  const provenanceBytes = readFileSync(path.join(dir, "../../../public/evidence/kaggle/wave-provenance.json"));
+  const provenanceDigest = createHash("sha256").update(provenanceBytes).digest("hex");
+  assert.equal(receipt.wave_provenance.sha256, provenanceDigest);
+  assert.equal(receipt.wave_provenance.observed_utc, waveProvenance.observed_utc);
+  assert.equal(waveProvenance.practice.length, 12);
   assert.deepEqual(kaggleResults.submissions.map(entry => [entry.ref, entry.public_score, entry.private_score]), [
     [59378143, "0.32604", "0.32226"],
     [59392546, "0.35982", "0.35618"],
@@ -226,7 +235,7 @@ test("fine-tuning matrix distinguishes measured adapter controls from reported p
   assert.deepEqual(practice.map(tech => tech.id), ["lora"]);
   assert.equal(FINE_TUNING_TECHNIQUES.filter(tech => tech.fosterStatus === "reference").length, 13);
   assert.ok(practice[0].sources.includes("waves"));
-  const practiceRefs = [59393458, 59393653];
+  const practiceRefs = [59393458, 59396973, 59400031];
   const expected = practiceRefs.flatMap(ref => {
     const row = waveProvenance.practice.find(entry => entry.ref === ref);
     return [row.public_score, row.private_score, `#${ref}`];

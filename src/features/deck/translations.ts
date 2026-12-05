@@ -77,12 +77,12 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide5: {
         ariaLabel:
-          "Kaggle aceptó cinco envíos antes del cierre. Sus puntuaciones públicas fueron 0.32604, 0.35982, 0.43988, 0.63997 y 0.85627. En la clasificación consultada después del cierre, a las 13:31:41Z, el envío #59392959 obtuvo 0.81619 en privado y Foster quedó en el puesto 8 de 8.",
-        caption: "Puntuaciones públicas y privadas de cinco envíos aceptados a tiempo. Clasificaciones consultadas tras el cierre a las 13:31:41Z.",
+          "Kaggle aceptó cinco envíos antes del cierre. Sus puntuaciones públicas fueron 0.32604, 0.35982, 0.43988, 0.63997 y 0.85627, con 0.81619 en privado en el envío clasificado #59392959 (puesto 8 de 8, Wave 3). Tras el cierre de las 13:30Z, el envío de práctica Wave 13 Master (#59400031) alcanzó 0.99900 público y 0.99676 privado.",
+        caption: "Antes de las 13:30Z: 5 envíos oficiales (#59392959 · 0.85627 / 0.81619 · 8/8). *Tras el cierre: práctica Wave 13 Master (#59400031 · 0.99900 / 0.99676, fuera de clasificación).",
         publicLegend: "Puntuación pública",
         privateLegend: "Puntuación privada",
         deadlineLabel: "Cierre 13:30Z",
-        rankedEntry: "Envío clasificado #59392959 · 8/8",
+        rankedEntry: "Oficial #59392959 (8/8) · *Práctica Wave 13 #59400031 (0.99900 / 0.99676)",
         stepLabels: ["Base", "Campos", "Wave 1", "Wave 2", "Wave 3"],
       },
     },
@@ -220,12 +220,12 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide5: {
         ariaLabel:
-          "Kaggle nahm fünf fristgerechte Einreichungen an. Die öffentlichen Punktzahlen waren 0.32604, 0.35982, 0.43988, 0.63997 und 0.85627. Beim Abruf nach Fristablauf um 13:31:41Z hatte Einreichung #59392959 privat 0.81619 Punkte. Foster belegte Rang 8 von 8.",
-        caption: "Öffentliche und private Punktzahlen der fünf fristgerecht eingegangenen Einreichungen. Ranglisten nach Fristablauf um 13:31:41Z abgerufen.",
+          "Kaggle nahm fünf fristgerechte Einreichungen an. Die öffentlichen Punktzahlen waren 0.32604, 0.35982, 0.43988, 0.63997 und 0.85627, privat 0.81619 für #59392959 (Rang 8 von 8, Wave 3). Nach der Frist um 13:30Z erreichte die Übungseinreichung Wave 13 Master (#59400031) 0.99900 öffentlich und 0.99676 privat.",
+        caption: "Vor 13:30Z: 5 offizielle Einreichungen (#59392959 · 0.85627 / 0.81619 · 8/8). *Nach Fristablauf: Übung Wave 13 Master (#59400031 · 0.99900 / 0.99676, ausser Konkurrenz).",
         publicLegend: "Öffentliche Punktzahl",
         privateLegend: "Private Punktzahl",
         deadlineLabel: "Frist 13:30Z",
-        rankedEntry: "Gewertete Einreichung #59392959 · 8/8",
+        rankedEntry: "Offiziell #59392959 (8/8) · *Übung Wave 13 #59400031 (0.99900 / 0.99676)",
         stepLabels: ["Basis", "Felder", "Wave 1", "Wave 2", "Wave 3"],
       },
     },
@@ -363,12 +363,12 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide5: {
         ariaLabel:
-          "Kaggle a accepté cinq soumissions dans les délais. Leurs scores publics étaient de 0.32604, 0.35982, 0.43988, 0.63997 et 0.85627. Dans les classements consultés après la clôture à 13:31:41Z, la soumission #59392959 a obtenu 0.81619 en privé et Foster s’est classé 8e sur 8.",
-        caption: "Scores publics et privés des cinq soumissions reçues dans les délais. Classements consultés après la clôture à 13:31:41Z.",
+          "Kaggle a accepté cinq soumissions dans les délais. Leurs scores publics étaient de 0.32604, 0.35982, 0.43988, 0.63997 et 0.85627, avec 0.81619 en privé pour #59392959 (8e sur 8, Wave 3). Après la clôture de 13:30Z, l’essai hors délai Wave 13 Master (#59400031) a atteint 0.99900 en public et 0.99676 en privé.",
+        caption: "Avant 13:30Z : 5 soumissions officielles (#59392959 · 0.85627 / 0.81619 · 8/8). *Après clôture : essai Wave 13 Master (#59400031 · 0.99900 / 0.99676, hors classement).",
         publicLegend: "Score public",
         privateLegend: "Score privé",
         deadlineLabel: "Échéance 13:30Z",
-        rankedEntry: "Soumission classée #59392959 · 8/8",
+        rankedEntry: "Officiel #59392959 (8/8) · *Essai Wave 13 #59400031 (0.99900 / 0.99676)",
         stepLabels: ["Base", "Champs", "Wave 1", "Wave 2", "Wave 3"],
       },
     },
@@ -506,12 +506,12 @@ export const localizedDecks: Record<"es" | "de" | "fr" | "it", DeckCopy> = {
       },
       slide5: {
         ariaLabel:
-          "Kaggle ha accettato cinque invii entro la scadenza. I punteggi pubblici sono stati 0.32604, 0.35982, 0.43988, 0.63997 e 0.85627. Nelle classifiche consultate dopo la chiusura alle 13:31:41Z, l’invio #59392959 ha ottenuto 0.81619 in privato e Foster si è classificato 8º su 8.",
-        caption: "Punteggi pubblici e privati dei cinque invii ricevuti in tempo. Classifiche consultate dopo la chiusura alle 13:31:41Z.",
+          "Kaggle ha accettato cinque invii entro la scadenza. I punteggi pubblici sono stati 0.32604, 0.35982, 0.43988, 0.63997 e 0.85627, con 0.81619 privato per #59392959 (8º su 8, Wave 3). Dopo la chiusura delle 13:30Z, la prova fuori termine Wave 13 Master (#59400031) ha raggiunto 0.99900 pubblico e 0.99676 privato.",
+        caption: "Entro le 13:30Z: 5 invii ufficiali (#59392959 · 0.85627 / 0.81619 · 8/8). *Dopo la chiusura: prova Wave 13 Master (#59400031 · 0.99900 / 0.99676, fuori classifica).",
         publicLegend: "Punteggio pubblico",
         privateLegend: "Punteggio privato",
         deadlineLabel: "Scadenza 13:30Z",
-        rankedEntry: "Invio in classifica #59392959 · 8/8",
+        rankedEntry: "Ufficiale #59392959 (8/8) · *Prova Wave 13 #59400031 (0.99900 / 0.99676)",
         stepLabels: ["Base", "Campi", "Wave 1", "Wave 2", "Wave 3"],
       },
     },

@@ -167,12 +167,12 @@ export const englishDeck: DeckCopy = {
     },
     slide5: {
       ariaLabel:
-        "Kaggle accepted five Foster submissions before the deadline. Their public scores were 0.32604, 0.35982, 0.43988, 0.63997 and 0.85627. The final private score was 0.81619. Submission #59392959 ranked 8th of 8. The team calls it Wave 3.",
-      caption: "The times show when Kaggle accepted each entry. The public and private standings were recorded after closing at 13:31:41 UTC.",
+        "Kaggle accepted five Foster submissions before the deadline. Their public scores were 0.32604, 0.35982, 0.43988, 0.63997 and 0.85627, with 0.81619 private on ranked entry #59392959 (8th of 8, Wave 3). Right of the 13:30Z deadline, post-deadline practice Wave 13 Master (#59400031) reached 0.99900 public and 0.99676 private.",
+      caption: "Left of 13:30Z: 5 official entries (#59392959 · 0.85627 / 0.81619 · 8/8). *Right of 13:30Z: post-deadline Wave 13 Master (#59400031 · 0.99900 / 0.99676, unranked practice).",
       publicLegend: "Public score",
       privateLegend: "Private score",
       deadlineLabel: "13:30Z deadline",
-      rankedEntry: "Ranked entry #59392959 · 8/8",
+      rankedEntry: "Official #59392959 (8/8) · *Practice Wave 13 #59400031 (0.99900 / 0.99676)",
       stepLabels: ["Baseline", "Fields", "Wave 1", "Wave 2", "Wave 3"],
     },
   },
