@@ -21,19 +21,8 @@ const BACKBONES: Array<{ id: BackboneId; label: string }> = [
   { id: "dual-sovereign", label: "Dual Sovereign (8B + 70B)" },
 ];
 
-const ADAPTATIONS: Array<{ id: AdaptationId; label: string }> = [
-  { id: "zero-shot", label: "Base Zero-Shot" },
-  { id: "r01-r28", label: "Focused OCR + R01–R28 Repairs" },
-  { id: "foster-one", label: "Foster-One Residual Head (4,097p BF16)" },
-  { id: "h200-xielu-lora", label: "H200 BF16 6-Module xIELU LoRA (r=32, α=64)" },
-  { id: "t4-nf4-qlora", label: "Tesla T4 NF4 QLoRA (Negative Control)" },
-];
-
-const VETO_LAYERS: Array<{ id: VetoLayerId; label: string }> = [
-  { id: "unchecked", label: "Unchecked LLM Output" },
-  { id: "wave1-uncalibrated", label: "Uncalibrated 14-Veto (Wave 1)" },
-  { id: "wave3-calibrated", label: "Calibrated CH-VAT + Elsinore SQLite + INV (Wave 3)" },
-];
+const ADAPTATIONS: AdaptationId[] = ["zero-shot", "r01-r28", "foster-one", "h200-xielu-lora", "t4-nf4-qlora"];
+const VETO_LAYERS: VetoLayerId[] = ["unchecked", "wave1-uncalibrated", "wave3-calibrated"];
 
 export function FormulaStudio({ locale }: { locale: Locale }) {
   const t = formulaStudioCopy[locale];
@@ -42,6 +31,17 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
   const [veto, setVeto] = useState<VetoLayerId>("wave3-calibrated");
 
   const state = evaluateFormulaState(backbone, adaptation, veto);
+  const submission = state.kind === "ranked" || state.kind === "recorded" ? state.row : undefined;
+  const badge = state.kind === "ranked" ? t.teamBest : state.kind === "recorded" ? t.onTime : state.kind === "controls" ? t.controls : t.custom;
+  const note = submission ? t.recordedPreset : state.kind === "unmeasured" ? t.customPreset
+    : adaptation === "t4-nf4-qlora" ? t.nf4Preset : t.controlPreset;
+  const localNumber = new Intl.NumberFormat(locale);
+  const metric = (id: string, label: string, value: string) => (
+    <div className={styles.kpiCard} data-formula-metric={id}>
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
 
   return (
     <section className={styles.studio} aria-labelledby="formula-studio-heading">
@@ -60,6 +60,7 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
           {BACKBONES.map((item) => (
             <button
               key={item.id}
+              data-formula-choice={item.id}
               type="button"
               className={styles.optBtn}
               aria-pressed={backbone === item.id}
@@ -72,61 +73,63 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
 
         <fieldset className={styles.selectorGroup} aria-label={t.adaptationLabel}>
           <p className={styles.groupLabel}>{t.adaptationLabel}</p>
-          {ADAPTATIONS.map((item) => (
+          {ADAPTATIONS.map((id) => (
             <button
-              key={item.id}
+              key={id}
+              data-formula-choice={id}
               type="button"
               className={styles.optBtn}
-              aria-pressed={adaptation === item.id}
-              onClick={() => setAdaptation(item.id)}
+              aria-pressed={adaptation === id}
+              onClick={() => setAdaptation(id)}
             >
-              {item.label}
+              {t.methodLabels[id]}
             </button>
           ))}
         </fieldset>
 
         <fieldset className={styles.selectorGroup} aria-label={t.vetoLabel}>
           <p className={styles.groupLabel}>{t.vetoLabel}</p>
-          {VETO_LAYERS.map((item) => (
+          {VETO_LAYERS.map((id) => (
             <button
-              key={item.id}
+              key={id}
+              data-formula-choice={id}
               type="button"
               className={styles.optBtn}
-              aria-pressed={veto === item.id}
-              onClick={() => setVeto(item.id)}
+              aria-pressed={veto === id}
+              onClick={() => setVeto(id)}
             >
-              {item.label}
+              {t.methodLabels[id]}
             </button>
           ))}
         </fieldset>
       </div>
 
       {/* Symbolic Formula + KPIs + Interactive SVG Architecture / Latent Residual Diagram */}
-      <div className={styles.formulaShowcase} aria-live="polite">
+      <div className={styles.formulaShowcase} aria-live="polite" data-formula-result={state.kind}>
         <div className={styles.equationCol}>
           <div className={styles.badgeRow}>
-            <span className={styles.measuredPill}>{state.measuredBadge}</span>
+            <span className={styles.measuredPill}>{badge}{submission && ` · #${submission.submissionId}`}</span>
           </div>
-          <pre className={styles.equationBox}>{state.symbolicFormula}</pre>
+          <pre className={styles.equationBox}>{state.kind === "controls"
+            ? "z = z_base + s · (wᵀ h + b)"
+            : `P = E × B
+E = ${t.extraction}
+B = ${t.decision}`}</pre>
           <div className={styles.kpiGrid}>
-            <div className={styles.kpiCard}>
-              <span>{t.publicMetric}</span>
-              <strong>{state.publicScore}</strong>
-            </div>
-            <div className={styles.kpiCard}>
-              <span>{t.privateMetric}</span>
-              <strong>{state.privateScore}</strong>
-            </div>
-            <div className={styles.kpiCard}>
-              <span>{t.benchMetric}</span>
-              <strong>{state.controlBench}</strong>
-            </div>
-            <div className={styles.kpiCard}>
-              <span>{t.paramsMetric}</span>
-              <strong>{state.paramOverhead}</strong>
-            </div>
+            {submission && <>
+              {metric("public", t.publicMetric, submission.publicScore.toFixed(5))}
+              {metric("private", t.privateMetric, submission.privateScore?.toFixed(5) ?? "—")}
+            </>}
+            {state.kind === "ranked" && state.rank && metric("rank", t.rank, state.rank)}
+            {state.kind === "controls" && <>
+              {metric("correct", t.caseCount, `${state.correct} / ${state.total}`)}
+              {metric("loss", t.loss, state.loss === null ? t.unknown
+                : new Intl.NumberFormat(locale, { maximumFractionDigits: 4, minimumFractionDigits: 4 }).format(state.loss))}
+              {metric("parameters", t.controlParams, localNumber.format(state.parameters))}
+            </>}
           </div>
-          <p className={styles.guardrailText}>{state.guardrailNote}</p>
+          <p className={styles.guardrailText}>{note}</p>
+          {state.kind !== "unmeasured" && <a className={styles.layerLink} href={state.source}>{t.source} ↗</a>}
         </div>
 
         <div className={styles.diagramBox}>
@@ -134,15 +137,15 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
             className={styles.archSvg}
             viewBox="0 0 420 220"
             role="img"
-            aria-label="Latent residual and multiplicative scorer diagram"
+            aria-label={t.diagram}
           >
-            <title>Latent residual and multiplicative scorer diagram</title>
+            <title>{t.diagram}</title>
             <rect x="10" y="18" width="112" height="54" rx="10" fill="var(--bg)" stroke="var(--accent)" strokeWidth="1.6" />
             <text x="20" y="41" fill="var(--text)" fontSize="11" fontWeight="700">
-              OCR ⊕ SPC-0200
+              {state.kind === "controls" ? t.controls : "OCR ⊕ QR"}
             </text>
-            <text x="20" y="58" fill="var(--muted)" fontSize="9.5">
-              F1 ≈ {state.extractionScore.toFixed(3)}
+            <text x="20" y="58" fill="var(--muted)" fontSize="9.5" data-formula-component="extraction">
+              <title>{t.extraction} · {t.unknown}</title>E = —
             </text>
 
             <rect
@@ -156,10 +159,10 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
               strokeWidth="1.6"
             />
             <text x="20" y="119" fill="var(--text)" fontSize="11" fontWeight="700">
-              h_last (d=4096)
+              h_last
             </text>
             <text x="20" y="137" fill="var(--muted)" fontSize="9.5">
-              {backbone === "dual-sovereign" ? "8B + 70B BF16" : backbone.toUpperCase()}
+              {backbone === "dual-sovereign" ? "8B + 70B" : backbone.toUpperCase()}
             </text>
 
             <rect
@@ -180,11 +183,11 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
                   : adaptation === "r01-r28"
                     ? "R01–R28 Repairs"
                     : adaptation === "t4-nf4-qlora"
-                      ? "NF4 4-bit Cliff"
+                      ? "NF4 · rank 1"
                       : "z_base Logits"}
             </text>
-            <text x="164" y="137" fill="var(--muted)" fontSize="9.5">
-              BalAcc ≈ {state.decisionScore.toFixed(3)}
+            <text x="164" y="137" fill="var(--muted)" fontSize="9.5" data-formula-component="decision">
+              <title>{t.decision}</title>B = {state.kind === "controls" ? localNumber.format(state.balancedAccuracy) : "—"}
             </text>
 
             <rect
@@ -198,23 +201,23 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
               strokeWidth="1.6"
             />
             <text x="164" y="41" fill="var(--text)" fontSize="10.5" fontWeight="700">
-              elsinore.sqlite
+              {veto === "unchecked" ? "—" : "SQL · VAT · QR"}
             </text>
             <text x="164" y="58" fill="var(--muted)" fontSize="9.5">
-              {veto === "wave3-calibrated" ? "14 Calibrated Vetoes" : veto === "wave1-uncalibrated" ? "14 Raw Vetoes" : "Bypassed"}
+              {veto === "wave3-calibrated" ? "Wave 3 · 14" : veto === "wave1-uncalibrated" ? "Wave 1 · 14" : "—"}
             </text>
 
             <rect x="302" y="54" width="108" height="68" rx="12" fill="var(--bg)" stroke="var(--accent)" strokeWidth="2.2" />
             <text x="314" y="79" fill="var(--muted)" fontSize="9.5" fontWeight="700">
-              F1 × BalAcc
+              {state.kind === "controls" ? t.controls : "E × B"}
             </text>
             <text x="314" y="104" fill="var(--accent)" fontSize="16" fontWeight="800">
-              {state.productScore.toFixed(4)}
+              {state.kind === "controls" ? `${state.correct}/${state.total}` : submission?.publicScore.toFixed(5) ?? "—"}
             </text>
 
             <path d="M 122 45 L 154 45 M 122 125 L 154 125 M 272 45 L 302 76 M 272 125 L 302 98" stroke="var(--accent)" strokeWidth="1.8" fill="none" />
             <rect x="10" y="176" width="400" height="12" rx="6" fill="var(--bg)" stroke="var(--soft-border)" />
-            <rect x="10" y="176" width={Math.max(24, Math.round(state.productScore * 400))} height="12" rx="6" fill="var(--accent)" />
+            {submission && <rect x="10" y="176" width={Math.round(submission.publicScore * 400)} height="12" rx="6" fill="var(--accent)" />}
           </svg>
         </div>
       </div>
@@ -258,7 +261,7 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
               })}
 
               {KAGGLE_TRAJECTORY.map((row, idx) => {
-                const x = 62 + idx * 82;
+                const x = 52 + idx * (575 / (KAGGLE_TRAJECTORY.length - 1));
                 const pubH = ((row.publicScore - 0.25) / 0.7) * 124;
                 const pubY = 152 - pubH;
                 const isLate = row.era === "late-ablation";
@@ -267,16 +270,16 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
                     <rect
                       x={x}
                       y={pubY}
-                      width={row.privateScore !== null ? "20" : "32"}
+                      width={row.privateScore !== null ? "15" : "24"}
                       height={pubH}
                       rx="4"
                       fill={isLate ? "var(--warm)" : "var(--accent)"}
                     />
                     {row.privateScore !== null && (
                       <rect
-                        x={x + 23}
+                        x={x + 17}
                         y={152 - ((row.privateScore - 0.25) / 0.7) * 124}
-                        width="20"
+                        width="15"
                         height={((row.privateScore - 0.25) / 0.7) * 124}
                         rx="4"
                         fill="var(--text)"
@@ -287,7 +290,7 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
                       {row.publicScore.toFixed(3)}
                     </text>
                     <text x={x} y="170" fill="var(--muted)" fontSize="9.5">
-                      {row.stage.replace(" · Official #1", "")}
+                      {row.stage}
                     </text>
                   </g>
                 );
@@ -310,15 +313,15 @@ export function FormulaStudio({ locale }: { locale: Locale }) {
               </thead>
               <tbody>
                 {KAGGLE_TRAJECTORY.map((row) => (
-                  <tr key={row.id} className={row.id === "wave-3" ? styles.rowHighlight : undefined}>
+                  <tr key={row.id} data-formula-entry={row.submissionId} data-formula-phase={row.era === "official" ? "on-time" : "practice"} className={row.id === "wave-3" ? styles.rowHighlight : undefined}>
                     <td data-label={t.colStage}>
                       {row.stage}
-                      {row.era === "late-ablation" && <span className={styles.lateBadge}>Post-deadline</span>}
+                      <span className={styles.lateBadge}>{row.era === "late-ablation" ? t.practice : t.onTime}</span>
                     </td>
                     <td data-label={t.colSubId}>#{row.submissionId}</td>
                     <td data-label={t.colMethod}>{row.method[locale]}</td>
-                    <td data-label={t.colPublic} className={styles.numCell}>{row.publicScore.toFixed(5)}</td>
-                    <td data-label={t.colPrivate} className={styles.numCell}>
+                    <td data-formula-score="public" data-label={t.colPublic} className={styles.numCell}>{row.publicScore.toFixed(5)}</td>
+                    <td data-formula-score="private" data-label={t.colPrivate} className={styles.numCell}>
                       {row.privateScore !== null ? row.privateScore.toFixed(5) : "—"}
                     </td>
                     <td data-label={t.colDelta} className={styles.numCell}>{row.deltaPublic}</td>
@@ -449,7 +452,7 @@ export function InfrastructureStudio({ locale }: { locale: Locale }) {
           <p className={styles.layerStackSpec}>{active.stack}</p>
           <p className={styles.layerSummary}>{active.summary[locale]}</p>
           <a className={styles.layerLink} href={active.artifact}>
-            Inspect Verified Artifact ({active.artifact}) ↗
+            {t.source} ↗
           </a>
         </article>
       </div>
