@@ -32,6 +32,8 @@ In chat, **Dictate** uses the browser’s on-device recognizer when a language p
 
 To turn speech into a tool request, select the private transcription option before starting a live session. The control appears when the configured service advertises transcription. Foster sends the audio to that private service, displays interim words, and puts the final text in the editable chat draft. Choose **Send** to submit the text to the companion and see its tool trace and evidence. Each new private transcription session requires a fresh opt-in. The clip-analysis control also accepts a separately recorded clip.
 
+After a reply finishes, **Read answer aloud** plays it on the device when the browser exposes a local voice for the selected language. Use the same control to stop playback.
+
 The trace tab keeps a separate, session-scoped review history for each of the eight public invoice fixtures. A reviewer can request an Apertus proposal, add guidance, then verify the resulting revision. The private review service persists the event stream. The one-minute demonstration is available at `/demo/foster-demo.mp4`.
 
 ## Verification
