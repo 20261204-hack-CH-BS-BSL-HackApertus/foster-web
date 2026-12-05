@@ -24,7 +24,9 @@ Supply the following runtime values through the deployment secret store. Keep pr
 | `FOSTER_REVIEW_ORIGIN` | Internal HTTPS origin of the Foster review Container App |
 | `FOSTER_REVIEW_AGENT_TOKEN` | Private bearer used by the web service when recording an Apertus proposal |
 
-Select an invoice CSV in the workspace to review and export decisions in the browser. The companion uses the question, recent conversation and published demonstration evidence with the configured provider. An available on-device browser speech pack enables local dictation. The speaker-analysis control accepts a separate explicit clip when an internal diarization service is configured.
+The live interface and the private model keep short-lived stream state in memory. Use one replica of each service for this deployment. A scaled deployment needs sticky routing or shared stream ownership.
+
+Select an invoice CSV in the workspace to review and export decisions in the browser. The companion uses the question, recent conversation and published demonstration evidence with the configured provider. An available on-device browser speech pack enables local dictation. The speaker-analysis control accepts an explicitly recorded clip. When the private service advertises streaming capability, the reviewer can separately opt in to live speaker turns. Capture stops at 30 seconds or after five seconds of silence. The timeline can show overlapping anonymous voices from the current stream. Optional on-device dictation produces an editable message.
 
 The trace tab keeps a separate, session-scoped review history for each of the eight public invoice fixtures. A reviewer can request an Apertus proposal, add guidance, then verify the resulting revision. The private review service persists the event stream. The one-minute demonstration is available at `/demo/foster-demo.mp4`.
 
