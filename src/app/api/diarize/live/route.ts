@@ -8,9 +8,10 @@ const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosnif
 const fail = (status: number, error: string) => Response.json({ error }, { status, headers });
 
 export async function GET(request: Request) {
-  if (!await getSession(request)) return Response.json({ available: false }, { status: 401, headers });
+  const off = { available: false, transcription: false };
+  if (!await getSession(request)) return Response.json(off, { status: 401, headers });
   const config = diarizationConfig();
-  return Response.json({ available: config ? await available(config) : false }, { headers });
+  return Response.json(config ? await available(config) : off, { headers });
 }
 
 async function mutate(request: Request, remove = false) {

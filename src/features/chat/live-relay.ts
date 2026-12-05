@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { setTimeout as pause } from 'node:timers/promises';
+import { LiveTranscription } from './live-transcription';
 
 type Service = { origin: string; token: string };
 const chunkLimit = 32_000;
@@ -44,7 +46,7 @@ async function boundedBytes(message: Request | Response, limit: number, signal: 
   }
 }
 
-async function serviceCall(config: Service, path: string, method: string, signal: AbortSignal, body?: Uint8Array<ArrayBuffer>) {
+async function serviceCall(config: Service, path: string, method: string, signal: AbortSignal, body?: Uint8Array<ArrayBuffer>, responseLimit = 144_000) {
   const headers = new Headers({ Authorization: `Bearer ${config.token}`, Accept: 'application/json' });
   if (body) headers.set('Content-Type', 'application/octet-stream');
   const response = await fetch(new URL(path, config.origin), {
@@ -61,7 +63,7 @@ async function serviceCall(config: Service, path: string, method: string, signal
     throw new LiveError(502, 'response');
   }
   try {
-    const bytes = await boundedBytes(response, 144_000, signal);
+    const bytes = await boundedBytes(response, responseLimit, signal);
     return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
   } catch {
     signal.throwIfAborted();
@@ -69,14 +71,42 @@ async function serviceCall(config: Service, path: string, method: string, signal
   }
 }
 
-let readiness: { origin: string; expires: number; result: Promise<boolean> } | undefined;
+type Capabilities = { available: boolean; transcription: boolean };
+let readiness: { origin: string; expires: number; result: Promise<Capabilities> } | undefined;
 export async function available(config: Service) {
   if (readiness?.origin === config.origin && readiness.expires > Date.now()) return readiness.result;
   const result = serviceCall(config, '/healthz', 'GET', AbortSignal.timeout(5000))
-    .then(value => object(value) && value.status === 'ready' && value.streaming === true)
-    .catch(() => false);
+    .then(value => {
+      if (!object(value) || value.status !== 'ready' || value.streaming !== true) {
+        return { available: false, transcription: false };
+      }
+      return { available: true, transcription: value.transcription === true };
+    })
+    .catch(() => ({ available: false, transcription: false }));
   readiness = { origin: config.origin, expires: Date.now() + 5000, result };
   return result;
+}
+
+function transcription(config: Service, language: string) {
+  return new LiveTranscription(async (pcm, signal, commit) => {
+    const timeout = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
+    const decode = () => serviceCall(config, `/v1/transcribe?lang=${language}`, 'POST', timeout, pcm, 12_288);
+    let result: unknown;
+    try { result = await decode(); }
+    catch (error) {
+      // A saturated worker rejected admission. Skip an optional preview and
+      // allow the next update to proceed. Retry a committed snapshot once.
+      if (!(error instanceof LiveError) || error.status !== 429) throw error;
+      if (!commit) return null;
+      await pause(350, undefined, { signal: timeout });
+      result = await decode();
+    }
+    if (!object(result) || result.language !== language || typeof result.text !== 'string' ||
+        result.text.length > 2000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(result.text)) {
+      throw new LiveError(502, 'transcription_response');
+    }
+    return result.text.trim().replace(/\s+/g, ' ');
+  });
 }
 
 interface Stream {
@@ -90,6 +120,7 @@ interface Stream {
   frames: number;
   busy: boolean;
   controller: AbortController;
+  transcript?: LiveTranscription;
   timer?: ReturnType<typeof setTimeout>;
 }
 
@@ -101,6 +132,7 @@ function retire(stream: Stream) {
   if (!streams.delete(stream.handle)) return;
   clearTimeout(stream.timer);
   stream.controller.abort();
+  stream.transcript?.dispose();
   if (stream.id) {
     void serviceCall(stream.config, `/v1/streams/${stream.id}`, 'DELETE', AbortSignal.timeout(3000))
       .catch(() => undefined);
@@ -131,7 +163,10 @@ function reserve(config: Service, owner: string) {
 }
 
 export async function start(config: Service, owner: string, request: Request) {
-  if (!await available(config)) throw new LiveError(503, 'unavailable');
+  const language = request.headers.get('x-foster-transcription-language');
+  if (language !== null && !['en', 'es', 'de', 'fr', 'it'].includes(language)) throw new LiveError(400, 'language');
+  const capabilities = await available(config);
+  if (!capabilities.available || (language && !capabilities.transcription)) throw new LiveError(503, 'unavailable');
   const stream = reserve(config, owner);
   try {
     const signal = AbortSignal.any([request.signal, stream.controller.signal, AbortSignal.timeout(15_000)]);
@@ -142,6 +177,7 @@ export async function start(config: Service, owner: string, request: Request) {
       throw new LiveError(502, 'response');
     }
     stream.id = result.id;
+    if (language) stream.transcript = transcription(config, language);
     stream.busy = false;
     arm(stream);
     return { handle: stream.handle, next_seq: 0 };
@@ -198,9 +234,11 @@ export async function feed(request: Request, owner: string, final: boolean) {
     stream.seq = event.next_seq;
     stream.received = received;
     stream.frames += event.activity.length;
+    const transcript = await stream.transcript?.feed(bytes, final, signal);
+    signal.throwIfAborted();
     if (final) retire(stream);
     else arm(stream);
-    return event;
+    return transcript ? { ...event, transcript } : event;
   } catch (error) {
     // Delivery is uncertain after dispatch. Never replay into a potentially mutated speaker cache.
     if (dispatched || signal.aborted) retire(stream);

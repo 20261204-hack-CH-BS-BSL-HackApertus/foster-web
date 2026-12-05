@@ -3,6 +3,16 @@
 const maxChunk = 32000;
 const maxAudio = 30 * maxChunk;
 const maximumFrameResponse = 256 * 1024;
+const transcriptionLanguages = new Set(['en', 'es', 'de', 'fr', 'it']);
+
+function checkedTranscript(value, final) {
+  if (value === undefined && !final) return undefined;
+  const expected = final ? 'final' : 'interim';
+  if (value && !Array.isArray(value) && value.status === expected && typeof value.text === 'string' && value.text.length <= 1800) {
+    return { status: expected, text: value.text };
+  }
+  return { status: 'error' };
+}
 
 async function jsonResponse(response, limit) {
   const reader = response.body?.getReader();
@@ -34,6 +44,7 @@ export function openSpeakerSocket(socket, internalOrigin) {
   let received = 0;
   let sequence = 0;
   let confirmedMs = 0;
+  let transcribing = false;
   let timer;
   function release() {
     if (!handle) return;
@@ -74,12 +85,14 @@ export function openSpeakerSocket(socket, internalOrigin) {
     }
     return jsonResponse(response, action === 'start' ? 1024 : maximumFrameResponse);
   }
-  async function start() {
+  async function start(language) {
     if (phase !== 'ready') return fail(409);
+    if (language !== undefined && !transcriptionLanguages.has(language)) return fail(400);
+    transcribing = language !== undefined;
     phase = 'starting';
     clearTimeout(timer);
     timer = setTimeout(() => fail(408), 120000);
-    const opened = await request('start');
+    const opened = await request('start', transcribing ? { 'x-foster-transcription-language': language } : {});
     if (!opened || !/^[a-f0-9]{32}$/.test(opened.handle) || opened.next_seq !== 0) return fail(502);
     handle = opened.handle;
     if (phase === 'closed') { release(); return; }
@@ -109,7 +122,12 @@ export function openSpeakerSocket(socket, internalOrigin) {
     received += bytes.byteLength;
     sequence++;
     phase = 'open';
-    emit({ type: 'frames', frames: { start_ms: result.start_ms, frame_ms: 10, activity: result.activity, final, next_seq: sequence } });
+    const frames = { start_ms: result.start_ms, frame_ms: 10, activity: result.activity, final, next_seq: sequence };
+    if (transcribing) {
+      const transcript = checkedTranscript(result.transcript, final);
+      if (transcript) frames.transcript = transcript;
+    }
+    emit({ type: 'frames', frames });
     if (final) { handle = null; finish(1000, 'Complete'); }
   }
   async function message(raw) {
@@ -119,9 +137,10 @@ export function openSpeakerSocket(socket, internalOrigin) {
       if (raw.length > 128) return fail(400);
       let packet;
       try { packet = JSON.parse(raw); } catch { return fail(400); }
-      if (!packet || Object.keys(packet).length !== 1) return fail(400);
-      if (packet.type === 'abort') return finish(1000, 'Cancelled');
-      if (packet.type === 'start') return await start();
+      if (!packet || typeof packet !== 'object' || Array.isArray(packet)) return fail(400);
+      const keys = Object.keys(packet);
+      if (packet.type === 'abort' && keys.length === 1) return finish(1000, 'Cancelled');
+      if (packet.type === 'start' && keys.every(key => key === 'type' || key === 'language')) return await start(packet.language);
       fail(400);
     } catch (error) { fail(error?.name === 'TimeoutError' ? 504 : 502); }
   }
