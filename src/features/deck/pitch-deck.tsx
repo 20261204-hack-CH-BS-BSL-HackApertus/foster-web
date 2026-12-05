@@ -5,6 +5,8 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePreferences } from "@/features/shell/preferences";
 import { englishDeck } from "./content";
 import { localizedDecks } from "./translations";
+import { kaggleResults } from "../dashboard/kaggle-results";
+import { currentResultSlide } from "./result-slide";
 import styles from "./deck.module.css";
 
 const sponsorBrief = "https://github.com/HackApertus/basel-artificialy/blob/78fedf6778571e2060b3d35bcb26f5ce3eb8d0e4/challenge_description.md";
@@ -32,7 +34,9 @@ function activate(index: number) {
 
 export function PitchDeck() {
   const { locale } = usePreferences();
-  const { slides, controls } = locale === "en" ? englishDeck : localizedDecks[locale];
+  const { slides: archivedSlides, controls } = locale === "en" ? englishDeck : localizedDecks[locale];
+  const current = currentResultSlide(locale, kaggleResults);
+  const slides = current ? [...archivedSlides.slice(0, -1), current] : archivedSlides;
   const index = useSyncExternalStore(observeSlide, readSlide, () => 0);
   const start = useRef<{ x: number; y: number } | null>(null);
 
@@ -85,7 +89,7 @@ export function PitchDeck() {
             ))}</dl>
             <footer className={styles.note}>
               <p>{slide.note}</p>
-              <a href={sources[i]} target="_blank" rel="noopener noreferrer">{controls.source}<span aria-hidden="true"> ↗</span></a>
+              <a href={current && i === slideCount - 1 ? "/evidence/kaggle/submissions.json" : sources[i]} target="_blank" rel="noopener noreferrer">{controls.source}<span aria-hidden="true"> ↗</span></a>
             </footer>
           </article>
         ))}
