@@ -2,6 +2,7 @@ type ExplorerLocale = "en" | "es" | "de" | "fr" | "it";
 
 type ExplorerLabel =
   | "title" | "intro" | "choose" | "clear" | "search" | "decision"
+  | "sampleCsv" | "sampleImage"
   | "all" | "pay" | "not_pay" | "unassigned" | "id" | "prev" | "next"
   | "results" | "fields" | "value" | "absent" | "empty" | "read" | "busy"
   | "invalid" | "size" | "rowLimit" | "columns" | "json" | "duplicate"
@@ -15,6 +16,8 @@ export const explorerCopy = {
     title: "Invoice explorer",
     intro: "Open a CSV with the columns id, extraction and disposition. Its contents stay in this browser tab.",
     choose: "Choose a CSV file",
+    sampleCsv: "Download fictional invoice data (CSV)",
+    sampleImage: "Download fictional invoice image (PNG)",
     clear: "Close file",
     search: "Search invoices",
     decision: "Payment decision",
@@ -65,6 +68,8 @@ export const explorerCopy = {
     title: "Explorador de facturas",
     intro: "Abre un CSV con las columnas id, extraction y disposition. Su contenido permanece en esta pestaña.",
     choose: "Elegir un archivo CSV",
+    sampleCsv: "Descargar los datos de una factura ficticia (CSV)",
+    sampleImage: "Descargar la imagen de la factura (PNG)",
     clear: "Cerrar archivo",
     search: "Buscar facturas",
     decision: "Decisión de pago",
@@ -115,6 +120,8 @@ export const explorerCopy = {
     title: "Rechnungen durchsuchen",
     intro: "Öffnen Sie eine CSV-Datei mit den Spalten id, extraction und disposition. Der Inhalt bleibt in diesem Browsertab.",
     choose: "CSV-Datei auswählen",
+    sampleCsv: "Fiktive Rechnungsdaten herunterladen (CSV)",
+    sampleImage: "Fiktiven Rechnungsbeleg herunterladen (PNG)",
     clear: "Datei schließen",
     search: "Rechnungen suchen",
     decision: "Zahlungsentscheidung",
@@ -165,6 +172,8 @@ export const explorerCopy = {
     title: "Explorateur de factures",
     intro: "Ouvrez un fichier CSV contenant les colonnes id, extraction et disposition. Son contenu reste dans cet onglet.",
     choose: "Choisir un fichier CSV",
+    sampleCsv: "Télécharger les données d’une facture fictive (CSV)",
+    sampleImage: "Télécharger l’image de la facture (PNG)",
     clear: "Fermer le fichier",
     search: "Rechercher des factures",
     decision: "Décision de paiement",
@@ -215,6 +224,8 @@ export const explorerCopy = {
     title: "Esplora le fatture",
     intro: "Apri un CSV con le colonne id, extraction e disposition. Il contenuto rimane in questa scheda del browser.",
     choose: "Scegli un file CSV",
+    sampleCsv: "Scarica i dati di una fattura fittizia (CSV)",
+    sampleImage: "Scarica l’immagine della fattura (PNG)",
     clear: "Chiudi file",
     search: "Cerca fatture",
     decision: "Decisione di pagamento",

@@ -150,6 +150,10 @@ export default function CorpusExplorer({ locale }: { locale: Locale }) {
         </label>
         {(dataset || busy || error) && <button type="button" onClick={clear}>{labels.clear}</button>}
       </div>
+      <p className={styles.actions}>
+        <a href="/examples/invoice-explorer/invoice.csv" download="invoice.csv">{labels.sampleCsv}</a>
+        <a href="/examples/invoice-explorer/invoice.png" download="invoice.png">{labels.sampleImage}</a>
+      </p>
       {busy && <p role="status">{labels.busy}</p>}
       {error && <p role="alert">{labels[error.key]} {error.row && <b>#{error.row}</b>}</p>}
       {dataset && <><p className={styles.filename}><bdi>{dataset.name}</bdi></p>
