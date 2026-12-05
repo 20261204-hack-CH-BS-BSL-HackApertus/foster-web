@@ -1,13 +1,13 @@
 {
   "competition": "hackapertus-artificialy",
   "team": "Foster",
-  "observed_utc": "2026-12-05T14:43:02Z",
+  "observed_utc": "2026-12-05T16:41:00Z",
   "competition_close_utc": "2026-12-05T13:30:00Z",
   "archived_standings_url": "/evidence/kaggle/submissions.json",
   "archived_standings_sha256": "4634b6ff98b8399187a2bbce27d32bdf66f41733ddc0fb5e2a0f4d957b323d9f",
   "archived_standings_observed_utc": "2026-12-05T13:31:41Z",
   "source_sha256": "1d24dc0a72b492100d66ee6d38124f187615a18d23fb1bb0474b5cba217d7f75",
-  "team_receipt_sha256": "789faeb5b1685f3708040f601b9ed91fa04154191742b68326b21619bf04dd93",
+  "team_receipt_sha256": "24f24602475e33823b52a35f62a8f1302f6a0777d91e809548cc4504480139b9",
   "retained_csv_audit": {
     "observed_utc": "2026-12-05T14:48:06Z",
     "source_sha256": "7343b810c0c60ecb2e952069c5b8e39588cdbdd3beef10066be597be8f93d3a4",
@@ -22,8 +22,8 @@
     "wave1": "The team describes hybrid OCR and Swiss QR reading, R01–R28 deterministic repairs and 14 ledger and VAT controls.",
     "wave2": "The team describes removing a Mod-11 veto for synthetic Swiss supplier IDs and restricting its Swiss VAT check to Swiss suppliers.",
     "wave3": "The team reports normalizing the INV- prefix, recovering 73 missing invoice-number headers and applying 14 calibrated ledger, VAT and QR controls. The report gives no field-level accuracy for those recoveries.",
-    "checksums": "The project operator independently verified the original and focused CSVs. A later audit matched retained copies of Waves 1, 2, 3, 5A, 5B, 6 and 7 to the team's recorded SHA-256 digests and byte lengths. Kaggle returned no file checksum or model-execution attestation.",
-    "practice": "All six practice entries were accepted after the deadline. The team attributes H200 BF16 adapters to Waves 5A, 5B, 6 and 7. The Wave 8 and Wave 8B labels come from descriptions entered by the submitter."
+    "checksums": "The project operator independently verified the original and focused CSVs. A later audit matched retained copies of Waves 1, 2, 3, 5A, 5B, 6 and 7 to the team's recorded SHA-256 digests and byte lengths. The team's submission receipt also records byte lengths and SHA-256 digests for Waves 8A through 13 Master. Kaggle returned no file checksum or model-execution attestation.",
+    "practice": "All twelve practice entries (#59393458 through #59400031) were accepted after the deadline. The team attributes H200 BF16 LoRA adapters to Waves 5A through 13 Master, including 4-epoch reader_lora_v2 from Wave 9 onward and Wave 13 Master (#59400031: 0.99900 public / 0.99676 private, team-reported 200/200 disposition accuracy)."
   },
   "on_time": [
     {
@@ -120,12 +120,13 @@
     },
     {
       "ref": 59395156,
-      "label": "Wave 8",
+      "label": "Wave 8A",
       "accepted_utc": "2026-12-05T14:29:17.740Z",
       "public_score": "0.90239",
       "private_score": "0.86772",
       "file_bytes": 90417,
-      "artifact_verification": "no_hash_in_compared_team_receipt"
+      "team_csv_sha256": "3c7d6c57964e65c941c31d1457f67dee455de6ec157819afb5e22fbc1e0b8ab9",
+      "artifact_verification": "team_receipt_recorded_hash_and_size"
     },
     {
       "ref": 59395282,
@@ -134,7 +135,68 @@
       "public_score": "0.90347",
       "private_score": "0.86807",
       "file_bytes": 90420,
-      "artifact_verification": "no_hash_in_compared_team_receipt"
+      "team_csv_sha256": "b04a8a3deaedcf3cc108be875f27161fc57ddda64005bd22499f1ee27c310c38",
+      "artifact_verification": "team_receipt_recorded_hash_and_size"
+    },
+    {
+      "ref": 59396973,
+      "label": "Wave 9",
+      "accepted_utc": "2026-12-05T15:17:12.607Z",
+      "public_score": "0.93204",
+      "private_score": "0.92843",
+      "file_bytes": 90028,
+      "team_csv_sha256": "f9119fbb6679475ad4cca36572ed1a6d85e867ae30d9418894c95fc048508dea",
+      "artifact_verification": "team_receipt_recorded_hash_and_size"
+    },
+    {
+      "ref": 59397129,
+      "label": "Wave 10A",
+      "accepted_utc": "2026-12-05T15:21:30.100Z",
+      "public_score": "0.94626",
+      "private_score": "0.92237",
+      "file_bytes": 90113,
+      "team_csv_sha256": "d6e045775aaf32bba253af260d01ad105e56528f9914a607a974c621fcfa47ce",
+      "artifact_verification": "team_receipt_recorded_hash_and_size"
+    },
+    {
+      "ref": 59397139,
+      "label": "Wave 10B",
+      "accepted_utc": "2026-12-05T15:21:45.593Z",
+      "public_score": "0.96192",
+      "private_score": "0.93551",
+      "file_bytes": 89832,
+      "team_csv_sha256": "42222cdbae59c0c090b75b06733083de61de5b1412a5ca80531c813736bbdc2b",
+      "artifact_verification": "team_receipt_recorded_hash_and_size"
+    },
+    {
+      "ref": 59397929,
+      "label": "Wave 11",
+      "accepted_utc": "2026-12-05T15:43:00.757Z",
+      "public_score": "0.97534",
+      "private_score": "0.96742",
+      "file_bytes": 89811,
+      "team_csv_sha256": "b2625721fd6b47314114de6b1243bc6f5e1ad2a578ed8b96bbde674a62a21bf6",
+      "artifact_verification": "team_receipt_recorded_hash_and_size"
+    },
+    {
+      "ref": 59399743,
+      "label": "Wave 12",
+      "accepted_utc": "2026-12-05T16:28:21.253Z",
+      "public_score": "0.99784",
+      "private_score": "0.99138",
+      "file_bytes": 89819,
+      "team_csv_sha256": "ac1c3752e17ab27edfa2594bdb1ba15123c1d7049d8a36a2cc6b813fcc8e3fb6",
+      "artifact_verification": "team_receipt_recorded_hash_and_size"
+    },
+    {
+      "ref": 59400031,
+      "label": "Wave 13 Master",
+      "accepted_utc": "2026-12-05T16:36:40.300Z",
+      "public_score": "0.99900",
+      "private_score": "0.99676",
+      "file_bytes": 89839,
+      "team_csv_sha256": "e261b4daa5b23e980ec6bd788c0fd7587061eeda6d8abdb8e572acb31e6b4cd1",
+      "artifact_verification": "team_receipt_recorded_hash_and_size"
     }
   ]
 }

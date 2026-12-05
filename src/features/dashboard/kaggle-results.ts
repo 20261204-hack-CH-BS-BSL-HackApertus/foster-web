@@ -3,6 +3,10 @@ import provenance from "../../../public/evidence/kaggle/wave-provenance.json" wi
 
 export const waveProvenanceUrl = "/evidence/kaggle/wave-provenance.json";
 export const waveProvenance = provenance;
+export type PracticeWaveEntry = (typeof provenance.practice)[number];
+export const peakPracticeSubmission: PracticeWaveEntry = provenance.practice.reduce(
+  (best, entry) => (Number(entry.public_score) > Number(best.public_score) ? entry : best),
+);
 
 export type KaggleLeaderboardObservation = {
   score: string;

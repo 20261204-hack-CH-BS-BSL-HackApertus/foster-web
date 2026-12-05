@@ -11,9 +11,9 @@
   },
   "wave_provenance": {
     "url": "/evidence/kaggle/wave-provenance.json",
-    "sha256": "0de04a182d9877c3f5df6fdde8657d0b7f7164b838e28aca6ff368b635720f64",
-    "observed_utc": "2026-12-05T14:43:02Z",
-    "description": "Kaggle submission metadata linked by submission reference to team-reported methods. The record lists the five on-time entries and six post-deadline practice entries separately."
+    "sha256": "620e08e2bf4631cd01e52c2f1491c2e8507a15d6d86ce7212b495d3ff49cb949",
+    "observed_utc": "2026-12-05T16:41:00Z",
+    "description": "Kaggle submission metadata linked by submission reference to team-reported methods. The record lists the five on-time entries and twelve post-deadline practice entries separately."
   },
   "retained_csv_audit": {
     "observed_utc": "2026-12-05T14:48:06Z",
