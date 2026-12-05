@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import AzureRealtimeVoice from "./AzureRealtimeVoice";
 import ClipDiarization from "./ClipDiarization";
 import LiveSpeakers from "./LiveSpeakers";
 
@@ -58,6 +59,7 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
   const [status, setStatus] = useState<VoiceStatus>();
   const [speaking, setSpeaking] = useState(false);
   const [clipRecording, setClipRecording] = useState(false);
+  const [rtcRecording, setRtcRecording] = useState(false);
   const [liveRecording, setLiveRecording] = useState(false);
   const [canRequestDictation, setCanRequestDictation] = useState(false);
   const [voice, setVoice] = useState<SpeechSynthesisVoice>();
@@ -220,14 +222,14 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
   const micLabel = recording ? labels.mute : mic === "install" ? labels.install : busy ? labels.busy : labels.mic;
   return (
     <div className="chat-voice-controls">
-      <button type="button" onClick={toggleMic} title={micLabel} aria-pressed={recording} disabled={liveRecording || clipRecording || busy || mic === "unavailable"}>{micLabel}</button>
+      <button type="button" onClick={toggleMic} title={micLabel} aria-pressed={recording} disabled={rtcRecording || liveRecording || clipRecording || busy || mic === "unavailable"}>{micLabel}</button>
       {voice && (answer.trim() || speaking) && (
         <button type="button" onClick={togglePlayback} title={speaking ? labels.stop : labels.read}
-          aria-pressed={speaking} disabled={liveRecording || recording || clipRecording}>{speaking ? labels.stop : labels.read}</button>
+          aria-pressed={speaking} disabled={rtcRecording || liveRecording || recording || clipRecording}>{speaking ? labels.stop : labels.read}</button>
       )}
       <small role="status">{status ? labels[status] : recording ? labels.listening : ""}</small>
-      <ClipDiarization locale={locale} micBusy={liveRecording || busy || recording || speaking} onMicBusy={setClipRecording} />
-      <LiveSpeakers key={locale} locale={locale} disabled={clipRecording || busy || recording || speaking}
+      <ClipDiarization locale={locale} micBusy={rtcRecording || liveRecording || busy || recording || speaking} onMicBusy={setClipRecording} />
+      <LiveSpeakers key={locale} locale={locale} disabled={rtcRecording || clipRecording || busy || recording || speaking}
         onBusy={setLiveRecording} allowDictation={canRequestDictation} prepareDictation={prepareDictation}
         onTranscript={onTranscript} onInterim={onInterim}
         startDictation={() => {
@@ -248,6 +250,9 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
             recognition.stop();
           }
         }} />
+      <AzureRealtimeVoice key={`rtc-${locale}`} locale={Object.hasOwn(copy, locale) ? locale as Locale : "en"}
+        disabled={clipRecording || liveRecording || busy || recording || speaking}
+        onBusy={setRtcRecording} onTranscript={onTranscript} onInterim={onInterim} />
     </div>
   );
 }
