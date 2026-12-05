@@ -19,6 +19,11 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: responseHeaders },
+      {
+        // Allow the public pitch deck to embed the cross-origin Vimeo player iframe while preserving require-corp elsewhere.
+        source: "/deck/:path*",
+        headers: [{ key: "Cross-Origin-Embedder-Policy", value: "unsafe-none" }],
+      },
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },

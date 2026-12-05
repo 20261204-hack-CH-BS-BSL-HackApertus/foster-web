@@ -10,6 +10,7 @@ export function proxy(request: NextRequest) {
     `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' data: blob:", "font-src 'self'", `connect-src 'self'${socket}`,
     "media-src 'self' blob:", "worker-src 'self'", "object-src 'none'",
+    "frame-src 'self' https://player.vimeo.com",
     "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self'",
     "upgrade-insecure-requests",
   ].join("; ");

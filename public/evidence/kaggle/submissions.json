@@ -1,6 +1,7 @@
 {
   "scope": "kaggle-team-submissions",
   "team": "Foster",
+  "wave_receipt_url": "/evidence/kaggle/wave-receipt.json",
   "public_leaderboard": {
     "score": "0.85627",
     "rank": 8,
@@ -36,26 +37,29 @@
     },
     {
       "ref": 59392746,
-      "method": "unverifiedTeam",
+      "method": "wave1Veto",
       "submitted_utc": "2026-12-05T13:24:40.007Z",
       "public_score": "0.43988",
       "private_score": "0.44130",
+      "file_sha256": "461bbe260255e47831cd937e6029a5995bc71118d89e775d7a114b6c11f3c966",
       "provenance_sha256": "c0330976d2569066390a647fa3f5e454cd42eb416783f68284f88146bb3c0fce"
     },
     {
       "ref": 59392881,
-      "method": "unverifiedTeam",
+      "method": "wave2Calibrated",
       "submitted_utc": "2026-12-05T13:28:03.69Z",
       "public_score": "0.63997",
       "private_score": "0.68690",
+      "file_sha256": "851ebbcb8df93201314f5631af64a1214d1e8158886762af85d5a1ebd27ae68f",
       "provenance_sha256": "c0330976d2569066390a647fa3f5e454cd42eb416783f68284f88146bb3c0fce"
     },
     {
       "ref": 59392959,
-      "method": "unverifiedTeam",
+      "method": "wave3Top1",
       "submitted_utc": "2026-12-05T13:29:36.513Z",
       "public_score": "0.85627",
       "private_score": "0.81619",
+      "file_sha256": "a163f0a9b9d4bb29da1b746f93f52cf32fb8639f7b497c887abd0482431c7132",
       "provenance_sha256": "c0330976d2569066390a647fa3f5e454cd42eb416783f68284f88146bb3c0fce"
     }
   ]

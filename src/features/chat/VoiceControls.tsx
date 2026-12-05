@@ -51,9 +51,10 @@ export interface VoiceControlsProps {
   answer: string;
   onTranscript: (text: string) => void;
   onInterim?: (text: string) => void;
+  onActivityChange?: (active: boolean) => void;
 }
 
-export default function VoiceControls({ locale, answer, onTranscript, onInterim }: VoiceControlsProps) {
+export default function VoiceControls({ locale, answer, onTranscript, onInterim, onActivityChange }: VoiceControlsProps) {
   const labels = copy[locale as Locale] ?? copy.en;
   const [mic, setMic] = useState<MicState>("ready");
   const [status, setStatus] = useState<VoiceStatus>();
@@ -219,6 +220,10 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
 
   const recording = mic === "listening" || mic === "muting";
   const busy = mic === "checking" || mic === "installing" || mic === "muting";
+  const anyVoiceActive = recording || speaking || clipRecording || rtcRecording || liveRecording;
+  useEffect(() => {
+    onActivityChange?.(anyVoiceActive);
+  }, [anyVoiceActive, onActivityChange]);
   const micLabel = recording ? labels.mute : mic === "install" ? labels.install : busy ? labels.busy : labels.mic;
   return (
     <div className="chat-voice-controls">

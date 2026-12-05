@@ -15,3 +15,4 @@
 .facts dt, .entries h5, .sources a { overflow-wrap: anywhere; }
 .practice { margin: .75rem 0 1rem; }
 .practice summary { cursor: pointer; font-weight: 600; }
+.hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; color: var(--muted); }

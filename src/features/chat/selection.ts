@@ -7,6 +7,11 @@ const caseNumbers: Record<string,string> = {'en-w7':'en-match','en-n4':'en-accou
 
 function select(question: string): Selection | undefined {
   const text = question.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
+  if (/(?:^|\s)(?:\/waves|@wave3-top1)\b/.test(text)) return {topic:'benchmark',view:'kaggle-public'};
+  if (/(?:^|\s)(?:\/formula|@foster-one)\b/.test(text)) return {topic:'benchmark',view:'native'};
+  if (/(?:^|\s)@apertus-70b\b/.test(text)) return {topic:'benchmark',view:'paired'};
+  if (/(?:^|\s)@dataset-400\b/.test(text)) return {topic:'dataset',view:'preparation'};
+  if (/(?:^|\s)@elsinore-sqlite\b/.test(text)) return {topic:'case'};
   const caseId = evidenceCases.find(id => text.includes(id)) ?? Object.entries(caseNumbers).find(([number]) => text.includes(number))?.[1];
   if (caseId) return {topic:'case',caseId};
   const supplier = /supplier|vendor|proveedor|lieferant|fournisseur|fornitor/.test(text);
