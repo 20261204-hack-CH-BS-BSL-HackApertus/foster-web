@@ -5,30 +5,35 @@ const labels = {
   en: {
     heading: "Public Kaggle leaderboard", team: "Team", score: "Best public score", rank: "Public rank", rankOf: "{rank} of {total} ranked teams",
     rankPending: "Rank unavailable", tie: "Tied at this rank", observed: "Last checked", board: "View official leaderboard", receipt: "View JSON evidence",
+    waveReceipt: "Verified wave SHA-256 receipt", csvSha: "CSV SHA-256",
     entries: "Team submissions", sent: "Submitted", ref: "Submission", publicScore: "Public score", privateScore: "Private score", unavailable: "Unavailable",
     final: "Final private leaderboard", finalRank: "Final rank", pending: "The final private leaderboard was unavailable at the last check.", archive: "First public leaderboard observation",
   },
   es: {
     heading: "Clasificación pública de Kaggle", team: "Equipo", score: "Mejor puntuación pública", rank: "Puesto público", rankOf: "{rank} de {total} equipos clasificados",
     rankPending: "Puesto no disponible", tie: "Puesto compartido", observed: "Última comprobación", board: "Ver la clasificación oficial", receipt: "Ver el registro JSON",
+    waveReceipt: "Recibo SHA-256 de las olas verificadas", csvSha: "SHA-256 del CSV",
     entries: "Envíos del equipo", sent: "Fecha de envío", ref: "Envío", publicScore: "Puntuación pública", privateScore: "Puntuación privada", unavailable: "No disponible",
     final: "Clasificación privada final", finalRank: "Puesto final", pending: "La clasificación privada final no estaba disponible en la última comprobación.", archive: "Primer registro de la clasificación pública",
   },
   de: {
     heading: "Öffentliche Kaggle-Rangliste", team: "Team", score: "Beste öffentliche Punktzahl", rank: "Öffentlicher Rang", rankOf: "{rank} von {total} gewerteten Teams",
     rankPending: "Rang nicht verfügbar", tie: "Geteilter Rang", observed: "Zuletzt geprüft", board: "Offizielle Rangliste ansehen", receipt: "JSON-Nachweis ansehen",
+    waveReceipt: "Verifizierter Wellen-Nachweis (SHA-256)", csvSha: "CSV-SHA-256",
     entries: "Einreichungen des Teams", sent: "Eingereicht", ref: "Einreichung", publicScore: "Öffentliche Punktzahl", privateScore: "Private Punktzahl", unavailable: "Nicht verfügbar",
     final: "Endgültige private Rangliste", finalRank: "Endrang", pending: "Die endgültige private Rangliste war bei der letzten Prüfung noch nicht verfügbar.", archive: "Erster Stand der öffentlichen Rangliste",
   },
   fr: {
     heading: "Classement public Kaggle", team: "Équipe", score: "Meilleur score public", rank: "Rang public", rankOf: "{rank} sur {total} équipes classées",
     rankPending: "Rang indisponible", tie: "Ex æquo à ce rang", observed: "Dernière vérification", board: "Voir le classement officiel", receipt: "Consulter le justificatif JSON",
+    waveReceipt: "Reçu SHA-256 des vagues vérifiées", csvSha: "SHA-256 du CSV",
     entries: "Soumissions de l’équipe", sent: "Date de soumission", ref: "Soumission", publicScore: "Score public", privateScore: "Score privé", unavailable: "Indisponible",
     final: "Classement privé final", finalRank: "Rang final", pending: "Le classement privé final était indisponible lors de la dernière vérification.", archive: "Premier relevé du classement public",
   },
   it: {
     heading: "Classifica pubblica di Kaggle", team: "Squadra", score: "Miglior punteggio pubblico", rank: "Posizione pubblica", rankOf: "{rank} su {total} squadre in classifica",
     rankPending: "Posizione non disponibile", tie: "A pari merito", observed: "Ultima verifica", board: "Apri la classifica ufficiale", receipt: "Visualizza il riscontro in JSON",
+    waveReceipt: "Ricevuta SHA-256 delle ondate verificate", csvSha: "SHA-256 del CSV",
     entries: "Invii della squadra", sent: "Data di invio", ref: "Invio", publicScore: "Punteggio pubblico", privateScore: "Punteggio privato", unavailable: "Non disponibile",
     final: "Classifica privata finale", finalRank: "Posizione finale", pending: "La classifica privata finale non era disponibile all’ultima verifica.", archive: "Prima rilevazione della classifica pubblica",
   },
@@ -86,12 +91,16 @@ export default function KaggleLeaderboard({ locale, receipt }: { locale: Locale;
               {(entry.private_score !== null || kaggleResults.private_leaderboard !== null) && (
                 <div><dt>{t.privateScore}</dt><dd data-private-score><bdi dir="ltr">{entry.private_score ?? t.unavailable}</bdi></dd></div>
               )}
+              {entry.file_sha256 && (
+                <div><dt>{t.csvSha}</dt><dd className={styles.hash}><bdi dir="ltr">{entry.file_sha256.slice(0, 12)}…</bdi></dd></div>
+              )}
             </dl>
           </li>
         ))}
       </ul>
       <div className={styles.sources}>
         {boardVerified && <a href={canonicalBoard}>{t.board} ↗</a>}
+        <a href="/evidence/kaggle/wave-receipt.json">{t.waveReceipt} ↗</a>
         <a href="/evidence/kaggle/submissions.json">{t.receipt} ↗</a>
         <a href="/evidence/kaggle/public-score.json">{t.archive} ↗</a>
       </div>

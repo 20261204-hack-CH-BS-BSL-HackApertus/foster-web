@@ -26,7 +26,7 @@
 .sections a, .filters button, .stages button { color: var(--muted); }
 .sections a:hover, .heading nav a:hover, .filters button:hover, .stages button:hover { border-color: var(--accent); }
 .primary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space); align-items: start; }
-.block { min-width: 0; scroll-margin: 2rem; padding: clamp(1.1rem, 2.5vw, 2.1rem); border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(125deg, var(--panel), color-mix(in srgb, var(--panel) 97%, var(--accent))); }
+.block { min-width: 0; scroll-margin: 5.8rem; padding: clamp(1.1rem, 2.5vw, 2.1rem); border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(125deg, var(--panel), color-mix(in srgb, var(--panel) 97%, var(--accent))); }
 .source { font-size: .9rem; font-weight: 600; color: var(--accent); text-underline-offset: .24em; white-space: nowrap; }
 .sectionHead { align-items: center; margin-bottom: 1.7rem; }
 .figures { align-items: stretch; margin: 0; flex-wrap: wrap; gap: var(--space); }

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { lazy, Suspense, useState } from "react";
 import { usePreferences } from "@/features/shell/preferences";
 import LiveReview from "@/features/review/LiveReview";
+import DocumentProvenanceStudio from "@/features/studio/DocumentProvenanceStudio";
+import { FormulaStudio, InfrastructureStudio } from "@/features/studio/FormulaStudio";
+import { studioNavCopy } from "./copy";
 import { dashboardCopy } from "./dashboard-copy";
 import { dataset } from "./data";
 import ArchitecturePanel from "./architecture/ArchitecturePanel";
@@ -136,6 +139,7 @@ function Experiments({ locale }: { locale: Locale }) {
 export default function Dashboard() {
   const { locale } = usePreferences();
   const t = dashboardCopy[locale];
+  const s = studioNavCopy[locale];
   return (
     <main className={styles.dashboard} id="main" tabIndex={-1}>
       <header className={styles.heading}>
@@ -143,13 +147,22 @@ export default function Dashboard() {
         <nav aria-label={t.title}><Link className={styles.cta} href="/chat">{t.chat} ↗</Link><Link href="/deck/202612051000">{t.deck}</Link></nav>
       </header>
       <nav className={styles.sections} aria-label={t.inspection}>
-        <a href="#dataset">{t.dataset}</a><a href="#pipeline">{t.pipeline}</a><a href="#experiments">{t.experiments}</a><a href="#training">{t.training}</a><a href="#explorer">{t.inspection}</a><a href="#architecture">{t.architecture}</a>
+        <a href="#dataset">{t.dataset}</a>
+        <a href="#provenance">{s.provenance}</a>
+        <a href="#explorer">{t.inspection}</a>
+        <a href="#live-review">{s.liveReview}</a>
+        <a href="#formula-studio">{s.formulaStudio}</a>
+        <a href="#experiments">{t.experiments}</a>
+        <a href="#infrastructure">{s.infrastructure}</a>
       </nav>
       <div className={styles.primary}><Dataset locale={locale} /><Pipeline locale={locale} /></div>
-      <div className={styles.block} id="review"><LiveReview locale={locale} /></div>
+      <div className={styles.block} id="provenance"><DocumentProvenanceStudio locale={locale} /></div>
+      <div className={styles.block} id="explorer"><CorpusExplorer locale={locale} /></div>
+      <div className={styles.block} id="live-review"><span id="review" /><LiveReview locale={locale} /></div>
+      <div className={styles.block} id="formula-studio"><FormulaStudio locale={locale} /></div>
       <Experiments locale={locale} />
       <div className={styles.block} id="training"><TrainingPanel locale={locale} /></div>
-      <div className={styles.block} id="explorer"><CorpusExplorer locale={locale} /></div>
+      <div className={styles.block} id="infrastructure"><InfrastructureStudio locale={locale} /></div>
       <div className={styles.block} id="architecture"><ArchitecturePanel locale={locale} /></div>
     </main>
   );

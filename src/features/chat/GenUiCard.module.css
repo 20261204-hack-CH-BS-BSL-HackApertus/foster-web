@@ -1,0 +1,458 @@
+.widget {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1.05rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+  border-radius: 1.15rem;
+  background: linear-gradient(155deg, var(--surface), color-mix(in srgb, var(--surface) 92%, var(--accent)));
+  box-shadow: 0 12px 32px -18px var(--glow);
+  color: var(--text);
+}
+
+.head {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.summary {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.48;
+}
+
+.formulaBox {
+  margin: 0;
+  padding: 0.72rem 0.9rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.metrics {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr));
+  gap: 0.55rem;
+}
+
+.metricCard {
+  padding: 0.65rem 0.78rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--soft-border);
+  background: var(--bg);
+  display: grid;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.metricCard[data-tone="accent"] {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--soft-border));
+}
+
+.metricCard[data-tone="warm"] {
+  border-color: color-mix(in srgb, var(--warm) 48%, var(--soft-border));
+}
+
+.metricCard dt {
+  font-size: 0.73rem;
+  color: var(--muted);
+  font-weight: 620;
+}
+
+.metricCard dd {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 720;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricCard[data-tone="accent"] dd {
+  color: var(--accent);
+}
+
+.metricCard[data-tone="warm"] dd {
+  color: var(--warm);
+}
+
+.metricSub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.waveWrap {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.waveSvg {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 0.85rem;
+  border: 1px solid var(--soft-border);
+  background: var(--bg);
+  padding: 0.35rem;
+}
+
+.gridLine {
+  stroke: var(--soft-border);
+  stroke-dasharray: 3 4;
+  stroke-width: 1;
+}
+
+.deadlineLine {
+  stroke: var(--warm);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.25;
+}
+
+.deadlineLabel {
+  fill: var(--warm);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.pubStroke {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lateStroke {
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.privStroke {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.35;
+  stroke-dasharray: 2 3;
+  opacity: 0.8;
+}
+
+.pubDot {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.lateDot {
+  fill: var(--warm);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.dotLabel {
+  fill: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tableRegion {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border-radius: 0.8rem;
+  border: 1px solid var(--soft-border);
+  background: var(--bg);
+}
+
+.waveTable {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.waveTable th,
+.waveTable td {
+  padding: 0.42rem 0.6rem;
+  text-align: start;
+  border-bottom: 1px solid var(--soft-border);
+  white-space: nowrap;
+}
+
+.waveTable thead th {
+  color: var(--muted);
+  font-weight: 680;
+  background: var(--raised);
+}
+
+.waveTable tr[data-official="false"] {
+  color: var(--muted);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.barRow {
+  display: grid;
+  gap: 0.22rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--soft-border);
+}
+
+.barMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.barTitle {
+  font-weight: 620;
+}
+
+.barScore {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.barTrack {
+  block-size: 0.44rem;
+  border-radius: 999px;
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  block-size: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.barFill[data-tone="warm"] {
+  background: var(--warm);
+}
+
+.barFill[data-tone="neutral"] {
+  background: var(--muted);
+}
+
+.barDetail {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.caseExplorer {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.caseTabs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.caseTab {
+  min-block-size: 2.5rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--soft-border);
+  background: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.caseTab[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--raised);
+}
+
+.caseTab b[data-disposition="PAY"] {
+  color: var(--accent);
+}
+
+.caseTab b[data-disposition="DO_NOT_PAY"] {
+  color: var(--danger);
+}
+
+.caseDetail {
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--soft-border);
+  background: var(--bg);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.caseBanner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.dispositionBadge {
+  padding: 0.18rem 0.56rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 760;
+  letter-spacing: 0.06em;
+}
+
+.dispositionBadge[data-disposition="PAY"] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.dispositionBadge[data-disposition="DO_NOT_PAY"] {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.ruleNote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.fieldRows {
+  display: grid;
+  gap: 0.38rem;
+}
+
+.fieldItem {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  padding-top: 0.36rem;
+  border-top: 1px solid var(--soft-border);
+  font-size: 0.78rem;
+}
+
+.fieldName {
+  font-weight: 680;
+  color: var(--text);
+  margin-inline-end: 0.45rem;
+}
+
+.fieldBbox {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.fieldRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fieldVal {
+  font-variant-numeric: tabular-nums;
+}
+
+.certainty {
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 740;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--border);
+}
+
+.certainty[data-certainty="LEDGER"],
+.certainty[data-certainty="READ"] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.certainty[data-certainty="DERIVED"] {
+  color: var(--warm);
+  border-color: color-mix(in srgb, var(--warm) 45%, var(--border));
+}
+
+.certainty[data-certainty="VETO"] {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.linkPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-block-size: 2.35rem;
+  padding: 0.3rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--raised);
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.79rem;
+  font-weight: 660;
+}
+
+.linkPill:hover {
+  border-color: var(--accent);
+}

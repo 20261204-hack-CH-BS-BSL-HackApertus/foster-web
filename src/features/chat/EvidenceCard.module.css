@@ -1,13 +1,14 @@
 .card {
   display: grid;
-  gap: var(--chat-md);
+  gap: 0.75rem;
   min-width: 0;
-  padding: var(--chat-lg);
-  border: var(--chat-rim);
-  border-radius: var(--chat-round);
-  background: var(--raised);
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 1.05rem;
+  background: var(--surface);
   color: var(--text);
   overflow-wrap: anywhere;
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.35);
 }
 
 .card h3,
@@ -17,36 +18,80 @@
   margin: 0;
 }
 
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--raised));
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+}
+
 .card h3 {
-  font-size: 1.05em;
+  font-size: 0.98rem;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+
+.rows {
+  display: grid;
 }
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: var(--chat-sm);
-  padding-block: var(--chat-xs);
-  border-bottom: var(--chat-rim);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.65rem;
+  padding-block: 0.36rem;
+  border-bottom: 1px solid var(--soft-border);
+  font-size: 0.875rem;
+}
+
+.row:last-child {
+  border-bottom: 0;
 }
 
 .row dt,
-.card p {
+.note {
   color: var(--muted);
+}
+
+.note {
+  font-size: 0.82rem;
+  line-height: 1.48;
 }
 
 .row dd {
   font-variant-numeric: tabular-nums;
+  font-weight: 560;
 }
 
-.card a {
-  justify-self: start;
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  font-size: 0.82rem;
+}
+
+.links a {
   color: var(--accent);
-  text-underline-offset: 0.17em;
+  font-weight: 650;
+  text-underline-offset: 0.18em;
 }
 
 @media (max-width: 36rem) {
   .row {
     grid-template-columns: 1fr;
-    gap: var(--chat-xs);
+    gap: 0.2rem;
   }
 }
