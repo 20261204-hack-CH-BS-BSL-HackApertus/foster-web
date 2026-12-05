@@ -4,6 +4,8 @@ import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 import { generateReply, ModelError } from "./provider.ts";
 import { kaggleLinks, originalPublicScoreUrl, submissionsUrl } from "./kaggle-links.ts";
+import { waveProvenance, waveProvenanceUrl } from "../dashboard/kaggle-results.ts";
+import { selectEvidence } from "./selection.ts";
 
 const model = "apertus-v1-5-8b";
 const dummy = randomBytes(16).toString("hex");
@@ -34,7 +36,17 @@ const server = createServer(async (req, res) => {
     const record = JSON.parse(body.messages[0].content.split("\n").at(-1));
     assert.equal(record.id, req.url.slice(1));
     assert.deepEqual(record.source, historySource);
+    assert.equal(record.kaggle_ranked_submission_ref, waveProvenance.ranked_submission_ref);
+    assert.ok(!waveProvenance.practice.some(entry => entry.ref === record.kaggle_ranked_submission_ref));
     assert.deepEqual(record.first_submission_receipt, firstSource);
+    assert.deepEqual(record.team_method_provenance, {
+      title: kaggleLinks.fr.methods, url: waveProvenanceUrl, observed_utc: waveProvenance.observed_utc,
+      late_practice_count: waveProvenance.practice.length,
+      retained_team_csv_audit: {
+        observed_utc: waveProvenance.retained_csv_audit.observed_utc, matched_count: waveProvenance.retained_csv_audit.matched_refs.length,
+        checksum_source: "Foster", kaggle_file_checksum_supplied: false,
+      },
+    });
     return res.writeHead(200, {"content-type":"text/event-stream"}).end(content + stop + done);
   }
   if (req.url === "/http-error") return res.writeHead(429).end();
@@ -75,11 +87,21 @@ try {
   assert.deepEqual(chunks.map(x=>x.token), ["é", "vidence"]);
   assert.ok(chunks[1].time - chunks[0].time >= 25);
   assertions.push("success");
+  const waveQuestions = { en: "What was Wave 3?", es: "¿Qué método se utilizó en la ola 3?", de: "Welche Methode kam bei Welle 3 zum Einsatz?",
+    fr: "Qui identifie la méthode de la vague 3 ?", it: "Quale metodo fu usato per l’ondata 3?" };
+  for (const [locale, question] of Object.entries(waveQuestions)) {
+    assert.deepEqual(selectEvidence([{ role: "user", content: question }]), { topic: "benchmark", view: "kaggle-public" });
+    assert.match(kaggleLinks[locale].ranked, /Kaggle.*Foster/);
+    const audit = waveProvenance.retained_csv_audit;
+    const note = kaggleLinks[locale].audit(audit.observed_utc, audit.matched_refs.length);
+    for (const detail of [audit.observed_utc, String(audit.matched_refs.length), "SHA-256", "Foster", "Kaggle"]) assert.ok(note.includes(detail));
+  }
   for (const id of ["kaggle-public", "kaggle-comparison"]) {
     const card = { ...evidence, id, kind:"benchmark", source:firstSource };
     await run(id, () => {}, card);
     assert.deepEqual(card.source, firstSource);
     assert.equal(Object.hasOwn(card, "first_submission_receipt"), false);
+    assert.equal(Object.hasOwn(card, "team_method_provenance"), false);
     assertions.push(id);
   }
   const failures = {

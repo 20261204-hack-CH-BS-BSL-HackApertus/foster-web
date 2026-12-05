@@ -20,8 +20,9 @@ function select(question: string): Selection | undefined {
     return {topic:'benchmark',view:'supplier-holdout'};
   }
   const leaderboard = /\bleaderboard\b|clasificacion publica|tabla de posiciones|offentliche rangliste|classement public|classifica pubblica/.test(text);
-  const standing = /score|rank|standing|result|puntuacion|puesto|posicion|punto|rang|platz|wertung|punkt|rangliste|classifica|classement|punteggio|posizione|comp[ae]|vergleich|publi|offentlich|submission|envio|einreichung|soumission|invii|invio|privat|final/.test(text);
-  const kaggle = leaderboard || /\bkaggle\b/.test(text) && (standing || /^kaggle[ ?!.]*$/.test(text));
+  const standing = /score|rank|standing|result|puntuacion|puesto|posicion|punto|rang|platz|wertung|punkt|rangliste|classifica|classement|punteggio|posizione|comp[ae]|vergleich|publi|offentlich|submission|envio|einreichung|soumission|invii|invio|privat|final|method|metod|verfahren|practice|practica|pratique|ubung|esercitazion/.test(text);
+  const wave = /\b(?:wave|ola|oleada|welle|vague|ondata)[ -]*[123]\b/.test(text);
+  const kaggle = leaderboard || wave || /\bkaggle\b/.test(text) && (standing || /^kaggle[ ?!.]*$/.test(text));
   if (kaggle) {
     const controls = /\bpdfs?\b/.test(text) && /organi[sz]|veranstalter|sponsor|etiquet|beschriftet|etichett|annot|label(?:l)?ed/.test(text) ||
       /(?:eight|ocho|acht|huit|otto|8)\s+(?:labeled\s+|etiquetados\s+|beschriftete\w*\s+|annotes?\s+|etichettati\s+)?(?:control|kontroll|controll)/.test(text);

@@ -1,6 +1,7 @@
 import { isObject, type ChatRequest, type Evidence, type ErrorCode } from './protocol';
 import type { providerConfig } from './server-config';
 import { kaggleLinks, originalPublicScoreUrl, submissionsUrl } from './kaggle-links';
+import { kaggleResults, waveProvenance, waveProvenanceUrl } from '../dashboard/kaggle-results';
 
 type Provider = NonNullable<ReturnType<typeof providerConfig>>;
 export class ModelError extends Error {
@@ -16,7 +17,16 @@ export async function generateReply(config: Provider, request: ChatRequest, evid
   const record = currentKaggle ? {
     ...evidence,
     source: { title: links.history, url: submissionsUrl },
+    kaggle_ranked_submission_ref: kaggleResults.ranked_submission_ref,
     first_submission_receipt: { title: links.original, url: originalPublicScoreUrl },
+    team_method_provenance: {
+      title: links.methods, url: waveProvenanceUrl, observed_utc: waveProvenance.observed_utc,
+      late_practice_count: waveProvenance.practice.length,
+      retained_team_csv_audit: {
+        observed_utc: waveProvenance.retained_csv_audit.observed_utc, matched_count: waveProvenance.retained_csv_audit.matched_refs.length,
+        checksum_source: 'Foster', kaggle_file_checksum_supplied: false,
+      },
+    },
   } : evidence;
   const system = `${contract}\nAnswer in ${languageNames[request.locale]}. The bounded public evidence tool returned this record:\n${JSON.stringify(record)}`;
   const response = await fetch(config.endpoint, { method: 'POST', redirect: 'error', cache: 'no-store', signal,

@@ -5,7 +5,7 @@ import grounding from "../../../public/evidence/598c1a8/grounding.json";
 import pdf from "../../../public/evidence/598c1a8/pdf-cases.json";
 import textCases from "../../../public/evidence/598c1a8/text-cases.json";
 import officialPdf from "../../../public/evidence/organizer-pdf/score.json";
-import { kaggleMethodName, kaggleResults } from "../dashboard/kaggle-results";
+import { kaggleMethodName, kaggleResults, waveProvenance } from "../dashboard/kaggle-results";
 import { evidenceCopy, imageEvidenceCopy, officialPdfCard, kaggleHistoryCard } from "./evidence-copy";
 import { kaggleLinks } from "./kaggle-links";
 import type { Evidence, Locale } from "./protocol";
@@ -62,7 +62,13 @@ export async function lookupEvidence(topic: Evidence["kind"], locale: Locale, ca
     return supplierAssessmentCard(locale, assessment);
   }
   if ((view === "kaggle-public" || view === "kaggle-comparison") && topic === "benchmark") {
-    return kaggleHistoryCard(locale, kaggleResults, method => kaggleMethodName(locale, method), kaggleLinks[locale].original, view === "kaggle-comparison" ? officialPdf : undefined);
+    const links = kaggleLinks[locale];
+    const card = kaggleHistoryCard(locale, kaggleResults, method => kaggleMethodName(locale, method), links.original, view === "kaggle-comparison" ? officialPdf : undefined);
+    const ranked = kaggleResults.submissions.find(entry => entry.ref === kaggleResults.ranked_submission_ref);
+    if (ranked) card.rows.push({ label: links.ranked, value: `#${ranked.ref} · ${kaggleMethodName(locale, ranked.method)}` });
+    const audit = waveProvenance.retained_csv_audit;
+    card.note += ` ${links.scope(waveProvenance.observed_utc, waveProvenance.practice.length)} ${links.audit(audit.observed_utc, audit.matched_refs.length)}`;
+    return card;
   }
   if (view === "organizer-pdf" && topic === "benchmark") return officialPdfCard(locale, officialPdf);
   if ((view === "native" || view === "hosted" || view === "paired" || view === "h200-paired" || view === "organizer-t4") && topic === "benchmark") return studyEvidence(view, locale);
