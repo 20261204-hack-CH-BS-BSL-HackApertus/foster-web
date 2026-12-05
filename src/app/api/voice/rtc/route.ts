@@ -42,6 +42,9 @@ export async function DELETE(request: Request) {
   if (request.headers.get('x-foster-voice-consent') !== 'azure-realtime') return fail(403, 'consent');
   const handle = request.headers.get('x-foster-rtc-session');
   if (!handle || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(handle)) return fail(400, 'invalid_handle');
-  if (!await closeRtcCall(session.id, handle)) return fail(503, 'release_unconfirmed');
-  return new Response(null, { status: 204, headers });
+  const release = await closeRtcCall(session.id, handle);
+  if (release === 'unconfirmed') return fail(503, 'release_unconfirmed');
+  const responseHeaders = new Headers(headers);
+  if (release === 'provider-confirmed') responseHeaders.set('X-Foster-RTC-Release', release);
+  return new Response(null, { status: 204, headers: responseHeaders });
 }

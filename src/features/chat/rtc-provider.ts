@@ -51,9 +51,10 @@ function reserve(owner: string): string | null {
   return handle;
 }
 
-export async function closeRtcCall(owner: string, handle: string): Promise<boolean> {
+export async function closeRtcCall(owner: string, handle: string): Promise<'absent' | 'provider-confirmed' | 'unconfirmed'> {
   const call = active.get(handle);
-  return call?.owner === owner ? call.end() : true;
+  if (call?.owner !== owner) return 'absent';
+  return await call.end() ? 'provider-confirmed' : 'unconfirmed';
 }
 
 async function hangUp(config: RtcConfig, callId: string): Promise<boolean> {
@@ -63,6 +64,7 @@ async function hangUp(config: RtcConfig, callId: string): Promise<boolean> {
   const token = await rtcAccessToken(config, signal);
   const response = await fetch(url, { method: 'POST', signal, cache: 'no-store', redirect: 'error',
     headers: { Authorization: `Bearer ${token}` } });
+  console.info('foster.voice.provider_hangup', response.status);
   await response.body?.cancel();
   return response.ok;
 }
