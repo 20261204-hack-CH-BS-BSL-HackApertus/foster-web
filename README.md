@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Foster web
 
-## Getting Started
+Foster is a five-language Next.js workspace for reviewing invoice evidence. The landing page and `/deck/202612051000` are public. The demo button creates a signed, temporary reviewer session for `/workspace` and `/chat`.
 
-First, run the development server:
+## Run in an Ubuntu sandbox
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Use the repository root as the Docker build context. Builder dependencies come from the pinned Bun lockfile. The final image contains standalone Next.js behind a Bun WebSocket gateway. Terminate HTTPS at the ingress and route to container port 3000. Demo sessions use secure cookies.
+
+```sh
+docker build -t foster-web .
+docker run --rm --env-file .env -p 3000:3000 foster-web
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Supply the following runtime values through the deployment secret store. Keep private env files outside version control.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Name | Value |
+|---|---|
+| `FOSTER_SESSION_SECRET` | A randomly generated signing secret of at least 32 characters |
+| `KEERA_BASE_URL` | `https://gateway.keera.ch/api/v1` |
+| `KEERA_API_KEY` | The authorized team Keera credential |
+| `KEERA_MODEL` | `apertus-v1-5-8b` (default) or `apertus-v1-5-70b` |
+| `FOSTER_DIARIZATION_ORIGIN` | Optional internal HTTPS origin for the private Nemotron service |
+| `FOSTER_DIARIZATION_TOKEN` | Bearer credential shared only with the configured private service |
+| `FOSTER_REVIEW_ORIGIN` | Internal HTTPS origin of the Foster review Container App |
+| `FOSTER_REVIEW_AGENT_TOKEN` | Private bearer used by the web service when recording an Apertus proposal |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Select an invoice CSV in the workspace to review and export decisions in the browser. The companion uses the question, recent conversation and published demonstration evidence with the configured provider. An available on-device browser speech pack enables local dictation. The speaker-analysis control accepts a separate explicit clip when an internal diarization service is configured.
 
-## Learn More
+The trace tab keeps a separate, session-scoped review history for each of the eight public invoice fixtures. A reviewer can request an Apertus proposal, add guidance, then verify the resulting revision. The private review service persists the event stream. The one-minute demonstration is available at `/demo/foster-demo.mp4`.
 
-To learn more about Next.js, take a look at the following resources:
+## Verification
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+In the Ubuntu build sandbox, run the browser-independent invoice tests with Node 24.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```sh
+node --experimental-strip-types --test src/features/dashboard/explorer/*.test.mjs
+```
 
-## Deploy on Vercel
+Open the HTTPS app to exercise demo sign-in, interactive receipts, CSV review, chat, sign-out and PWA installation. The installed app has a public offline screen. The pitch supports keyboard navigation, slide links and printing.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Interface
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The app uses scoped CSS Modules and global theme tokens in `src/styles/globals.css`. The self-hosted Urbanist variable font is distributed with its SIL Open Font License in `src/styles/fonts/OFL.txt`.
