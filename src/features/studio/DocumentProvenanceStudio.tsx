@@ -13,6 +13,14 @@ import styles from "./DocumentProvenanceStudio.module.css";
 
 const ZOOM_STEPS = [0.8, 0.9, 1, 1.15, 1.3] as const;
 
+const explorerGuide = {
+  en: { scope: "The fields and checks in these examples are predefined.", link: "Open your own invoice CSV in the explorer" },
+  es: { scope: "Los campos y las comprobaciones de estos ejemplos están predefinidos.", link: "Abrir tu propio CSV de facturas en el explorador" },
+  de: { scope: "Die Felder und Prüfungen dieser Beispiele sind vorgegeben.", link: "Eigene Rechnungsdaten als CSV im Explorer öffnen" },
+  fr: { scope: "Les champs et les contrôles de ces exemples sont prédéfinis.", link: "Ouvrir votre propre fichier CSV de factures dans l’explorateur" },
+  it: { scope: "I campi e le verifiche di questi esempi sono predefiniti.", link: "Apri il tuo CSV di fatture nell’esploratore" },
+} satisfies Record<Locale, { scope: string; link: string }>;
+
 function badgeStyle(certainty: ProvenanceCertainty): string {
   switch (certainty) {
     case "READ · OCR/QR":
@@ -80,7 +88,8 @@ export default function DocumentProvenanceStudio({ locale }: { locale: Locale })
           <h2 id="provenance-studio-title" className={styles.title}>
             {t.title}
           </h2>
-          <p className={styles.subtitle}>{t.subtitle}</p>
+          <p className={styles.subtitle}>{t.subtitle} {explorerGuide[locale].scope}{" "}
+            <a href="#explorer">{explorerGuide[locale].link}</a>.</p>
         </div>
         <span
           className={`${styles.verdictBadge} ${
