@@ -7,4 +7,5 @@
 @media (max-width: 32rem) {
   .comparison { font-size: .88rem; }
   .comparison th, .comparison td { padding-inline: .25rem; }
+  .comparison th { hyphens: auto; overflow-wrap: anywhere; }
 }
