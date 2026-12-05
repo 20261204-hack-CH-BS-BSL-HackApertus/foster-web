@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
 import nextConfig from "../../../next.config.ts";
 import { kaggleResults, waveProvenance } from "../dashboard/kaggle-results.ts";
 import { englishDeck } from "./content.ts";
@@ -16,6 +20,32 @@ const allDecks = {
   en: englishDeck,
   ...localizedDecks,
 };
+
+test("the server renders a complete SVG tooltip for each official submission", async () => {
+  const visualUrl = new URL("./SlideVisual.tsx", import.meta.url);
+  const cssUrl = new URL("./deck.module.css", import.meta.url);
+  const loader = registerHooks({
+    load(url, context, nextLoad) {
+      if (url === cssUrl.href) return { format: "module", source: "export default {};", shortCircuit: true };
+      if (url !== visualUrl.href) return nextLoad(url, context);
+      const { outputText } = ts.transpileModule(readFileSync(visualUrl, "utf8"), {
+        fileName: "SlideVisual.tsx",
+        compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+      });
+      return { format: "module", source: outputText, shortCircuit: true };
+    },
+  });
+  try {
+    const { SlideVisual } = await import(visualUrl.href);
+    const svg = renderToStaticMarkup(createElement(SlideVisual, { slideIndex: 4, visuals: englishDeck.visuals }));
+    const titles = [...svg.matchAll(/<title>([^<]*)<\/title>/g)].map(match => match[1]);
+    const { publicLegend, privateLegend } = englishDeck.visuals.slide5;
+    assert.deepEqual(titles, kaggleResults.submissions.map(entry =>
+      `#${entry.ref} · ${entry.submitted_utc.split("T")[1]} · ${publicLegend} ${entry.public_score} · ${privateLegend} ${entry.private_score}`));
+  } finally {
+    loader.deregister();
+  }
+});
 
 test("all five locales provide complete controls, fullscreen labels, and five slides", () => {
   const locales = ["en", "es", "de", "fr", "it"];

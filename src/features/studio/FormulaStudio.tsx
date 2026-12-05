@@ -145,7 +145,7 @@ B = ${t.decision}`}</pre>
               {state.kind === "controls" ? t.controls : "OCR ⊕ QR"}
             </text>
             <text x="20" y="58" fill="var(--muted)" fontSize="9.5" data-formula-component="extraction">
-              <title>{t.extraction} · {t.unknown}</title>E = —
+              <title>{`${t.extraction} · ${t.unknown}`}</title>E = —
             </text>
 
             <rect

@@ -416,7 +416,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           const isFinal = idx === KAGGLE_TRAJECTORY.length - 1;
           return (
             <g key={pt.ref} data-submission-ref={pt.ref}>
-              <title>#{pt.ref} · {pt.time} · {v.publicLegend} {pt.pubText} · {v.privateLegend} {pt.privText}</title>
+              <title>{`#${pt.ref} · ${pt.time} · ${v.publicLegend} ${pt.pubText} · ${v.privateLegend} ${pt.privText}`}</title>
               <circle cx={pt.x} cy={yPriv} r={isFinal ? 5 : 3.5} fill="var(--warm)" />
               <circle cx={pt.x} cy={yPub} r={isFinal ? 6 : 4.2} fill="var(--accent)" />
               {isFinal && <circle cx={pt.x} cy={yPub} r="10" fill="none" stroke="var(--accent)" strokeWidth="1.5" />}
