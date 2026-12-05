@@ -1,0 +1,29 @@
+{
+  "source": {
+    "repository": "20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph",
+    "commit": "598c1a82898d6fd094b83246269543e23f7c9bff68a411e30a2945d4dfd8c5bf",
+    "path": "deepsearch/grounding/grounding-en.md",
+    "sha256": "023f6c74867e1744c69c503cdcf0931e4a240bfa9991fba64755909b4212a48a",
+    "url": "https://github.com/20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph/blob/598c1a82898d6fd094b83246269543e23f7c9bff68a411e30a2945d4dfd8c5bf/deepsearch/grounding/grounding-en.md"
+  },
+  "scope": "Held-out team-generated PNG pages processed by the image-only joint supplier identifier reader. Timings exclude network transit and Azure scheduling.",
+  "run": "dt3g",
+  "mode": "joint",
+  "input": "PNG",
+  "pages": 32,
+  "visible": 16,
+  "blank": 8,
+  "redacted": 8,
+  "languages": [
+    "en",
+    "de",
+    "fr",
+    "it"
+  ],
+  "mean_positive_iou": 0.845,
+  "positive_matches_iou_050": 16,
+  "positive_matches_iou_075": 16,
+  "false_boxes_on_negative_pages": 0,
+  "warm_completion_p50_ms": 418.64,
+  "warm_completion_p95_ms": 533.31
+}

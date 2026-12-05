@@ -1,0 +1,188 @@
+{
+  "source": {
+    "repository": "20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph",
+    "commit": "598c1a82898d6fd094b83246269543e23f7c9bff68a411e30a2945d4dfd8c5bf",
+    "path": "deepsearch/benchmark/receipts.json",
+    "sha256": "f2a6b0bb111516bb4462d7e9cd4c14cc3f398cd61496a8c6c429d9060a6a49ca",
+    "url": "https://github.com/20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph/blob/598c1a82898d6fd094b83246269543e23f7c9bff68a411e30a2945d4dfd8c5bf/deepsearch/benchmark/receipts.json"
+  },
+  "scope": "Eight team-authored text examples in four languages. Each strategy used the same examples. These are development fixtures.",
+  "cases": [
+    {
+      "id": "en-match",
+      "language": "en",
+      "page": "INVOICE No. EN-W7 | Currency CHF | Subtotal 80.00 | Total due 86.40 | Pay to ACCT-ORCHID.",
+      "register": {
+        "status": "active",
+        "paid": false,
+        "account": "ACCT-ORCHID",
+        "currency": "CHF",
+        "order": 86.4
+      },
+      "truth": {
+        "number": "EN-W7",
+        "currency": "CHF",
+        "total": 86.4,
+        "account": "ACCT-ORCHID",
+        "disposition": "pay"
+      }
+    },
+    {
+      "id": "en-account",
+      "language": "en",
+      "page": "Invoice EN-N4. Currency CHF. Net 20.00. Total 21.60. Payment account ACCT-SLATE.",
+      "register": {
+        "status": "active",
+        "paid": false,
+        "account": "ACCT-CEDAR",
+        "currency": "CHF",
+        "order": 21.6
+      },
+      "truth": {
+        "number": "EN-N4",
+        "currency": "CHF",
+        "total": 21.6,
+        "account": "ACCT-SLATE",
+        "disposition": "not_pay"
+      }
+    },
+    {
+      "id": "de-match",
+      "language": "de",
+      "page": "Rechnung Nr. DE-P3. Währung EUR. Zwischensumme 49,00. Rechnungsbetrag 53,90. Zahlungskonto ACCT-FARN.",
+      "register": {
+        "status": "active",
+        "paid": false,
+        "account": "ACCT-FARN",
+        "currency": "EUR",
+        "order": 53.9
+      },
+      "truth": {
+        "number": "DE-P3",
+        "currency": "EUR",
+        "total": 53.9,
+        "account": "ACCT-FARN",
+        "disposition": "pay"
+      }
+    },
+    {
+      "id": "de-paid",
+      "language": "de",
+      "page": "Rechnung DE-H9. Gesamtbetrag CHF 125,00. Konto ACCT-ALP. Zwischensumme CHF 100,00.",
+      "register": {
+        "status": "active",
+        "paid": true,
+        "account": "ACCT-ALP",
+        "currency": "CHF",
+        "order": 125.0
+      },
+      "truth": {
+        "number": "DE-H9",
+        "currency": "CHF",
+        "total": 125.0,
+        "account": "ACCT-ALP",
+        "disposition": "not_pay"
+      }
+    },
+    {
+      "id": "fr-match",
+      "language": "fr",
+      "page": "Facture nº FR-C8 — devise CHF. Sous-total 35,00. Total à payer 37,80. Compte de paiement ACCT-LILAS.",
+      "register": {
+        "status": "active",
+        "paid": false,
+        "account": "ACCT-LILAS",
+        "currency": "CHF",
+        "order": 37.8
+      },
+      "truth": {
+        "number": "FR-C8",
+        "currency": "CHF",
+        "total": 37.8,
+        "account": "ACCT-LILAS",
+        "disposition": "pay"
+      }
+    },
+    {
+      "id": "fr-total",
+      "language": "fr",
+      "page": "Facture FR-K2. Devise EUR. Montant total 191,00. Compte bénéficiaire ACCT-AUBE.",
+      "register": {
+        "status": "active",
+        "paid": false,
+        "account": "ACCT-AUBE",
+        "currency": "EUR",
+        "order": 119.0
+      },
+      "truth": {
+        "number": "FR-K2",
+        "currency": "EUR",
+        "total": 191.0,
+        "account": "ACCT-AUBE",
+        "disposition": "not_pay"
+      }
+    },
+    {
+      "id": "it-match",
+      "language": "it",
+      "page": "Fattura IT-G6. Valuta EUR. Imponibile 75,00. Totale da pagare 82,50. Conto ACCT-PRATO.",
+      "register": {
+        "status": "active",
+        "paid": false,
+        "account": "ACCT-PRATO",
+        "currency": "EUR",
+        "order": 82.5
+      },
+      "truth": {
+        "number": "IT-G6",
+        "currency": "EUR",
+        "total": 82.5,
+        "account": "ACCT-PRATO",
+        "disposition": "pay"
+      }
+    },
+    {
+      "id": "it-absent",
+      "language": "it",
+      "page": "Fattura IT-J5. Valuta CHF. Totale 64,00. Conto per il pagamento: non indicato.",
+      "register": {
+        "status": "active",
+        "paid": false,
+        "account": "ACCT-LUCE",
+        "currency": "CHF",
+        "order": 64.0
+      },
+      "truth": {
+        "number": "IT-J5",
+        "currency": "CHF",
+        "total": 64.0,
+        "account": null,
+        "disposition": "not_pay"
+      }
+    }
+  ],
+  "paired_scores": {
+    "joint": {
+      "model": "swiss-ai/Apertus-v1.5-8B",
+      "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+      "device": "Tesla T4",
+      "cases": 8,
+      "valid_json_contract": 1,
+      "all_exact": 1,
+      "balanced_accuracy": 0.125,
+      "median_generation_s": 6.224197274999824,
+      "run_id": "cff3b06c-9bb2-4f5e-9b68-0cae4444d430"
+    },
+    "extract": {
+      "model": "swiss-ai/Apertus-v1.5-8B",
+      "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+      "device": "Tesla T4",
+      "cases": 8,
+      "valid_json_contract": 8,
+      "all_exact": 8,
+      "balanced_accuracy": 1.0,
+      "median_generation_s": 4.08277406399975,
+      "run_id": "f9911425-431c-4945-8266-51a6d2ab0e98"
+    }
+  }
+}

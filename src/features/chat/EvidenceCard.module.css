@@ -1,0 +1,52 @@
+.card {
+  display: grid;
+  gap: var(--chat-md);
+  min-width: 0;
+  padding: var(--chat-lg);
+  border: var(--chat-rim);
+  border-radius: var(--chat-round);
+  background: var(--raised);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.card h3,
+.card dl,
+.card dd,
+.card p {
+  margin: 0;
+}
+
+.card h3 {
+  font-size: 1.05em;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--chat-sm);
+  padding-block: var(--chat-xs);
+  border-bottom: var(--chat-rim);
+}
+
+.row dt,
+.card p {
+  color: var(--muted);
+}
+
+.row dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.card a {
+  justify-self: start;
+  color: var(--accent);
+  text-underline-offset: 0.17em;
+}
+
+@media (max-width: 36rem) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: var(--chat-xs);
+  }
+}

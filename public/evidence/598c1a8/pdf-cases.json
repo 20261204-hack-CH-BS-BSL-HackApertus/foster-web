@@ -1,0 +1,108 @@
+{
+  "source": {
+    "repository": "20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph",
+    "commit": "598c1a82898d6fd094b83246269543e23f7c9bff68a411e30a2945d4dfd8c5bf",
+    "path": "deepsearch/benchmark/uid-evidence-receipt.json",
+    "sha256": "5f253fbbe8742824d35dc166926f531ff25aa6d4d995b04779615a1962248ea9",
+    "url": "https://github.com/20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph/blob/598c1a82898d6fd094b83246269543e23f7c9bff68a411e30a2945d4dfd8c5bf/deepsearch/benchmark/uid-evidence-receipt.json"
+  },
+  "scope": "Two team-generated synthetic PDFs, each with its own synthetic SQLite ledger",
+  "execution": "job-apertus-selfhost-lc8se7f",
+  "model": "swiss-ai/Apertus-v1.5-8B",
+  "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+  "finished_utc": "2026-12-04T22:53:06.239225+00:00",
+  "reference": "deepsearch/benchmark/uid-evidence-receipt.json",
+  "cases": [
+    {
+      "case": "authored-raster-invoice-v1",
+      "pdf_sha256": "ae1a9b28f0bad08643629f7a905a45645ccac6a4782b06ea636f7cbd21662ad7",
+      "expected_disposition": "not_pay",
+      "predicted_disposition": "not_pay",
+      "exact_leaf_fields_before_uid_check": 14,
+      "total_leaf_fields": 15,
+      "exact_leaf_fields": 15,
+      "expected_non_null_fields": 7,
+      "exact_non_null_fields": 7,
+      "mismatched_fields": [],
+      "elapsed_s": 17.4454,
+      "pdf_sources": [
+        {
+          "page": 1,
+          "source": "ocr"
+        }
+      ],
+      "ledger_checks": {
+        "vendor_match_count": 1,
+        "blacklist_match": true,
+        "paid_before_invoice_issue": false,
+        "printed_uid_matches_vendor": null,
+        "printed_name_matches_vendor": true,
+        "printed_iban_matches_vendor": null
+      },
+      "supplier_uid_evidence": {
+        "proposal_present": true,
+        "proposal_matches_expected": false,
+        "retained_present": false,
+        "retained_matches_expected": true,
+        "reason": "invalid_format",
+        "page": null,
+        "line": null
+      },
+      "generation": {
+        "calls": 2,
+        "eos_stops": 2,
+        "length_stops": 0,
+        "prompt_tokens": 567,
+        "generated_tokens": 148,
+        "generation_s": 16.457771
+      }
+    },
+    {
+      "case": "authored-two-party-uids-v1",
+      "pdf_sha256": "1cc6c4d015b8aac238f2d3209b7a65de0cad76fea9e0aafd65d292678aed5a9e",
+      "expected_disposition": "pay",
+      "predicted_disposition": "not_pay",
+      "exact_leaf_fields_before_uid_check": 13,
+      "total_leaf_fields": 15,
+      "exact_leaf_fields": 13,
+      "expected_non_null_fields": 9,
+      "exact_non_null_fields": 8,
+      "mismatched_fields": [
+        "issuer.uid",
+        "issuer.address.country"
+      ],
+      "elapsed_s": 21.5747,
+      "pdf_sources": [
+        {
+          "page": 1,
+          "source": "ocr"
+        }
+      ],
+      "ledger_checks": {
+        "vendor_match_count": 1,
+        "blacklist_match": false,
+        "paid_before_invoice_issue": false,
+        "printed_uid_matches_vendor": null,
+        "printed_name_matches_vendor": true,
+        "printed_iban_matches_vendor": true
+      },
+      "supplier_uid_evidence": {
+        "proposal_present": true,
+        "proposal_matches_expected": false,
+        "retained_present": false,
+        "retained_matches_expected": false,
+        "reason": "invalid_format",
+        "page": null,
+        "line": null
+      },
+      "generation": {
+        "calls": 2,
+        "eos_stops": 2,
+        "length_stops": 0,
+        "prompt_tokens": 675,
+        "generated_tokens": 183,
+        "generation_s": 20.550639
+      }
+    }
+  ]
+}

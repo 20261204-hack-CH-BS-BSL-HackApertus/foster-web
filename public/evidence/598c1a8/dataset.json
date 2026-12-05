@@ -1,0 +1,25 @@
+{
+  "source": {
+    "repository": "20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph",
+    "commit": "598c1a82898d6fd094b83246269543e23f7c9bff68a411e30a2945d4dfd8c5bf",
+    "path": "deepsearch/challenge/challenge-en.md",
+    "sha256": "ca1343ef760e873a93c18512fec888b82bb292708995cdb53ebf9174a2b6420c",
+    "url": "https://github.com/20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph/blob/598c1a82898d6fd094b83246269543e23f7c9bff68a411e30a2945d4dfd8c5bf/deepsearch/challenge/challenge-en.md"
+  },
+  "scope": "Aggregate counts from the organizer-supplied synthetic invoice data. Test answers are withheld.",
+  "training": 400,
+  "test": 200,
+  "pay": 168,
+  "hold": 232,
+  "languages": [
+    "en",
+    "de",
+    "fr",
+    "it"
+  ],
+  "vendors": 140,
+  "blacklist": 20,
+  "priorPayments": 632,
+  "chf": 285,
+  "eur": 115
+}
