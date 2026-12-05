@@ -14,12 +14,18 @@ function select(question: string): Selection | undefined {
   const hosted = /gemini|\bcarbon\b|\bdecision[ -]?1\b/.test(text);
   if ((t4 && (h200 || hosted)) || /\b(?:six[ -]runs?|seis ejecuciones|sechs laufe|six essais|sei esecuzioni)\b/.test(text)) return {topic:'benchmark',view:'paired'};
   if (t4) return {topic:'benchmark',view:'organizer-t4'};
+  const organizer = /organi[sz]|sponsor|artificialy|veranstalter|patrocin|offiziell|official|oficial|officiel|ufficial|labeled|labelled|etiquet|beschriftet|annot[eié]|etichett/.test(text);
+  const invoiceScore = /\bpdfs?\b|\bocr\b|weighte?d extraction|\bscorer\b|\bscore\b|puntuaci|evaluador|bewertung|auswertung|punteggio|evaluation|benchmark/.test(text);
+  if ((organizer && invoiceScore) || /\b(?:challenge score|competition score|puntuacion del reto|wettbewerbswertung|score du defi|punteggio della sfida)\b/.test(text)) {
+    return {topic:'benchmark',view:'organizer-pdf'};
+  }
   if (/grounding|locali[sz]|lokalisier|recuadro|bounding box|\biou\b|\bp95\b.*\bpng\b/.test(text)) return {topic:'benchmark',view:'grounding'};
   if (/\bpdfs?\b|\bocr\b|falso (?:bloqueo|positivo)|false hold/.test(text)) return {topic:'benchmark',view:'pdf'};
   if (hosted && h200) return {topic:'benchmark',view:'h200-paired'};
   if (hosted) {
     return {topic:'benchmark',view:/apertus|foster[ -]?one|\bh200\b|\bbf16\b/.test(text) ? 'paired' : 'hosted'};
   }
+  if (/^\/benchmark\s*$/.test(text)) return {topic:'benchmark',view:'organizer-pdf'};
   if (/foster[ -]?one|\bh200\b|\bbf16\b|rank.one/.test(text)) return {topic:'benchmark',view:'native'};
   if (/\b322\b|\b644\b|\b78\b|augment|aument|erweiter|augmentation|prepar|aufbereit|issuer.group|grouped split|particion|aufteilung|validaci|validier|validation|validazion/.test(text)) return {topic:'dataset',view:'preparation'};
   if (/(?:\/benchmark|benchmark|score|metric|compar|accuracy|performance|genauigkeit|bewertung|precision|punteggi|latenz|latenc|rendimiento)/.test(text)) return {topic:'benchmark'};

@@ -162,3 +162,30 @@ export function organizerT4Card(locale: Locale, run: T4Receipt): Evidence {
     note, source: { title: evidenceCopy[locale].source, url: "/evidence/decision-controls/organizer-t4.json" },
   };
 }
+
+type OfficialPdfScore = typeof import("../../../public/evidence/organizer-pdf/score.json");
+const scoredPdfCopy = {
+  en: ["Official scorer · labeled organizer PDFs", "Labeled invoices", "Weighted extraction", "Balanced decision accuracy", "Product score", "Expected · pay / hold", "Predicted · pay / hold", "Correct pays / correct holds", "The organizer’s scorer evaluated eight selected labeled training PDFs. The model held all eight. The hidden Kaggle test score and rank are separate from this control."],
+  es: ["Evaluador oficial · PDF etiquetados del organizador", "Facturas etiquetadas", "Extracción ponderada", "Exactitud balanceada de decisión", "Producto", "Esperadas · pagar / retener", "Predichas · pagar / retener", "Pagos correctos / retenciones correctas", "El evaluador del organizador puntuó ocho PDF de entrenamiento etiquetados y seleccionados. El modelo retuvo los ocho. La puntuación del test oculto y el puesto en Kaggle se determinan por separado."],
+  de: ["Offizielle Auswertung · beschriftete Veranstalter-PDFs", "Beschriftete Rechnungen", "Gewichtete Extraktion", "Balancierte Entscheidungsgenauigkeit", "Produktwert", "Erwartet · zahlen / zurückhalten", "Vorhergesagt · zahlen / zurückhalten", "Korrekt gezahlt / korrekt zurückgehalten", "Die offizielle Auswertung prüfte acht ausgewählte beschriftete Trainings-PDFs. Das Modell hielt alle acht zurück. Die Wertung und Platzierung im verdeckten Kaggle-Test werden separat ermittelt."],
+  fr: ["Évaluation officielle · PDF annotés de l’organisateur", "Factures annotées", "Extraction pondérée", "Exactitude équilibrée des décisions", "Score produit", "Attendus · payer / retenir", "Prédits · payer / retenir", "Paiements corrects / retenues correctes", "L’outil d’évaluation de l’organisateur a mesuré huit PDF annotés sélectionnés dans le jeu d’entraînement. Le modèle a retenu les huit paiements. Le score du test caché et le classement Kaggle sont établis séparément."],
+  it: ["Valutazione ufficiale · PDF etichettati dell’organizzatore", "Fatture etichettate", "Estrazione ponderata", "Accuratezza bilanciata delle decisioni", "Punteggio prodotto", "Attese · pagare / sospendere", "Previste · pagare / sospendere", "Pagamenti corretti / sospensioni corrette", "Il valutatore dell’organizzatore ha esaminato otto PDF etichettati selezionati dal gruppo di addestramento. Il modello ha sospeso tutti gli otto pagamenti. Punteggio e posizione del test nascosto di Kaggle si determinano separatamente."],
+} as const;
+
+export function officialPdfCard(locale: Locale, score: OfficialPdfScore): Evidence {
+  const [title, invoices, extraction, accuracy, product, expected, predicted, correct, note] = scoredPdfCopy[locale];
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
+  return {
+    id: "organizer-pdf", kind: "benchmark", title,
+    rows: [
+      { label: invoices, value: String(score.invoice_count) },
+      { label: extraction, value: number.format(score.metrics.weighted_extraction) },
+      { label: accuracy, value: number.format(score.metrics.balanced_decision_accuracy) },
+      { label: product, value: number.format(score.metrics.product) },
+      { label: expected, value: `${score.expected.pay} / ${score.expected.hold}` },
+      { label: predicted, value: `${score.predicted.pay} / ${score.predicted.hold}` },
+      { label: correct, value: `${score.correct.pay}/${score.expected.pay} · ${score.correct.hold}/${score.expected.hold}` },
+    ],
+    note, source: { title: evidenceCopy[locale].source, url: "/evidence/organizer-pdf/score.json" },
+  };
+}
