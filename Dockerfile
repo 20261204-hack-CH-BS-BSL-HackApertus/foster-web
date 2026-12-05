@@ -14,6 +14,7 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 RUN node --experimental-strip-types --test src/features/dashboard/explorer/*.test.mjs src/features/chat/*.test.mjs
+RUN bun test ./src/features/review
 RUN bun src/features/chat/provider.integration.mjs
 RUN bun run build
 

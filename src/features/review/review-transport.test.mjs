@@ -51,9 +51,10 @@ async function fixture(initialRows, callback, modify = {}) {
         assert.ok(event, "only an already-persisted event may be replayed");
         return Response.json({ event, inserted: false });
       }
+      assert.deepEqual([options.method ?? "GET", parsed.pathname], ["GET", "/api/reviews/en-account/events"]);
       const cursor = Number(parsed.searchParams.get("after"));
       gets.push(cursor);
-      if (overrides.get) return overrides.get(cursor);
+      if (overrides.get) return overrides.get(cursor, options);
       return Response.json({ events: rows.slice(cursor, cursor + 128) });
     },
   };
@@ -157,16 +158,143 @@ test("reconciles an ambiguous proposal response from history without resending i
 });
 
 test("disposal ignores a late history response and prevents a socket or mutation", async () => {
-  let release;
+  let release, signal;
   const response = new Promise(resolve => { release = resolve; });
   await fixture([], async h => {
     await until(() => h.gets.length === 1);
     const priorCount = h.views.length;
     h.transport.stop();
+    assert.equal(signal.aborted, true);
     release(Response.json({ events: [row(1)] }));
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(h.sockets.length, 0);
     assert.equal(h.views.length, priorCount);
     assert.equal(await h.transport.write({ action }), false);
-  }, { get: () => response });
+  }, { get: (_cursor, options) => { signal = options.signal; return response; } });
+});
+
+// Advance transport backoff explicitly, while letting fetch promises and fixture polling run normally.
+async function clockedFixture(get, check) {
+  const schedule = globalThis.setTimeout, cancel = globalThis.clearTimeout;
+  const pending = new Map();
+  let nextHandle = -1;
+  globalThis.setTimeout = (callback, ms, ...args) => {
+    if (ms < 100 || ms >= 10000) return schedule(callback, ms, ...args);
+    const handle = nextHandle--;
+    pending.set(handle, { ms, fire() { pending.delete(handle); callback(...args); } });
+    return handle;
+  };
+  globalThis.clearTimeout = handle =>
+    typeof handle === "number" && handle < 0 ? pending.delete(handle) : cancel(handle);
+  async function nextDelay(expected) {
+    await until(() => pending.size > 0);
+    assert.equal(pending.size, 1);
+    const [delay] = pending.values();
+    assert.equal(delay.ms, expected);
+    return delay;
+  }
+  try { await fixture([], h => check(h, nextDelay, pending), { get }); }
+  finally { globalThis.setTimeout = schedule; globalThis.clearTimeout = cancel; }
+}
+
+const httpError = status => Response.json({}, { status });
+const history = (events = []) => Response.json({ events });
+
+test("502, 503 and 504 each recover automatically; a waiting history disables actions", async () => {
+  for (const status of [502, 503, 504]) {
+    const rows = Array.from({ length: 129 }, (_, i) => row(i + 1));
+    const responses = [httpError(status), history(rows.slice(0, 128)), httpError(status), history(rows.slice(128))];
+    await clockedFixture(() => responses.shift(), async (h, nextDelay) => {
+      const delay = await nextDelay(1000);
+      assert.deepEqual([h.view.connection, h.view.ready, h.view.issue], ["retrying", false, null]);
+      assert.equal(await h.transport.write({ locale: "en" }), false);
+      assert.equal(await h.transport.write({ action }), false);
+      assert.deepEqual([h.sockets.length, h.posts.length, h.gets], [0, 0, [0]]);
+      delay.fire();
+      (await nextDelay(2000)).fire();
+      await h.live();
+      assert.deepEqual([h.gets, h.view.issue, h.sockets.length], [[0, 0, 128, 128], null, 1]);
+      assert.deepEqual(h.view.events, rows);
+    });
+  }
+});
+
+test("a new attempt gets a fresh deadline; an HTTP denial wins a race with timeout", async () => {
+  const timeout = AbortSignal.timeout;
+  let deadline;
+  AbortSignal.timeout = milliseconds => {
+    assert.equal(milliseconds, 23000);
+    deadline = new AbortController();
+    return deadline.signal;
+  };
+  try {
+    for (const status of [0, 401, 403]) await clockedFixture((_cursor, { signal }) =>
+      new Promise((resolve, reject) => signal.addEventListener("abort", () =>
+        status ? resolve(httpError(status)) : reject(signal.reason), { once: true })), async (h, nextDelay, pending) => {
+      deadline.abort(new DOMException("Fixture deadline", "TimeoutError"));
+      if (status) {
+        await until(() => h.view.issue === "expired");
+        assert.deepEqual([h.gets, pending.size, h.sockets.length], [[0], 0, 0]);
+        return;
+      }
+      h.overrides.get = () => history();
+      (await nextDelay(1000)).fire();
+      await h.live();
+      assert.equal(deadline.signal.aborted, false);
+    });
+  } finally { AbortSignal.timeout = timeout; }
+});
+
+test("three unavailable reads exhaust the budget and manual refresh starts a fresh budget", async () => {
+  let reads = 0;
+  await clockedFixture(() => ++reads <= 4 ? httpError(503) : history(), async (h, nextDelay, pending) => {
+    (await nextDelay(1000)).fire();
+    (await nextDelay(2000)).fire();
+    await until(() => h.view.connection === "disconnected");
+    assert.deepEqual([reads, h.view.ready, h.view.issue, h.sockets.length, pending.size], [3, false, "unavailable", 0, 0]);
+    h.transport.refresh();
+    (await nextDelay(1000)).fire();
+    await h.live();
+    assert.deepEqual([reads, h.sockets.length, h.view.issue], [5, 1, null]);
+  });
+});
+
+test("a permanent HTTP status terminates immediately without queuing another GET", async () => {
+  for (const [status, issue] of [[401, "expired"], [403, "expired"], [404, "failed"], [429, "unavailable"], [500, "unavailable"]]) {
+    await clockedFixture(() => httpError(status), async (h, _nextDelay, pending) => {
+      await until(() => h.view.connection === "disconnected");
+      assert.deepEqual([h.gets, h.view.ready, h.view.issue, pending.size, h.sockets.length], [[0], false, issue, 0, 0]);
+    });
+  }
+});
+
+test("refresh and disposal invalidate even a callback queued by a prior retry", async () => {
+  for (const operation of ["refresh", "stop"]) {
+    let reads = 0;
+    await clockedFixture(() => ++reads === 1 ? httpError(504) : history(), async (h, nextDelay) => {
+      const stale = await nextDelay(1000);
+      h.transport[operation]();
+      if (operation === "refresh") await h.live();
+      const views = h.views.length;
+      stale.fire();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      assert.deepEqual([reads, h.sockets.length, h.views.length], [operation === "refresh" ? 2 : 1, operation === "refresh" ? 1 : 0, views]);
+    });
+  }
+});
+
+test("unavailable proposal and operator POSTs can reconcile by GET without resending either command", async () => {
+  for (const [operation, endpoint] of [[{ locale: "en" }, "proposal"], [{ action }, "events"]]) {
+    let reads = 0;
+    await clockedFixture(() => ++reads === 2 ? httpError(503) : history(), async (h, nextDelay) => {
+      await until(() => h.view.ready);
+      h.overrides.post = () => httpError(504);
+      const result = h.transport.write(operation);
+      (await nextDelay(1000)).fire();
+      assert.equal(await result, false);
+      assert.deepEqual(h.posts.map(post => post.path), [`/api/reviews/en-account/${endpoint}`]);
+      assert.deepEqual(h.gets, [0, 0, 0]);
+      assert.ok(h.sockets.every(socket => socket.sent.length === 0));
+    });
+  }
 });

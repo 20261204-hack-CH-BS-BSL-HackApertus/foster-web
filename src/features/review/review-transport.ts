@@ -1,7 +1,7 @@
 import { isReviewEvent, type Outcome, type ReviewAction, type ReviewEvent } from "./review-event";
 
 export type { Outcome, ReviewAction, ReviewEvent } from "./review-event";
-export type Connection = "connecting" | "live" | "disconnected";
+export type Connection = "connecting" | "retrying" | "live" | "disconnected";
 export type Issue = "failed" | "conflict" | "expired" | "limit" | "actionFailed" | "unavailable";
 export type ReviewLocale = "en" | "es" | "de" | "fr" | "it";
 export type Operation = { locale: ReviewLocale } | { action: Exclude<ReviewAction, { type: "propose" }> };
@@ -25,12 +25,30 @@ async function json(response: Response, fallback: Issue): Promise<Record<string,
   return object;
 }
 
+const historyRetryDelays = [1000, 2000];
+// The review relay has a 20-second upstream deadline.
+const historyTimeout = 23000;
+
+function waitForHistoryRetry(delay: number, signal: AbortSignal): Promise<void> {
+  return new Promise(resolve => {
+    if (signal.aborted) { resolve(); return; }
+    const timer = setTimeout(finish, delay);
+    function finish() {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    }
+    signal.addEventListener("abort", finish, { once: true });
+  });
+}
+
 // One effect owns one case. All IO, including late replies, belongs to its lifetime.
 export function startReview(caseId: string, render: (view: View) => void) {
   const prefix = `/api/reviews/${encodeURIComponent(caseId)}`;
   const scope = new AbortController();
   let view = { ...initialView };
   let socket: WebSocket | null = null;
+  let historyRead: AbortController | null = null;
   let generation = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let retries = 0;
@@ -55,8 +73,10 @@ export function startReview(caseId: string, render: (view: View) => void) {
     update({ events: [...view.events, event], ...(event.revision === 512 ? { issue: "limit" as const } : {}) });
   }
 
-  function resetSocket() {
+  function resetConnection() {
     generation++;
+    historyRead?.abort();
+    historyRead = null;
     clearTimeout(retry);
     if (socket) {
       socket.onclose = null;
@@ -68,14 +88,34 @@ export function startReview(caseId: string, render: (view: View) => void) {
   }
 
   async function sync() {
-    resetSocket();
+    resetConnection();
     const epoch = generation;
+    const history = new AbortController();
+    historyRead = history;
     update({ connection: "connecting" });
-    const options = { cache: "no-store" as const, signal: AbortSignal.any([scope.signal, AbortSignal.timeout(20000)]) };
     try {
       let cursor = view.events.length;
+      let historyRetries = 0;
+      let deadline = AbortSignal.timeout(historyTimeout);
       while (cursor < 512) {
-        const page = await json(await fetch(`${prefix}/events?after=${cursor}`, options), "failed");
+        const signal = AbortSignal.any([history.signal, deadline]);
+        let page: Record<string, unknown>;
+        let response: Response | undefined;
+        try {
+          response = await fetch(`${prefix}/events?after=${cursor}`, { cache: "no-store", signal });
+          page = await json(response, "failed");
+        } catch (error) {
+          if (!current(epoch)) return;
+          const status = response?.status;
+          const timedOut = deadline.aborted && (!response || response.ok);
+          if (!timedOut && status !== 502 && status !== 503 && status !== 504) throw error;
+          if (historyRetries >= historyRetryDelays.length) throw new ReviewError("unavailable");
+          update({ connection: "retrying", ready: false, issue: null });
+          await waitForHistoryRetry(historyRetryDelays[historyRetries++], history.signal);
+          if (!current(epoch)) return;
+          deadline = AbortSignal.timeout(historyTimeout);
+          continue;
+        }
         if (!current(epoch)) return;
         if (!Array.isArray(page.events) || page.events.length > 128) throw new ReviewError("failed");
         for (const event of page.events) {
@@ -85,7 +125,7 @@ export function startReview(caseId: string, render: (view: View) => void) {
         if (page.events.length < 128) break;
       }
       if (!current(epoch)) return;
-      update({ ready: true });
+      update({ ready: true, connection: "connecting" });
       const url = new URL(`${prefix}/live?after=${view.events.length}`, window.location.href);
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(url);
@@ -165,7 +205,7 @@ export function startReview(caseId: string, render: (view: View) => void) {
       const issue = error instanceof ReviewError ? error.issue : "actionFailed";
       if (issue === "conflict" || issue === "limit") uncertain = null;
       if (issue === "expired") {
-        resetSocket();
+        resetConnection();
         update({ issue, events: [], ready: false, connection: "disconnected" });
       } else {
         await sync();
@@ -183,7 +223,7 @@ export function startReview(caseId: string, render: (view: View) => void) {
   return {
     write,
     refresh() { if (!view.busy) { retries = 0; update({ issue: null }); void sync(); } },
-    stop() { scope.abort(); resetSocket(); },
+    stop() { scope.abort(); resetConnection(); },
   };
 }
 
