@@ -13,7 +13,8 @@ COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
-RUN node --experimental-strip-types --test src/features/dashboard/explorer/*.test.mjs
+RUN node --experimental-strip-types --test src/features/dashboard/explorer/*.test.mjs src/features/chat/selection.test.mjs
+RUN bun src/features/chat/provider.integration.mjs
 RUN bun run build
 
 FROM base AS runtime
