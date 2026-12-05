@@ -1,4 +1,5 @@
 import nativeControls from "../../../public/evidence/decision-controls/native.json";
+import organizerT4 from "../../../public/evidence/decision-controls/organizer-t4.json";
 
 type Locale = "en" | "es" | "de" | "fr" | "it";
 type Translation = Record<Locale, string>;
@@ -17,6 +18,8 @@ const invoiceReceipt = `${evidenceRoot}/pdf-cases.json`;
 const promptReceipt = `${evidenceRoot}/text-cases.json`;
 const nativeReceipt = "/evidence/decision-controls/native.json";
 const { apertus_bf16: baseScore, foster_one: adapterScore } = nativeControls.model_scores;
+const t4Receipt = "/evidence/decision-controls/organizer-t4.json";
+const { synthetic_controls: syntheticT4, organizer_holdout: heldOutT4 } = organizerT4;
 
 export const experiments: Experiment[] = [
   {
@@ -160,6 +163,42 @@ export const experiments: Experiment[] = [
     },
     result: "16/16 · p50 0.251 s",
     source: "/evidence/decision-controls/hosted.json",
+  },
+  {
+    id: "t4-synthetic-decisions",
+    kind: "text",
+    title: {
+      en: "T4 NF4 · Team-written payment cases", es: "T4 NF4 · Casos de pago creados por el equipo",
+      de: "T4 NF4 · Zahlungsfälle des Teams", fr: "T4 NF4 · Cas de paiement créés par l’équipe",
+      it: "T4 NF4 · Casi di pagamento creati dal team",
+    },
+    detail: {
+      en: "Apertus and the organizer-trained Foster-One adapter ran on a Tesla T4 with the same 16 team-written text cases. Both approved all eight payable cases. The base model correctly held one of eight payments requiring review. The adapter held none.",
+      es: "Apertus y Foster-One con el adaptador entrenado con datos del organizador se ejecutaron en una Tesla T4 con los mismos 16 textos del equipo. Ambos aprobaron los ocho pagos procedentes. El modelo base retuvo uno de los ocho pagos que requerían revisión y el adaptador no retuvo ninguno.",
+      de: "Apertus und der mit Veranstalterdaten trainierte Foster-One-Adapter bearbeiteten auf einer Tesla T4 dieselben 16 Textfälle des Teams. Beide gaben alle acht fälligen Zahlungen frei. Das Basismodell stellte eine von acht prüfpflichtigen Zahlungen zurück, der Adapter keine.",
+      fr: "Apertus et Foster-One, adapté avec les données de l’organisateur, ont traité sur Tesla T4 les mêmes 16 cas textuels créés par l’équipe. Tous deux ont approuvé les huit paiements dus. Le modèle de base a suspendu un des huit paiements à vérifier, et l’adaptateur aucun.",
+      it: "Apertus e Foster-One con l’adattatore addestrato sui dati dell’organizzatore hanno elaborato su Tesla T4 gli stessi 16 casi testuali del team. Entrambi hanno approvato tutti gli otto pagamenti dovuti. Il modello base ha sospeso uno degli otto pagamenti da verificare, l’adattatore nessuno.",
+    },
+    result: `${syntheticT4.base.correct}/${syntheticT4.base.cases} → ${syntheticT4.foster_one.correct}/${syntheticT4.foster_one.cases}`,
+    source: t4Receipt,
+  },
+  {
+    id: "t4-organizer-decisions",
+    kind: "text",
+    title: {
+      en: "T4 NF4 · Held-out organizer invoices", es: "T4 NF4 · Facturas del organizador reservadas para evaluación",
+      de: "T4 NF4 · Zurückgehaltene Rechnungen des Veranstalters", fr: "T4 NF4 · Factures de l’organisateur réservées à l’évaluation",
+      it: "T4 NF4 · Fatture dell’organizzatore riservate alla valutazione",
+    },
+    detail: {
+      en: "Training used annotations and register data for 64 organizer invoices. On 32 other invoices from 14 held-out issuer groups, correct holds rose from 2/16 to 7/16 and correct approvals fell from 16/16 to 10/16. This check supplied the fields directly and scored the payment decision.",
+      es: "El entrenamiento usó anotaciones y datos del registro de 64 facturas del organizador. En otras 32 facturas de 14 grupos de emisores reservados, las retenciones correctas subieron de 2/16 a 7/16 y las aprobaciones correctas bajaron de 16/16 a 10/16. La prueba proporcionó los campos directamente y puntuó la decisión de pago.",
+      de: "Das Training nutzte Annotationen und Registerdaten zu 64 Rechnungen des Veranstalters. Bei 32 weiteren Rechnungen aus 14 zurückgehaltenen Ausstellergruppen stieg die Zahl korrekter Rückstellungen von 2/16 auf 7/16. Korrekte Freigaben sanken von 16/16 auf 10/16. Die Prüfung gab die Felder vor und bewertete die Zahlungsentscheidung.",
+      fr: "L’entraînement a utilisé les annotations et les données du registre de 64 factures de l’organisateur. Sur 32 autres factures de 14 groupes d’émetteurs réservés à l’évaluation, les suspensions correctes sont passées de 2/16 à 7/16 et les autorisations correctes de 16/16 à 10/16. Le test a fourni les champs directement et évalué la décision de paiement.",
+      it: "Per l’addestramento sono stati usati annotazioni e dati del registro di 64 fatture dell’organizzatore. Su altre 32 fatture di 14 gruppi di emittenti riservati alla valutazione, i blocchi corretti sono saliti da 2/16 a 7/16 e le approvazioni corrette sono scese da 16/16 a 10/16. La prova ha fornito direttamente i campi e valutato la decisione di pagamento.",
+    },
+    result: `${heldOutT4.base.correct}/${heldOutT4.base.cases} → ${heldOutT4.foster_one.correct}/${heldOutT4.foster_one.cases}`,
+    source: t4Receipt,
   },
   {
     id: "organizer-pdf-controls",

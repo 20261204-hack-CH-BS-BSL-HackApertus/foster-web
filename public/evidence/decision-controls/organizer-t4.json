@@ -1,0 +1,101 @@
+{
+  "sources": {
+    "model_run": {
+      "repository": "20261204-hack-CH-BS-BSL-HackApertus/foster-ai-foster-one-model",
+      "commit": "7bf05fcca3031bf6684d0635713b548b8b02efe3781d91a5a326d114441eee74",
+      "path": "evidence/organizer-t4/receipt.json",
+      "sha256": "2a2b073e01b6705553bd5790045b0c88f557b5acc45a356733c1027bf45ece85"
+    },
+    "six_run_comparison": {
+      "repository": "20261204-hack-CH-BS-BSL-HackApertus/foster-ai-decision-model",
+      "commit": "17cb7857a9f18972caf3bdf4908909624a24171876428a99af83555ada412c83",
+      "path": "evidence/comparison.json",
+      "sha256": "14ec643c21ec3a34e29b8a9dd956f43004f46d0e1dc30b71204bac5981a38a08"
+    }
+  },
+  "scope": "Payment decisions from supplied invoice annotations and registry evidence. The two cohorts are scored separately. PDF extraction and competition test scoring are outside this evaluation.",
+  "model": {
+    "base": "swiss-ai/Apertus-v1.5-8B",
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "device": "Tesla T4",
+    "quantization": "NF4-double",
+    "method": "frozen NF4 native text backbone; rank-one residual on pay/hold output-head margin"
+  },
+  "training": {
+    "source": "Organizer printed-field annotations and ledger evidence, rendered as English prompts",
+    "examples": 64,
+    "issuer_groups": 48,
+    "trainable_parameters": 4097,
+    "optimizer_steps": 120,
+    "exact_reload": true
+  },
+  "synthetic_controls": {
+    "scope": "Same 16 team-authored structured text controls used in the six-run comparison.",
+    "cohort_sha256": "d55c2d8c4354ecc0754ab220ec110d89afa021552e98ab09c70ee61bf46a3038",
+    "issuer_groups": 4,
+    "base": {
+      "cases": 16,
+      "correct": 9,
+      "balanced_accuracy": 0.5625,
+      "by_class": {
+        "pay": {
+          "count": 8,
+          "correct": 8
+        },
+        "hold": {
+          "count": 8,
+          "correct": 1
+        }
+      }
+    },
+    "foster_one": {
+      "cases": 16,
+      "correct": 8,
+      "balanced_accuracy": 0.5,
+      "by_class": {
+        "pay": {
+          "count": 8,
+          "correct": 8
+        },
+        "hold": {
+          "count": 8,
+          "correct": 0
+        }
+      }
+    }
+  },
+  "organizer_holdout": {
+    "scope": "Separate balanced holdout of 32 labeled organizer invoices from 14 held-out issuer groups, evaluated from structured annotations and registry facts.",
+    "issuer_groups": 14,
+    "base": {
+      "cases": 32,
+      "correct": 18,
+      "balanced_accuracy": 0.5625,
+      "by_class": {
+        "pay": {
+          "count": 16,
+          "correct": 16
+        },
+        "hold": {
+          "count": 16,
+          "correct": 2
+        }
+      }
+    },
+    "foster_one": {
+      "cases": 32,
+      "correct": 17,
+      "balanced_accuracy": 0.53125,
+      "by_class": {
+        "pay": {
+          "count": 16,
+          "correct": 10
+        },
+        "hold": {
+          "count": 16,
+          "correct": 7
+        }
+      }
+    }
+  }
+}
