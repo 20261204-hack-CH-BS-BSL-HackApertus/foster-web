@@ -25,6 +25,16 @@ export function isObject(value: unknown): value is Record<string, unknown> {
 const oneOf = (value: unknown, options: string[]) => typeof value === 'string' && options.includes(value);
 const str = (value: unknown, max: number) => typeof value === 'string' && value.length <= max;
 
+const sources = new Set([
+  '/evidence/598c1a8/dataset.json', '/evidence/598c1a8/text-cases.json',
+  '/evidence/598c1a8/pdf-cases.json', '/evidence/598c1a8/grounding.json',
+  '/evidence/decision-controls/hosted.json', '/evidence/decision-controls/native.json',
+  '/evidence/organizer-preparation/manifest.json',
+]);
+export function isEvidenceSource(value: unknown): value is string {
+  return typeof value === 'string' && sources.has(value);
+}
+
 export function isChatEvent(value: unknown): value is ChatEvent {
   if (!isObject(value)) return false;
   if (value.type === 'done') return true;
@@ -33,5 +43,5 @@ export function isChatEvent(value: unknown): value is ChatEvent {
   if (value.type === 'trace') return oneOf(value.step,['evidence','apertus']) && oneOf(value.state,['started','completed','failed']) && typeof value.at === 'string' && Number.isFinite(Date.parse(value.at));
   if (value.type !== 'evidence' || !isObject(value.evidence)) return false;
   const e=value.evidence;
-  return oneOf(e.kind,['dataset','benchmark','case']) && str(e.id,120) && str(e.title,350) && str(e.note,4096) && Array.isArray(e.rows) && e.rows.length <= 64 && e.rows.every(row=>isObject(row) && str(row.label,512) && str(row.value,4096)) && isObject(e.source) && str(e.source.title,512) && typeof e.source.url === 'string' && /^\/evidence\/[a-z0-9]+\/[a-z0-9-]+\.json$/.test(e.source.url);
+  return oneOf(e.kind,['dataset','benchmark','case']) && str(e.id,120) && str(e.title,350) && str(e.note,4096) && Array.isArray(e.rows) && e.rows.length <= 64 && e.rows.every(row=>isObject(row) && str(row.label,512) && str(row.value,4096)) && isObject(e.source) && str(e.source.title,512) && isEvidenceSource(e.source.url);
 }

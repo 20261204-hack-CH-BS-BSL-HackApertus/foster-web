@@ -1,6 +1,7 @@
 import type { ChatMessage, EvidenceKind } from './protocol';
+import type { EvidenceView } from './evidence';
 
-type Selection = {topic: EvidenceKind; caseId?: string};
+type Selection = {topic: EvidenceKind; caseId?: string; view?: EvidenceView};
 const evidenceCases = ['en-match','en-account','de-match','de-paid','fr-match','fr-total','it-match','it-absent'];
 const caseNumbers: Record<string,string> = {'en-w7':'en-match','en-n4':'en-account','de-p3':'de-match','de-h9':'de-paid','fr-c8':'fr-match','fr-k2':'fr-total','it-g6':'it-match','it-j5':'it-absent'};
 
@@ -8,6 +9,13 @@ function select(question: string): Selection | undefined {
   const text = question.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
   const caseId = evidenceCases.find(id => text.includes(id)) ?? Object.entries(caseNumbers).find(([number]) => text.includes(number))?.[1];
   if (caseId) return {topic:'case',caseId};
+  if (/grounding|locali[sz]|lokalisier|recuadro|bounding box|\biou\b|\bp95\b.*\bpng\b/.test(text)) return {topic:'benchmark',view:'grounding'};
+  if (/\bpdfs?\b|\bocr\b|falso (?:bloqueo|positivo)|false hold/.test(text)) return {topic:'benchmark',view:'pdf'};
+  if (/gemini|\bcarbon\b|\bdecision[ -]?1\b/.test(text)) {
+    return {topic:'benchmark',view:/apertus|foster[ -]?one|\bh200\b|\bbf16\b/.test(text) ? 'paired' : 'hosted'};
+  }
+  if (/foster[ -]?one|\bh200\b|\bbf16\b|rank.one/.test(text)) return {topic:'benchmark',view:'native'};
+  if (/\b322\b|\b644\b|\b78\b|augment|aument|erweiter|augmentation|prepar|aufbereit|issuer.group|grouped split|particion|aufteilung|validaci|validier|validation|validazion/.test(text)) return {topic:'dataset',view:'preparation'};
   if (/(?:\/benchmark|benchmark|score|metric|compar|accuracy|performance|genauigkeit|bewertung|precision|punteggi|latenz|latenc|rendimiento)/.test(text)) return {topic:'benchmark'};
   if (/(?:\/cases|\bcases?\b|beispiel|ejemplo|exemple|esempi|casos|fattur[ae]|factur[ae]s?|rechnung|invoices?)/.test(text) && !/dataset|daten|corpus|donnees|conjunto|quante|how many|combien|wie viele|cuantas/.test(text)) return {topic:'case'};
   if (/(?:\/dataset|dataset|data set|corpus|train|test|dataset|datos|daten|donnees|dati|payment|zahlun|paiement|paghi|pagos)/.test(text)) return {topic:'dataset'};

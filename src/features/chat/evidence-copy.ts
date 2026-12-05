@@ -94,3 +94,46 @@ export const evidenceCopy: Record<Locale, Copy> = {
     paid: "Già pagata", yes: "Sì", no: "No", expected: "Decisione attesa", pay: "Pagare", hold: "Sospendere per verifica", source: "Apri i dati di origine",
   },
 };
+
+export const imageEvidenceCopy = {
+  en: {
+    pdf: "Apertus 8B · two synthetic PDF invoices", absent: "Missing supplier ID", printed: "Printed supplier ID",
+    exact: "Exact fields", expected: "Expected", predicted: "Predicted", elapsed: "Warm PDF to CSV",
+    pdfNote: "Each PDF used real OCR and two model calls. One correct hold and one incorrect hold were observed.",
+    grounding: "Supplier ID localization on held-out images", pages: "Held-out pages", visible: "Visible / blank / redacted",
+    hits: "Detected visible boxes at IoU ≥ 0.75", falseBoxes: "Boxes on blank or redacted fields", time: "Warm completion · p50 / p95",
+    groundingNote: "The team generated the PNGs in four languages. Timings measure one page at a time and exclude network transit and cloud startup.",
+  },
+  es: {
+    pdf: "Apertus 8B · dos facturas PDF sintéticas", absent: "ID de proveedor ausente", printed: "ID de proveedor impreso",
+    exact: "Campos exactos", expected: "Esperado", predicted: "Predicho", elapsed: "De PDF a CSV en caliente",
+    pdfNote: "Cada PDF pasó por OCR y dos llamadas al modelo. Una retención fue correcta y la otra fue errónea.",
+    grounding: "Localización del ID de proveedor en imágenes reservadas", pages: "Páginas reservadas", visible: "Visibles / en blanco / ocultos",
+    hits: "Recuadros visibles detectados con IoU ≥ 0,75", falseBoxes: "Recuadros en campos vacíos u ocultos", time: "Duración en caliente · p50 / p95",
+    groundingNote: "El equipo generó los PNG en cuatro idiomas. El tiempo se midió página a página y excluye el tránsito de red y el arranque de la nube.",
+  },
+  de: {
+    pdf: "Apertus 8B · zwei synthetische PDF-Rechnungen", absent: "Fehlende Lieferanten-ID", printed: "Gedruckte Lieferanten-ID",
+    exact: "Korrekte Felder", expected: "Erwartet", predicted: "Vorhergesagt", elapsed: "PDF zu CSV bei warmem Modell",
+    pdfNote: "Für jedes PDF liefen OCR und zwei Modellaufrufe. Eine Rechnung wurde zu Recht zurückgehalten, die zweite zu Unrecht.",
+    grounding: "Lokalisierung der Lieferanten-ID auf zurückgehaltenen Bildern", pages: "Zurückgehaltene Seiten", visible: "Sichtbar / leer / geschwärzt",
+    hits: "Erkannte sichtbare Felder bei IoU ≥ 0,75", falseBoxes: "Markierungen auf leeren oder geschwärzten Feldern", time: "Laufzeit im Warmbetrieb · p50 / p95",
+    groundingNote: "Das Team erzeugte die PNG-Dateien in vier Sprachen. Die Zeitmessung pro Einzelseite schließt Netzübertragung und Cloud-Start aus.",
+  },
+  fr: {
+    pdf: "Apertus 8B · deux factures PDF synthétiques", absent: "Identifiant fournisseur absent", printed: "Identifiant fournisseur imprimé",
+    exact: "Champs exacts", expected: "Attendu", predicted: "Prédit", elapsed: "Du PDF au CSV à chaud",
+    pdfNote: "Chaque PDF a été traité par OCR avec deux appels au modèle. Un paiement a été retenu à juste titre, l’autre à tort.",
+    grounding: "Localisation de l’identifiant fournisseur sur des images réservées", pages: "Pages réservées", visible: "Visibles / vides / masqués",
+    hits: "Zones visibles détectées avec IoU ≥ 0,75", falseBoxes: "Zones signalées sur des champs vides ou masqués", time: "Durée à chaud · p50 / p95",
+    groundingNote: "L’équipe a généré les PNG en quatre langues. Les temps sont mesurés page par page, hors transit réseau et démarrage du service cloud.",
+  },
+  it: {
+    pdf: "Apertus 8B · due fatture PDF sintetiche", absent: "ID fornitore assente", printed: "ID fornitore stampato",
+    exact: "Campi esatti", expected: "Atteso", predicted: "Previsto", elapsed: "Da PDF a CSV a caldo",
+    pdfNote: "Per ogni PDF sono stati eseguiti l’OCR e due chiamate al modello. Un pagamento è stato sospeso correttamente e l’altro per errore.",
+    grounding: "Localizzazione dell’ID fornitore su immagini di verifica", pages: "Pagine di verifica", visible: "Visibili / vuoti / oscurati",
+    hits: "Riquadri visibili individuati con IoU ≥ 0,75", falseBoxes: "Riquadri su campi vuoti o oscurati", time: "Durata a caldo · p50 / p95",
+    groundingNote: "Il team ha generato i PNG in quattro lingue. I tempi si riferiscono a una pagina alla volta ed escludono il transito di rete e l’avvio del cloud.",
+  },
+} satisfies Record<Locale, Record<string, string>>;

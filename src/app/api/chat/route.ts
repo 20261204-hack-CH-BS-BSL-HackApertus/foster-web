@@ -36,8 +36,8 @@ export async function POST(request: Request) {
       const trace = (state:'started'|'completed'|'failed') => send({type:'trace', step, state, at:new Date().toISOString()});
       try {
         trace('started');
-        const {topic,caseId} = selectEvidence(input.messages);
-        const evidence = lookupEvidence(topic, input.locale, caseId);
+        const {topic,caseId,view} = selectEvidence(input.messages);
+        const evidence = lookupEvidence(topic, input.locale, caseId, view);
         send({type:'evidence',evidence}); trace('completed');
         step = 'apertus';
         if (!config) { send({type:'error',code:'provider_unavailable'}); return; }

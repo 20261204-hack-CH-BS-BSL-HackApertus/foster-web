@@ -1,18 +1,61 @@
 import "server-only";
 
 import dataset from "../../../public/evidence/598c1a8/dataset.json";
+import grounding from "../../../public/evidence/598c1a8/grounding.json";
+import pdf from "../../../public/evidence/598c1a8/pdf-cases.json";
 import textCases from "../../../public/evidence/598c1a8/text-cases.json";
-import { evidenceCopy } from "./evidence-copy";
+import { evidenceCopy, imageEvidenceCopy } from "./evidence-copy";
 import type { Evidence, Locale } from "./protocol";
+import { studyEvidence, type Study } from "./study-evidence";
 
 const receiptRoot = "/evidence/598c1a8";
 const row = (label: string, value: number | string) => ({ label, value: String(value) });
 
-export function lookupEvidence(topic: Evidence["kind"], locale: Locale, caseId?: string): Evidence {
+type ImageBenchmark = "pdf" | "grounding";
+export type EvidenceView = ImageBenchmark | Study;
+
+function imageBenchmark(view: ImageBenchmark, locale: Locale): Evidence {
+  const c = imageEvidenceCopy[locale];
+  const labels = evidenceCopy[locale];
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 });
+  if (view === "grounding") {
+    return {
+      id: "grounding", kind: "benchmark", title: c.grounding, note: c.groundingNote,
+      rows: [
+        row(c.pages, grounding.pages), row(c.visible, `${grounding.visible} / ${grounding.blank} / ${grounding.redacted}`),
+        row(c.hits, `${grounding.positive_matches_iou_075}/${grounding.visible}`),
+        row(c.falseBoxes, grounding.false_boxes_on_negative_pages),
+        row(c.time, `${number.format(grounding.warm_completion_p50_ms)} / ${number.format(grounding.warm_completion_p95_ms)} ms`),
+      ],
+      source: { title: labels.source, url: `${receiptRoot}/grounding.json` },
+    };
+  }
+  const disposition = (value: string) => value === "pay" ? labels.pay : labels.hold;
+  return {
+    id: "pdf", kind: "benchmark", title: c.pdf, note: c.pdfNote,
+    rows: pdf.cases.flatMap(item => {
+      const caseTitle = item.case === "authored-raster-invoice-v1" ? c.absent : c.printed;
+      return [
+        row(`${caseTitle} · ${c.exact}`, `${item.exact_leaf_fields}/${item.total_leaf_fields}`),
+        row(`${caseTitle} · ${c.expected} / ${c.predicted}`, `${disposition(item.expected_disposition)} / ${disposition(item.predicted_disposition)}`),
+        row(`${caseTitle} · ${c.elapsed}`, `${number.format(item.elapsed_s)} s`),
+      ];
+    }),
+    source: { title: labels.source, url: `${receiptRoot}/pdf-cases.json` },
+  };
+}
+
+export function lookupEvidence(topic: Evidence["kind"], locale: Locale, caseId?: string, view?: EvidenceView): Evidence {
   const c = evidenceCopy[locale];
   if (!c || (caseId !== undefined && topic !== "case")) {
     throw new RangeError("Invalid evidence request.");
   }
+  if (view === "preparation" && topic === "dataset") return studyEvidence(view, locale);
+  if ((view === "native" || view === "hosted" || view === "paired") && topic === "benchmark") return studyEvidence(view, locale);
+  if (view === "pdf" || view === "grounding") {
+    if (topic === "benchmark") return imageBenchmark(view, locale);
+  }
+  if (view !== undefined) throw new RangeError("Unknown evidence view for this topic.");
   const source = (file: string) => ({ title: c.source, url: `${receiptRoot}/${file}.json` });
   if (topic === "dataset") {
     return {
