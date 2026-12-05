@@ -8,6 +8,7 @@ const copy = {
     publicShort: "Public leaderboard", finalShort: "Final leaderboard", publicScore: "Best public score", finalScore: "Final private score",
     publicRank: "Public rank", finalRank: "Final rank", tied: "tied", submissions: "Team submissions",
     pilot: "We are seeking an accounts-payable team for a supervised on-premises pilot.",
+    unverified: (ref: number) => `Team entry #${ref} matched the final score. Its method is unverified.`,
     publicNote: "Kaggle public leaderboard", finalNote: "Kaggle final private leaderboard", pending: "The final standings depend on Kaggle’s private test set.", missing: "Kaggle has not reported the team’s rank.",
   },
   es: {
@@ -15,6 +16,7 @@ const copy = {
     publicShort: "Clasificación pública", finalShort: "Clasificación final", publicScore: "Mejor puntuación pública", finalScore: "Puntuación privada final",
     publicRank: "Puesto público", finalRank: "Puesto final", tied: "empatado", submissions: "Envíos del equipo",
     pilot: "Buscamos un equipo de cuentas por pagar para realizar un piloto supervisado en sus instalaciones.",
+    unverified: (ref: number) => `El envío del equipo n.º ${ref} obtuvo la puntuación final. Su método sigue sin verificar.`,
     publicNote: "Clasificación pública de Kaggle", finalNote: "Clasificación privada final de Kaggle", pending: "La clasificación final depende del conjunto de prueba privado de Kaggle.", missing: "Kaggle aún no ha publicado el puesto del equipo.",
   },
   de: {
@@ -22,6 +24,7 @@ const copy = {
     publicShort: "Öffentliche Rangliste", finalShort: "Schlussrangliste", publicScore: "Beste öffentliche Punktzahl", finalScore: "Endgültige private Punktzahl",
     publicRank: "Öffentlicher Rang", finalRank: "Schlussrang", tied: "geteilt", submissions: "Einreichungen des Teams",
     pilot: "Für einen begleiteten Pilotversuch vor Ort suchen wir ein Team aus der Kreditorenbuchhaltung.",
+    unverified: (ref: number) => `Die Teameinreichung Nr. ${ref} erreichte die endgültige Punktzahl. Ihre Methode ist unbestätigt.`,
     publicNote: "Öffentliche Kaggle-Rangliste", finalNote: "Endgültige private Kaggle-Rangliste", pending: "Für die Schlussrangliste zählt der private Testsatz von Kaggle.", missing: "Kaggle hat den Rang des Teams noch nicht veröffentlicht.",
   },
   fr: {
@@ -29,6 +32,7 @@ const copy = {
     publicShort: "Classement public", finalShort: "Classement final", publicScore: "Meilleur score public", finalScore: "Score privé final",
     publicRank: "Rang public", finalRank: "Rang final", tied: "ex æquo", submissions: "Soumissions de l’équipe",
     pilot: "Nous cherchons une équipe de comptabilité fournisseurs pour un essai supervisé sur site.",
+    unverified: (ref: number) => `La soumission d’équipe nº ${ref} a obtenu le score final. Sa méthode reste à vérifier.`,
     publicNote: "Classement public Kaggle", finalNote: "Classement privé final Kaggle", pending: "Le classement final dépend du jeu de test privé de Kaggle.", missing: "Kaggle n’a pas encore publié le rang de l’équipe.",
   },
   it: {
@@ -36,6 +40,7 @@ const copy = {
     publicShort: "Classifica pubblica", finalShort: "Classifica finale", publicScore: "Miglior punteggio pubblico", finalScore: "Punteggio privato finale",
     publicRank: "Posizione pubblica", finalRank: "Posizione finale", tied: "a pari merito", submissions: "Invii della squadra",
     pilot: "Cerchiamo una squadra di contabilità fornitori per un progetto pilota supervisionato presso l’azienda.",
+    unverified: (ref: number) => `L’invio della squadra n. ${ref} ha ottenuto il punteggio finale. Il metodo resta da verificare.`,
     publicNote: "Classifica pubblica di Kaggle", finalNote: "Classifica privata finale di Kaggle", pending: "La classifica finale dipende dal set di test privato di Kaggle.", missing: "Kaggle non ha ancora pubblicato la posizione della squadra.",
   },
 };
@@ -58,6 +63,10 @@ export function currentResultSlide(locale: keyof typeof copy, results: KaggleRes
   const notes = [`${final ? t.finalNote : t.publicNote} · ${stamp}.`];
   if (!final) notes.push(t.pending);
   if (observed.rank === null) notes.push(t.missing);
+  if (final) {
+    const matches = results.submissions.filter(entry => entry.private_score !== null && Number(entry.private_score) === Number(final.score));
+    if (matches.length === 1 && matches[0].method === "unverifiedTeam") notes.push(t.unverified(matches[0].ref));
+  }
 
   return {
     short: final ? t.finalShort : t.publicShort,

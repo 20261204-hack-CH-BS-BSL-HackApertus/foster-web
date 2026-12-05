@@ -41,3 +41,19 @@ test("pitch separates private and public results in five languages", () => {
   const unknown = currentResultSlide("en", { ...results, private_leaderboard: { ...final, rank: null, tied: null } });
   assert.deepEqual(unknown.items[2], { label: "Final rank", value: "—" });
 });
+
+test("pitch attributes a uniquely matching unverified team entry without guessing its method", () => {
+  const final = { ...publicBoard, score: "0.41" };
+  const unknown = { ref: 901, method: "unverifiedTeam", private_score: "0.41000" };
+  const known = { ref: 902, method: "focused8", private_score: "0.3" };
+  const board = { ...results, private_leaderboard: final };
+  for (const locale of ["en", "es", "de", "fr", "it"]) {
+    const slide = currentResultSlide(locale, { ...board, submissions: [known, unknown] });
+    assert.match(slide.note, /901/);
+    assert.doesNotMatch(slide.note, /902|Apertus|Foster-One/);
+  }
+  const tied = currentResultSlide("en", { ...board, submissions: [unknown, { ...known, private_score: "0.41" }] });
+  assert.doesNotMatch(tied.note, /901|902/);
+  const knownBest = currentResultSlide("en", { ...board, submissions: [{ ...known, private_score: "0.41" }] });
+  assert.doesNotMatch(knownBest.note, /unverified|901|902/);
+});
