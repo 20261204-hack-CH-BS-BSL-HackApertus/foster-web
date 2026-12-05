@@ -1,0 +1,42 @@
+export const preparationCopy = {
+  en: {
+    title: "Organizer invoice preparation", source: "Dataset manifest", original: "Original labeled invoices", groups: "Issuer groups",
+    prepared: "Prepared examples", train: "Training", validation: "Validation", overlap: "Shared groups, names and tax IDs across splits",
+    group: "Issuer groups", name: "Printed names", uid: "Printed tax IDs", missing: "Missing observations to review",
+    fields: ["Payment references", "Supplier tax IDs", "IBANs", "Totals", "Invoice numbers"],
+    augmentation: "additional examples rephrase the instructions and reuse the same invoice evidence. Only the training split was augmented. The validation invoices remain unchanged.",
+    hidden: "competition test invoices have private outcomes and are separate from this training and validation split.",
+  },
+  es: {
+    title: "Preparación de las facturas de la organización", source: "Manifiesto de datos", original: "Facturas originales etiquetadas", groups: "Grupos de emisores",
+    prepared: "Ejemplos preparados", train: "Entrenamiento", validation: "Validación", overlap: "Grupos, nombres e identificadores fiscales presentes en ambos conjuntos",
+    group: "Grupos de emisores", name: "Nombres impresos", uid: "Identificadores fiscales impresos", missing: "Datos ausentes para revisión",
+    fields: ["Referencias de pago", "Identificadores fiscales del proveedor", "IBAN", "Totales", "Números de factura"],
+    augmentation: "ejemplos adicionales reformulan las instrucciones y reutilizan la información de las mismas facturas. Solo se amplió el conjunto de entrenamiento. Las facturas de validación se conservaron intactas.",
+    hidden: "facturas de prueba de la competición tienen resultados privados y forman un conjunto separado de los de entrenamiento y validación.",
+  },
+  de: {
+    title: "Aufbereitung der Rechnungen des Veranstalters", source: "Datensatzmanifest", original: "Annotierte Originalrechnungen", groups: "Ausstellergruppen",
+    prepared: "Aufbereitete Beispiele", train: "Training", validation: "Validierung", overlap: "Gemeinsame Gruppen, Namen und Steuer-IDs in beiden Teilmengen",
+    group: "Ausstellergruppen", name: "Gedruckte Namen", uid: "Gedruckte Steuer-IDs", missing: "Fehlende Feldangaben zur Prüfung",
+    fields: ["Zahlungsreferenzen", "Steuer-IDs der Lieferanten", "IBANs", "Gesamtbeträge", "Rechnungsnummern"],
+    augmentation: "zusätzliche Beispiele verwenden dieselben Rechnungsangaben mit umformulierten Anweisungen. Nur der Trainingssatz wurde erweitert. Die Validierungsrechnungen blieben unverändert.",
+    hidden: "Testrechnungen des Wettbewerbs haben vertrauliche Zielwerte und bilden einen separaten Datensatz.",
+  },
+  fr: {
+    title: "Préparation des factures de l’organisateur", source: "Manifeste du jeu de données", original: "Factures originales annotées", groups: "Groupes d’émetteurs",
+    prepared: "Exemples préparés", train: "Entraînement", validation: "Validation", overlap: "Groupes, noms et identifiants fiscaux communs aux deux ensembles",
+    group: "Groupes d’émetteurs", name: "Noms imprimés", uid: "Identifiants fiscaux imprimés", missing: "Données manquantes à vérifier",
+    fields: ["Références de paiement", "Identifiants fiscaux des fournisseurs", "IBAN", "Montants totaux", "Numéros de facture"],
+    augmentation: "exemples supplémentaires reformulent les consignes en conservant les données des mêmes factures. Seul le jeu d’entraînement a été augmenté. Les factures de validation restent inchangées.",
+    hidden: "factures de test du concours ont des résultats confidentiels et forment un jeu distinct de l’entraînement et de la validation.",
+  },
+  it: {
+    title: "Preparazione delle fatture degli organizzatori", source: "Manifesto del dataset", original: "Fatture originali annotate", groups: "Gruppi di emittenti",
+    prepared: "Esempi preparati", train: "Addestramento", validation: "Validazione", overlap: "Gruppi, nomi e identificativi fiscali presenti in entrambi gli insiemi",
+    group: "Gruppi di emittenti", name: "Nomi stampati", uid: "Identificativi fiscali stampati", missing: "Dati mancanti da verificare",
+    fields: ["Riferimenti di pagamento", "Identificativi fiscali dei fornitori", "IBAN", "Totali", "Numeri di fattura"],
+    augmentation: "esempi aggiuntivi riformulano le istruzioni riutilizzando i dati delle stesse fatture. È stato ampliato solo l’insieme di addestramento. Le fatture di validazione restano invariate.",
+    hidden: "fatture di test della competizione hanno esiti riservati e formano un insieme separato da addestramento e validazione.",
+  },
+} as const;

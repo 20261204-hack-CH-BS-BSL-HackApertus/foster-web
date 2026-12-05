@@ -1,0 +1,15 @@
+.panel { margin: 1rem 0 2rem; display: grid; gap: .8rem; }
+.heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .65rem; }
+.heading h3 { font-size: 1.25rem; }
+.heading a { color: var(--accent); font-weight: 600; }
+.panel table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.panel th, .panel td { padding: .43rem .65rem; border-bottom: 1px solid var(--soft-border); text-align: end; }
+.panel th:first-child { text-align: start; padding-inline-start: 0; }
+.panel thead th { color: var(--muted); font-size: .84rem; font-weight: 600; }
+.panel tbody th { font-weight: 500; }
+.panel > p { max-width: 75ch; color: var(--muted); }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1.2rem; }
+.metrics h4 { margin: .45rem 0; font-size: 1rem; }
+.metrics dl > div { display: flex; align-items: baseline; gap: .65rem; justify-content: space-between; padding: .16rem 0; }
+.metrics dt { color: var(--muted); }
+.metrics dd { color: var(--text); font-variant-numeric: tabular-nums; }

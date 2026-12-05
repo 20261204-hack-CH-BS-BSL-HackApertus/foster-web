@@ -1,0 +1,76 @@
+{
+  "source": {
+    "receipt": "bf16-adapter-receipt.json",
+    "sha256": "5426deab9e64f893defb250dfca5f1ebe6ef1435f524f19e9d4db925c52898e7",
+    "completed_utc": "2026-12-05T01:45:08.116247+00:00"
+  },
+  "scope": "Team-authored synthetic payment decisions from structured invoice text and register facts. Sixteen held-out controls share the IDs and expected labels of the hosted comparison. No PDF extraction, organizer validation or competition score is measured.",
+  "hosted_comparison": "/evidence/decision-controls/hosted.json",
+  "hosted_cohort_source": "20261204-hack-CH-BS-BSL-HackApertus/foster-ai-decision-model",
+  "cohort_sha256": "d55c2d8c4354ecc0754ab220ec110d89afa021552e98ab09c70ee61bf46a3038",
+  "checkpoint": {
+    "model": "swiss-ai/Apertus-v1.5-8B",
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "dtype": "bfloat16",
+    "device": "NVIDIA H200"
+  },
+  "training": {
+    "examples": 32,
+    "issuer_count": 8,
+    "method": "Frozen BF16 Apertus with rank-one residual on hold/pay head margin",
+    "optimizer_steps": 120,
+    "adapter_parameters": 4097,
+    "adapter_sha256": "c3d48861265a833e2b58aedcbeec9fd41295692b95cee5560f45de9d2292c64f",
+    "exact_reload": true
+  },
+  "evaluation": {
+    "held_out_examples": 16,
+    "held_out_issuers": 4
+  },
+  "model_scores": {
+    "apertus_bf16": {
+      "n": 16,
+      "correct": 10,
+      "accuracy": 0.625,
+      "by_class": {
+        "hold": {
+          "count": 8,
+          "correct": 2,
+          "recall": 0.25
+        },
+        "pay": {
+          "count": 8,
+          "correct": 8,
+          "recall": 1.0
+        }
+      },
+      "balanced_accuracy": 0.625,
+      "binary_cross_entropy": 10.3671875
+    },
+    "foster_one": {
+      "n": 16,
+      "correct": 11,
+      "accuracy": 0.6875,
+      "by_class": {
+        "hold": {
+          "count": 8,
+          "correct": 3,
+          "recall": 0.375
+        },
+        "pay": {
+          "count": 8,
+          "correct": 8,
+          "recall": 1.0
+        }
+      },
+      "balanced_accuracy": 0.6875,
+      "binary_cross_entropy": 3.684232234954834
+    }
+  },
+  "paired_predictions": {
+    "both_correct": 9,
+    "both_wrong": 4,
+    "adapter_corrected": 2,
+    "adapter_regressed": 1
+  }
+}

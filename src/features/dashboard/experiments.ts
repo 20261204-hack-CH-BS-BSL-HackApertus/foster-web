@@ -1,3 +1,5 @@
+import nativeControls from "../../../public/evidence/decision-controls/native.json";
+
 type Locale = "en" | "es" | "de" | "fr" | "it";
 type Translation = Record<Locale, string>;
 
@@ -13,6 +15,8 @@ export interface Experiment {
 const evidenceRoot = "/evidence/598c1a8";
 const invoiceReceipt = `${evidenceRoot}/pdf-cases.json`;
 const promptReceipt = `${evidenceRoot}/text-cases.json`;
+const nativeReceipt = "/evidence/decision-controls/native.json";
+const { apertus_bf16: baseScore, foster_one: adapterScore } = nativeControls.model_scores;
 
 export const experiments: Experiment[] = [
   {
@@ -102,17 +106,32 @@ export const experiments: Experiment[] = [
     source: `${evidenceRoot}/grounding.json`,
   },
   {
+    id: "apertus-bf16",
+    kind: "text",
+    title: { en: "Apertus 1.5 8B · BF16", es: "Apertus 1.5 8B · BF16", de: "Apertus 1.5 8B · BF16", fr: "Apertus 1.5 8B · BF16", it: "Apertus 1.5 8B · BF16" },
+    detail: {
+      en: "On the 16 synthetic text controls shared by all four models, unmodified Apertus on an H200 approved all eight payable cases and correctly held two of eight. Each case supplied invoice fields and register facts.",
+      es: "En los 16 controles de texto sintéticos utilizados con los cuatro modelos, Apertus sin ajustar aprobó los ocho pagos procedentes y retuvo dos de los ocho que debía suspender. Se ejecutó en una H200 con los campos de factura y los datos del registro.",
+      de: "Auf einer H200 gab das unveränderte Apertus in den 16 synthetischen Textfällen alle acht zahlbaren Rechnungen frei und stellte zwei von acht Zahlungen mit Sperrgrund zurück. Alle vier Modelle erhielten dieselben Rechnungsfelder und Registerangaben.",
+      fr: "Sur les 16 cas textuels synthétiques communs aux quatre modèles, Apertus sans adaptation, exécuté sur H200, a autorisé les huit paiements dus et en a suspendu deux sur les huit à bloquer. Chaque cas fournissait les champs de facture et les données du registre.",
+      it: "Nei 16 casi testuali sintetici condivisi dai quattro modelli, Apertus senza adattamento su H200 ha autorizzato tutti gli otto pagamenti dovuti e ne ha sospesi due degli otto da bloccare. Ogni caso forniva i campi della fattura e i dati del registro.",
+    },
+    result: `${baseScore.correct}/${baseScore.n}`,
+    source: nativeReceipt,
+  },
+  {
     id: "foster-one",
-    kind: "pending",
+    kind: "text",
     title: { en: "Foster-One", es: "Foster-One", de: "Foster-One", fr: "Foster-One", it: "Foster-One" },
     detail: {
-      en: "A matched-cohort invoice evaluation of fine-tuned Foster-One is pending.",
-      es: "Está pendiente evaluar Foster-One ajustado con el mismo conjunto de facturas.",
-      de: "Die Auswertung des feinabgestimmten Foster-One an denselben Rechnungen steht aus.",
-      fr: "L’évaluation de Foster-One affiné sur le même lot de factures reste à réaliser.",
-      it: "Resta da valutare Foster-One dopo il fine-tuning sullo stesso insieme di fatture.",
+      en: "A rank-one adapter trained on 32 cases from eight fictional issuers. On the same 16 controls from four other issuers, it approved all eight payable cases and correctly held three of eight. It corrected two base-model decisions and introduced one error.",
+      es: "El adaptador de rango uno se entrenó con 32 casos de ocho emisores ficticios. En los mismos 16 controles de otros cuatro emisores, aprobó los ocho pagos procedentes y retuvo tres de los ocho que debía suspender. Corrigió dos decisiones del modelo base e introdujo un error.",
+      de: "Der Rang-eins-Adapter lernte aus 32 Fällen von acht fiktiven Ausstellern. In denselben 16 Kontrollfällen von vier anderen Ausstellern gab er alle acht zahlbaren Rechnungen frei und stellte drei von acht Zahlungen mit Sperrgrund zurück. Er korrigierte zwei Basisentscheide und führte einen neuen Fehler ein.",
+      fr: "L’adaptateur de rang un a appris sur 32 cas de huit émetteurs fictifs. Sur les mêmes 16 cas de quatre autres émetteurs, il a autorisé les huit paiements dus et en a suspendu trois sur les huit à bloquer. Il a corrigé deux décisions du modèle de base et introduit une erreur.",
+      it: "L’adattatore di rango uno è stato addestrato su 32 casi di otto emittenti fittizi. Negli stessi 16 casi di altri quattro emittenti, ha autorizzato tutti gli otto pagamenti dovuti e ne ha sospesi tre degli otto da bloccare. Ha corretto due decisioni del modello di base e introdotto un errore.",
     },
-    result: "—",
+    result: `${adapterScore.correct}/${adapterScore.n}`,
+    source: nativeReceipt,
   },
   {
     id: "gemini-carbon",
@@ -141,5 +160,22 @@ export const experiments: Experiment[] = [
     },
     result: "16/16 · p50 0.251 s",
     source: "/evidence/decision-controls/hosted.json",
+  },
+  {
+    id: "organizer-pdf-controls",
+    kind: "pending",
+    title: {
+      en: "Organizer PDF validation", es: "Validación con PDF del organizador",
+      de: "Validierung mit Veranstalter-PDFs", fr: "Validation sur les PDF de l’organisateur",
+      it: "Validazione sui PDF dell’organizzatore",
+    },
+    detail: {
+      en: "Eight labeled organizer invoices were selected for the end-to-end PDF check. Overall field and payment scores await a verified result for every selected invoice.",
+      es: "Se seleccionaron ocho facturas etiquetadas del organizador para comprobar todo el proceso desde el PDF. Las puntuaciones globales de campos y pagos requieren un resultado verificado para cada factura.",
+      de: "Für die Prüfung des gesamten PDF-Ablaufs wurden acht beschriftete Rechnungen des Veranstalters ausgewählt. Gesamtwerte für Felder und Zahlungen stehen aus, bis für jede Rechnung ein geprüftes Ergebnis vorliegt.",
+      fr: "Huit factures annotées de l’organisateur ont été retenues pour évaluer la chaîne de traitement des PDF. Les scores globaux des champs et des paiements attendent un résultat vérifié pour chaque facture.",
+      it: "Per verificare l’intero flusso dai PDF sono state selezionate otto fatture etichettate dell’organizzatore. I punteggi complessivi per campi e pagamenti richiedono un risultato verificato per ogni fattura.",
+    },
+    result: "—",
   },
 ];
