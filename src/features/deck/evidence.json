@@ -66,5 +66,118 @@
         "elapsed_s": 21.5747
       }
     ]
+  },
+  "dataset": {
+    "scope": "Issuer-grouped development split of the 400 labeled organizer invoices. Reformatted training examples repeat source evidence. Validation examples retain their original form.",
+    "source_repository": "foster-artificialy-dataset",
+    "source_path": "receipts/manifest.json",
+    "receipt_sha256": "442ee3c0157120e5aed4eb12248c22e1f65e7019bf594aaccca6beba969d94c7",
+    "source_invoices": 400,
+    "split_invoices": {
+      "train": 322,
+      "validation": 78
+    },
+    "split_issuer_groups": {
+      "train": 112,
+      "validation": 21
+    },
+    "issuer_overlap": 0,
+    "printed_name_overlap": 0,
+    "printed_uid_overlap": 0,
+    "augmentation_examples": 322,
+    "prepared_examples": {
+      "train": 644,
+      "validation": 78
+    }
+  },
+  "decisions": {
+    "scope": "December 5, 2026. Sixteen team-authored structured-text cases with reference-record evidence. Eight payable and eight hold cases from four evaluation issuers. Hosted models are development comparators. This evaluation measures disposition only.",
+    "cohort_sha256": "d55c2d8c4354ecc0754ab220ec110d89afa021552e98ab09c70ee61bf46a3038",
+    "released_model": "swiss-ai/Apertus-v1.5-8B",
+    "revision": "1519de0ae7f3d114879291810a58259966f64c99",
+    "native_device": "NVIDIA H200",
+    "native_dtype": "bfloat16",
+    "adaptation_method": "Frozen BF16 Apertus with rank-one residual on hold/pay head margin",
+    "adapter_parameters": 4097,
+    "adapter_sha256": "c3d48861265a833e2b58aedcbeec9fd41295692b95cee5560f45de9d2292c64f",
+    "exact_reload": true,
+    "synthetic_train_examples": 32,
+    "synthetic_train_issuers": 8,
+    "synthetic_eval_issuers": 4,
+    "results": {
+      "Apertus v1.5 8B": {
+        "n": 16,
+        "correct": 10,
+        "accuracy": 0.625,
+        "by_class": {
+          "hold": {
+            "count": 8,
+            "correct": 2,
+            "recall": 0.25
+          },
+          "pay": {
+            "count": 8,
+            "correct": 8,
+            "recall": 1.0
+          }
+        },
+        "balanced_accuracy": 0.625,
+        "binary_cross_entropy": 10.3671875
+      },
+      "Foster-One": {
+        "n": 16,
+        "correct": 11,
+        "accuracy": 0.6875,
+        "by_class": {
+          "hold": {
+            "count": 8,
+            "correct": 3,
+            "recall": 0.375
+          },
+          "pay": {
+            "count": 8,
+            "correct": 8,
+            "recall": 1.0
+          }
+        },
+        "balanced_accuracy": 0.6875,
+        "binary_cross_entropy": 3.684232234954834
+      },
+      "Gemini 4 Carbon": {
+        "cases": 16,
+        "correct": 16,
+        "by_class": {
+          "hold": {
+            "count": 8,
+            "correct": 8
+          },
+          "pay": {
+            "count": 8,
+            "correct": 8
+          }
+        },
+        "balanced_accuracy": 1.0
+      },
+      "Gemini Decision 1": {
+        "cases": 16,
+        "correct": 16,
+        "by_class": {
+          "hold": {
+            "count": 8,
+            "correct": 8
+          },
+          "pay": {
+            "count": 8,
+            "correct": 8
+          }
+        },
+        "balanced_accuracy": 1.0
+      }
+    },
+    "receipt_hashes": {
+      "native": "5426deab9e64f893defb250dfca5f1ebe6ef1435f524f19e9d4db925c52898e7",
+      "carbon": "628cb502676ac317fce96c8ab59d46cb4016d13e12639b66771cfe3f5135b2fa",
+      "decision": "f100d681cba1cf0d8f5fa2787af15e1f852999a1e6d40dfc88c309a07d9a73cf"
+    }
   }
 }

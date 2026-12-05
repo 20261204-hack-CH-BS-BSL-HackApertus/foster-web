@@ -12,6 +12,7 @@ export type DeckCopy = {
     next: string;
     slide: string;
     print: string;
+    demo: string;
     source: string;
     openWorkspace: string;
     contents: string;
@@ -25,6 +26,7 @@ export const englishDeck: DeckCopy = {
     next: "Next",
     slide: "Slide",
     print: "Print deck",
+    demo: "Watch 1-minute demo",
     source: "Source",
     openWorkspace: "Open workspace",
     contents: "Slides",
@@ -42,26 +44,26 @@ export const englishDeck: DeckCopy = {
       note: "Artificialy supplies synthetic invoices in German, French, Italian and English.",
     },
     {
-      short: "Method",
-      title: "From a printed field to a payment decision",
-      body: "Apertus v1.5 8B reads the visible page. Keeping the register separate preserves the difference between what was printed and what the company knows.",
+      short: "Training data",
+      title: "Split suppliers before augmenting invoices",
+      body: "We grouped the 400 labeled organizer invoices by supplier, then split the groups. Only training examples received a second rendering of the same printed evidence.",
       items: [
-        { value: "01", label: "Render the page and OCR the visible text" },
-        { value: "02", label: "Check the supplier against SQLite" },
-        { value: "03", label: "Return printed fields and a pay or hold decision" },
+        { value: "322", label: "Original training invoices" },
+        { value: "78", label: "Original validation invoices" },
+        { value: "644", label: "Training examples after reformatting" },
       ],
-      note: "The invoice pipeline ran in a private Azure development job. An on-premises acceptance test is still due.",
+      note: "All 78 validation invoices stayed untouched. No resolved supplier group was shared across the two sets.",
     },
     {
-      short: "Controlled trial",
-      title: "Separating the register improved eight text cases",
-      body: "On the same eight team-authored cases, the joint prompt and the evidence-first pipeline used the same 8B weights. Each case had four fields and one decision.",
+      short: "Decision benchmark",
+      title: "Foster-One caught one more hold overall",
+      body: "On an NVIDIA H200, we fitted a 4,097-parameter adapter to frozen BF16 Apertus using 32 synthetic cases. We tested on 16 other cases from four different issuers.",
       items: [
-        { value: "1/8", label: "All fields and decision correct with one joint prompt" },
-        { value: "8/8", label: "All fields and decision correct with separate extraction and fixed checks" },
-        { value: "4/4", label: "Expected holds caught by the separate pipeline" },
+        { value: "10/16", label: "Apertus v1.5 8B base, correct decisions" },
+        { value: "11/16", label: "Foster-One, correct decisions after reloading the adapter" },
+        { value: "16/16", label: "Correct decisions for each hosted comparator, Gemini 4 Carbon and Gemini Decision 1" },
       ],
-      note: "This comparison changed the prompt, output contract and decision method together. It measures these eight text cases.",
+      note: "Both local models approved all eight payable cases. The adapter caught three of eight holds, up from two. This test measures decisions from structured text.",
     },
     {
       short: "PDF replay",
@@ -83,7 +85,7 @@ export const englishDeck: DeckCopy = {
         { value: "02", label: "Track incorrect releases and holds for each language" },
         { value: "03", label: "Compare the weighted field score and balanced decision accuracy" },
       ],
-      note: "The fixtures establish the workflow. A production release requires a customer acceptance test and independently scored invoices.",
+      note: "Kaggle scores printed-field extraction and payment decisions together. The figures in this pitch are internal measurements.",
     },
   ],
 };

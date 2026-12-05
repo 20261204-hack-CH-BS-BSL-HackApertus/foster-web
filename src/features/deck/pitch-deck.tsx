@@ -9,7 +9,7 @@ import styles from "./deck.module.css";
 
 const sponsorBrief = "https://github.com/HackApertus/basel-artificialy/blob/78fedf6778571e2060b3d35bcb26f5ce3eb8d0e4/challenge_description.md";
 const evidenceRoot = "/deck/202612051000/evidence";
-const sources = [sponsorBrief, evidenceRoot + "?experiment=pdf", evidenceRoot + "?experiment=text", evidenceRoot + "?experiment=pdf", sponsorBrief];
+const sources = [sponsorBrief, evidenceRoot + "?experiment=dataset", evidenceRoot + "?experiment=decisions", evidenceRoot + "?experiment=pdf", sponsorBrief];
 const slideCount = englishDeck.slides.length;
 
 function readSlide() {
@@ -56,6 +56,7 @@ export function PitchDeck() {
     <main id="main" className={styles.deck} lang={locale}>
       <header className={styles.bar}>
         <span className={styles.event}>HackApertus Basel <span>·</span> Artificialy</span>
+        <a href="/demo/foster-demo.mp4" className={styles.demo}>{controls.demo}</a>
         <button className={styles.print} type="button" onClick={() => window.print()}>{controls.print}</button>
       </header>
       <div className={styles.stage}
