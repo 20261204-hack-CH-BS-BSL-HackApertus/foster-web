@@ -1,4 +1,5 @@
 export const submissionsUrl = "/evidence/kaggle/submissions.json";
+export const originalPublicScoreUrl = "/evidence/kaggle/public-score.json";
 
 export const kaggleLinks = {
   en: { history: "Submission history and leaderboard observations", original: "Original public leaderboard receipt" },

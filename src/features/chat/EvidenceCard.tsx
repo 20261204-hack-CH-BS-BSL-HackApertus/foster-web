@@ -1,9 +1,9 @@
 import { isEvidenceSource, type Evidence, type Locale } from "./protocol";
-import { kaggleLinks, submissionsUrl } from "./kaggle-links";
+import { kaggleLinks, originalPublicScoreUrl, submissionsUrl } from "./kaggle-links";
 import styles from "./EvidenceCard.module.css";
 
 export default function EvidenceCard({ evidence, locale }: { evidence: Evidence; locale: Locale }) {
-  const showKaggleHistory = (evidence.id === "kaggle-public" || evidence.id === "kaggle-comparison") && evidence.source.url === "/evidence/kaggle/public-score.json";
+  const showKaggleHistory = (evidence.id === "kaggle-public" || evidence.id === "kaggle-comparison") && evidence.source.url === originalPublicScoreUrl;
   return (
     <article className={styles.card} aria-label={evidence.title}>
       <h3>{evidence.title}</h3>
