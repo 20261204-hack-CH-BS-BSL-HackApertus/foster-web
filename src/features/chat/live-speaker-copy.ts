@@ -1,9 +1,12 @@
 const en = {
   title: "Live speaker labels",
-  consent: "Choose Start live analysis to stream microphone audio to Foster’s private Azure service. Recording stops after 30 seconds or 5 seconds of silence. Speaker numbers apply to this session only. Labels are approximate when voices overlap. Your dictated draft stays unlabelled.",
+  consent: "Choose Start live analysis to stream microphone audio to Foster’s private Azure service. Recording stops after 30 seconds or 5 seconds of silence. Speaker numbers apply to this session only. Labels are approximate when voices overlap. Your dictated draft stays unlabelled. Muted time appears as silence on the timeline and counts toward the 30 seconds.",
   start: "Start live analysis",
   finish: "Finish",
   cancel: "Cancel",
+  mute: "Mute live microphone",
+  unmute: "Unmute live microphone",
+  muted: "Microphone muted. The session clock is still running.",
   connecting: "Connecting…",
   streaming: "Streaming microphone audio",
   finishing: "Processing the last audio…",
@@ -26,10 +29,13 @@ type Copy = Record<keyof typeof en, string>;
 
 const es: Copy = {
   title: "Hablantes en directo",
-  consent: "Pulsa Iniciar análisis en directo para transmitir el audio del micrófono al servicio privado de Foster en Azure. La grabación termina a los 30 segundos o tras 5 segundos de silencio. Los números de hablante solo se aplican a esta sesión. Las etiquetas son aproximadas si las voces se solapan. El borrador dictado queda sin etiquetas de hablante.",
+  consent: "Pulsa Iniciar análisis en directo para transmitir el audio del micrófono al servicio privado de Foster en Azure. La grabación termina a los 30 segundos o tras 5 segundos de silencio. Los números de hablante solo se aplican a esta sesión. Las etiquetas son aproximadas si las voces se solapan. El borrador dictado queda sin etiquetas de hablante. El tiempo con el micrófono silenciado aparece como silencio y cuenta para el límite de 30 segundos.",
   start: "Iniciar análisis en directo",
   finish: "Finalizar",
   cancel: "Cancelar",
+  mute: "Silenciar el micrófono en directo",
+  unmute: "Reactivar el micrófono en directo",
+  muted: "Micrófono silenciado. El tiempo de la sesión sigue corriendo.",
   connecting: "Conectando…",
   streaming: "Transmitiendo el audio del micrófono",
   finishing: "Procesando el último fragmento…",
@@ -50,10 +56,13 @@ const es: Copy = {
 
 const de: Copy = {
   title: "Stimmen live unterscheiden",
-  consent: "Mit Live-Analyse starten überträgst du das Mikrofonsignal an den privaten Azure-Dienst von Foster. Die Aufnahme endet nach 30 Sekunden oder nach 5 Sekunden Stille. Die Sprechernummern gelten nur für diese Sitzung. Wenn mehrere Personen gleichzeitig sprechen, ist die Zuordnung ungenau. Dein diktierter Entwurf bleibt ohne Sprecherzuordnung.",
+  consent: "Mit Live-Analyse starten überträgst du das Mikrofonsignal an den privaten Azure-Dienst von Foster. Die Aufnahme endet nach 30 Sekunden oder nach 5 Sekunden Stille. Die Sprechernummern gelten nur für diese Sitzung. Wenn mehrere Personen gleichzeitig sprechen, ist die Zuordnung ungenau. Dein diktierter Entwurf bleibt ohne Sprecherzuordnung. Bei stummgeschaltetem Mikrofon erscheint die Zeit als Stille im Verlauf und zählt zum Limit von 30 Sekunden.",
   start: "Live-Analyse starten",
   finish: "Beenden",
   cancel: "Abbrechen",
+  mute: "Live-Mikrofon stummschalten",
+  unmute: "Live-Mikrofon wieder einschalten",
+  muted: "Mikrofon stumm. Die Sitzungszeit läuft weiter.",
   connecting: "Verbindung wird aufgebaut…",
   streaming: "Mikrofonsignal wird übertragen",
   finishing: "Letzter Audioabschnitt wird verarbeitet…",
@@ -74,10 +83,13 @@ const de: Copy = {
 
 const fr: Copy = {
   title: "Distinguer les voix en direct",
-  consent: "Choisissez Démarrer l’analyse en direct pour transmettre le son du micro au service Azure privé de Foster. L’enregistrement s’arrête au bout de 30 secondes ou après 5 secondes de silence. Les numéros de voix s’appliquent uniquement à cette session. L’attribution est approximative lorsque les voix se chevauchent. Le brouillon dicté reste sans indication de voix.",
+  consent: "Choisissez Démarrer l’analyse en direct pour transmettre le son du micro au service Azure privé de Foster. L’enregistrement s’arrête au bout de 30 secondes ou après 5 secondes de silence. Les numéros de voix s’appliquent uniquement à cette session. L’attribution est approximative lorsque les voix se chevauchent. Le brouillon dicté reste sans indication de voix. Quand le micro est coupé, le silence apparaît sur la chronologie et compte dans la limite de 30 secondes.",
   start: "Démarrer l’analyse en direct",
   finish: "Terminer",
   cancel: "Annuler",
+  mute: "Couper le micro en direct",
+  unmute: "Réactiver le micro en direct",
+  muted: "Micro coupé. Le temps de la session continue de s’écouler.",
   connecting: "Connexion en cours…",
   streaming: "Transmission du son du micro",
   finishing: "Traitement du dernier extrait…",
@@ -98,10 +110,13 @@ const fr: Copy = {
 
 const it: Copy = {
   title: "Distingui le voci in diretta",
-  consent: "Scegli Avvia analisi in diretta per trasmettere l’audio del microfono al servizio Azure privato di Foster. La registrazione termina dopo 30 secondi o dopo 5 secondi di silenzio. I numeri dei parlanti valgono solo per questa sessione. L’attribuzione è approssimativa quando le voci si sovrappongono. La bozza dettata rimane senza indicazioni su chi parla.",
+  consent: "Scegli Avvia analisi in diretta per trasmettere l’audio del microfono al servizio Azure privato di Foster. La registrazione termina dopo 30 secondi o dopo 5 secondi di silenzio. I numeri dei parlanti valgono solo per questa sessione. L’attribuzione è approssimativa quando le voci si sovrappongono. La bozza dettata rimane senza indicazioni su chi parla. Il tempo con il microfono disattivato appare come silenzio nella cronologia e conta per il limite di 30 secondi.",
   start: "Avvia analisi in diretta",
   finish: "Termina",
   cancel: "Annulla",
+  mute: "Disattiva il microfono in diretta",
+  unmute: "Riattiva il microfono in diretta",
+  muted: "Microfono disattivato. Il tempo della sessione continua a scorrere.",
   connecting: "Connessione in corso…",
   streaming: "Trasmissione dell’audio del microfono",
   finishing: "Elaborazione dell’ultimo estratto…",

@@ -98,6 +98,12 @@ export async function openLiveCapture(signal: AbortSignal, onChunk: (pcm: ArrayB
     captureTimer = window.setTimeout(() => finish(new Error("Audio capture stalled")), 1000);
   }
 
+  function setMuted(muted: boolean) {
+    if (settled || stopping || ended) return;
+    for (const track of media?.getAudioTracks() ?? []) track.enabled = !muted;
+    node?.port.postMessage(muted ? "mute" : "unmute");
+  }
+
   signal.addEventListener("abort", abort, { once: true });
   captureTimer = window.setTimeout(() => finish(new Error("Microphone setup timed out")), 30_000);
   try {
@@ -130,7 +136,7 @@ export async function openLiveCapture(signal: AbortSignal, onChunk: (pcm: ArrayB
     node.connect(context.destination);
     clearTimeout(captureTimer);
     captureTimer = window.setTimeout(stop, CAPTURE_SECONDS * 1000);
-    return { stop, finished };
+    return { stop, setMuted, finished };
   } catch (reason) {
     finish(reason);
     throw reason;

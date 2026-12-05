@@ -12,10 +12,15 @@ class FosterLiveRecorder extends AudioWorkletProcessor {
     this.outstanding = 0;
     this.used = 0;
     this.done = false;
+    this.muted = false;
     this.pcm = new DataView(new ArrayBuffer(framesPerChunk * 2));
     this.port.onmessage = ({ data }) => {
       if (data === "ack") this.outstanding = Math.max(0, this.outstanding - 1);
       if (data === "stop") this.finish();
+      if (data === "mute" || data === "unmute") {
+        this.muted = data === "mute";
+        this.quiet = 0;
+      }
     };
   }
 
@@ -37,14 +42,16 @@ class FosterLiveRecorder extends AudioWorkletProcessor {
     this.port.postMessage("end");
   }
 
-  process(inputs) {
+  process(inputs, outputs) {
     if (this.done) return false;
     const samples = inputs[0]?.[0];
-    if (!samples?.length) return true;
-    const count = Math.min(samples.length, this.maxSamples - this.total);
+    // Disabled input tracks can stop delivering channels. Use the output render clock while muted.
+    const frames = this.muted ? outputs[0][0].length : samples?.length;
+    if (!frames) return true;
+    const count = Math.min(frames, this.maxSamples - this.total);
     let energy = 0;
     for (let index = 0; index < count; index++) {
-      const value = Math.max(-1, Math.min(1, samples[index]));
+      const value = this.muted ? 0 : Math.max(-1, Math.min(1, samples[index]));
       this.pcm.setInt16(this.used * 2, Math.round(value * (value < 0 ? 32768 : 32767)), true);
       energy += value * value;
       this.used++;
@@ -59,7 +66,7 @@ class FosterLiveRecorder extends AudioWorkletProcessor {
       }
     }
     this.total += count;
-    this.quiet = energy / count < 0.0001 ? this.quiet + count : 0;
+    this.quiet = !this.muted && energy / count < 0.0001 ? this.quiet + count : 0;
     if (this.total === this.maxSamples || this.quiet >= this.quietSamples) this.finish();
     return !this.done;
   }

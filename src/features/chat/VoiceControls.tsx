@@ -225,9 +225,17 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
           try { listen(source, true); }
           catch { recorder.current = null; setStatus("failed"); setMic("ready"); }
         }}
-        stopDictation={() => {
+        stopDictation={(discardInterim) => {
           const recognition = recorder.current;
-          if (recognition) recognition.stop();
+          if (!recognition) return;
+          if (discardInterim) {
+            recorder.current = null;
+            recognition.abort();
+            callbacks.current.onInterim?.("");
+            setMic("ready");
+          } else {
+            recognition.stop();
+          }
         }} />
     </div>
   );
