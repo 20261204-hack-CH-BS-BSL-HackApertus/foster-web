@@ -292,6 +292,10 @@
   border-radius: calc(var(--radius) * .72);
 }
 
+.tabularNums {
+  font-variant-numeric: tabular-nums;
+}
+
 .visualSvg {
   display: block;
   width: 100%;

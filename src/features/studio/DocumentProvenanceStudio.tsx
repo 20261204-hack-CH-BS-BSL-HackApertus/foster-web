@@ -194,7 +194,9 @@ export default function DocumentProvenanceStudio({ locale }: { locale: Locale })
           <div className={styles.canvasViewport}>
             <div
               className={styles.paperStage}
-              style={{ transform: `scale(${zoom}) rotate(${rotation}deg)` }}
+              ref={element => {
+                if (element) element.style.transform = `scale(${zoom}) rotate(${rotation}deg)`;
+              }}
             >
               <div className={styles.paperBody}>
                 <div className={styles.paperTop}>
@@ -301,11 +303,12 @@ export default function DocumentProvenanceStudio({ locale }: { locale: Locale })
                       type="button"
                       aria-label={label}
                       title={label}
-                      style={{
-                        left: `${field.bbox.x * 100}%`,
-                        top: `${field.bbox.y * 100}%`,
-                        width: `${field.bbox.w * 100}%`,
-                        height: `${field.bbox.h * 100}%`,
+                      ref={element => {
+                        if (!element) return;
+                        element.style.left = `${field.bbox.x * 100}%`;
+                        element.style.top = `${field.bbox.y * 100}%`;
+                        element.style.width = `${field.bbox.w * 100}%`;
+                        element.style.height = `${field.bbox.h * 100}%`;
                       }}
                       className={`${styles.bboxBtn} ${bboxTone(field.certainty)} ${
                         visible ? "" : styles.bboxHidden

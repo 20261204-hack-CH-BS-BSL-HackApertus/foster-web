@@ -41,12 +41,12 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           <rect x="24" y="56" width="84" height="6" rx="3" fill="var(--border)" />
           <rect x="24" y="68" width="112" height="5" rx="2.5" fill="var(--soft-border)" />
           <rect x="24" y="84" width="130" height="54" rx="5" fill="var(--surface)" stroke="var(--soft-border)" />
-          <text x="31" y="98" fill="var(--muted)" fontSize="8.5" style={{ fontVariantNumeric: "tabular-nums" }}>CHE-114.820.391 · MWST</text>
+          <text x="31" y="98" fill="var(--muted)" fontSize="8.5" className={styles.tabularNums}>CHE-114.820.391 · MWST</text>
           <line x1="31" y1="105" x2="147" y2="105" stroke="var(--soft-border)" />
-          <text x="31" y="117" fill="var(--muted)" fontSize="8.5" style={{ fontVariantNumeric: "tabular-nums" }}>2 × Service</text>
-          <text x="147" y="117" fill="var(--text)" fontSize="8.5" fontWeight="650" textAnchor="end" style={{ fontVariantNumeric: "tabular-nums" }}>CHF 4 820.40</text>
-          <text x="31" y="130" fill="var(--muted)" fontSize="8.5" style={{ fontVariantNumeric: "tabular-nums" }}>VAT 8.1%</text>
-          <text x="147" y="130" fill="var(--accent)" fontSize="8.5" fontWeight="650" textAnchor="end" style={{ fontVariantNumeric: "tabular-nums" }}>+390.45</text>
+          <text x="31" y="117" fill="var(--muted)" fontSize="8.5" className={styles.tabularNums}>2 × Service</text>
+          <text x="147" y="117" fill="var(--text)" fontSize="8.5" fontWeight="650" textAnchor="end" className={styles.tabularNums}>CHF 4 820.40</text>
+          <text x="31" y="130" fill="var(--muted)" fontSize="8.5" className={styles.tabularNums}>VAT 8.1%</text>
+          <text x="147" y="130" fill="var(--accent)" fontSize="8.5" fontWeight="650" textAnchor="end" className={styles.tabularNums}>+390.45</text>
 
           {/* Perforated Swiss QR tear line */}
           <line x1="16" y1="150" x2="162" y2="150" stroke="var(--border)" strokeDasharray="4 3" />
@@ -78,8 +78,8 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           <rect x="98" y="180" width="54" height="5" rx="2.5" fill="var(--border)" />
           <rect x="98" y="191" width="46" height="4.5" rx="2" fill="var(--soft-border)" />
           <rect x="98" y="201" width="52" height="4.5" rx="2" fill="var(--soft-border)" />
-          <text x="98" y="222" fill="var(--text)" fontSize="8.5" fontWeight="700" style={{ fontVariantNumeric: "tabular-nums" }}>IBAN · QRR</text>
-          <text x="98" y="235" fill="var(--muted)" fontSize="8" style={{ fontVariantNumeric: "tabular-nums" }}>CHF 5 210.85</text>
+          <text x="98" y="222" fill="var(--text)" fontSize="8.5" fontWeight="700" className={styles.tabularNums}>IBAN · QRR</text>
+          <text x="98" y="235" fill="var(--muted)" fontSize="8" className={styles.tabularNums}>CHF 5 210.85</text>
           <text x="24" y="258" fill="var(--muted)" fontSize="8.5">elsinore.sqlite ↔ PDF</text>
 
           {/* Feed connector from Invoice to Pipeline */}
@@ -105,7 +105,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           {/* Stage 3: Sovereign Apertus v1.5 + 14 Controls */}
           <rect x="198" y="148" width="350" height="56" rx="9" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.6" />
           <text x="212" y="171" fill="var(--accent)" fontSize="12" fontWeight="700">{v.stage3}</text>
-          <text x="212" y="189" fill="var(--text)" fontSize="10.5" style={{ fontVariantNumeric: "tabular-nums" }}>{v.stage3Sub}</text>
+          <text x="212" y="189" fill="var(--text)" fontSize="10.5" className={styles.tabularNums}>{v.stage3Sub}</text>
 
           <line x1="373" y1="204" x2="373" y2="215" stroke="var(--accent)" strokeWidth="1.5" />
           <path d="M369 211 L373 216 L377 211" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -136,7 +136,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
         >
           {/* 400 Labeled Invoices */}
           <rect x="22" y="18" width="186" height="72" rx="10" fill="var(--raised)" stroke="var(--border)" />
-          <text x="38" y="52" fill="var(--text)" fontSize="26" fontWeight="700" style={{ fontVariantNumeric: "tabular-nums" }}>400</text>
+          <text x="38" y="52" fill="var(--text)" fontSize="26" fontWeight="700" className={styles.tabularNums}>400</text>
           <text x="38" y="73" fill="var(--muted)" fontSize="11.5">{v.sourceBox}</text>
 
           {/* Arrow to Supplier Graph Resolution */}
@@ -146,7 +146,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           {/* Supplier Graph Resolution */}
           <rect x="248" y="18" width="290" height="72" rx="10" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.6" />
           <text x="266" y="47" fill="var(--text)" fontSize="13.5" fontWeight="700">{v.graphBox}</text>
-          <text x="266" y="68" fill="var(--accent)" fontSize="11" fontWeight="650" style={{ fontVariantNumeric: "tabular-nums" }}>{v.graphSub}</text>
+          <text x="266" y="68" fill="var(--accent)" fontSize="11" fontWeight="650" className={styles.tabularNums}>{v.graphSub}</text>
 
           {/* Branching connectors */}
           <path d="M393 90 V108 H134 V126" fill="none" stroke="var(--accent)" strokeWidth="1.6" />
@@ -154,23 +154,23 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
 
           {/* Train branch: 322 Train -> x2 Re-rendering -> 644 Prepared */}
           <rect x="22" y="130" width="214" height="74" rx="10" fill="var(--raised)" stroke="var(--border)" />
-          <text x="38" y="163" fill="var(--text)" fontSize="17" fontWeight="700" style={{ fontVariantNumeric: "tabular-nums" }}>{v.trainBox}</text>
-          <text x="38" y="184" fill="var(--muted)" fontSize="11" style={{ fontVariantNumeric: "tabular-nums" }}>{v.trainGroups}</text>
+          <text x="38" y="163" fill="var(--text)" fontSize="17" fontWeight="700" className={styles.tabularNums}>{v.trainBox}</text>
+          <text x="38" y="184" fill="var(--muted)" fontSize="11" className={styles.tabularNums}>{v.trainGroups}</text>
 
           <line x1="236" y1="167" x2="322" y2="167" stroke="var(--accent)" strokeWidth="1.75" />
           <path d="M317 162 L324 167 L317 172" fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
           <rect x="242" y="140" width="76" height="20" rx="10" fill="var(--surface)" stroke="var(--accent)" />
-          <text x="280" y="154" fill="var(--accent)" fontSize="10.5" fontWeight="700" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>×2 PDF</text>
+          <text x="280" y="154" fill="var(--accent)" fontSize="10.5" fontWeight="700" textAnchor="middle" className={styles.tabularNums}>×2 PDF</text>
           <text x="280" y="191" fill="var(--muted)" fontSize="9.5" textAnchor="middle">{v.rerenderBox}</text>
 
           <rect x="326" y="130" width="212" height="74" rx="10" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.75" />
-          <text x="342" y="163" fill="var(--accent)" fontSize="17" fontWeight="700" style={{ fontVariantNumeric: "tabular-nums" }}>{v.preparedBox}</text>
-          <text x="342" y="184" fill="var(--muted)" fontSize="11" style={{ fontVariantNumeric: "tabular-nums" }}>322 + 322 = 644</text>
+          <text x="342" y="163" fill="var(--accent)" fontSize="17" fontWeight="700" className={styles.tabularNums}>{v.preparedBox}</text>
+          <text x="342" y="184" fill="var(--muted)" fontSize="11" className={styles.tabularNums}>322 + 322 = 644</text>
 
           {/* Disjoint Supplier Barrier */}
           <line x1="22" y1="232" x2="538" y2="232" stroke="var(--warm)" strokeWidth="1.6" strokeDasharray="6 4" />
           <rect x="104" y="218" width="352" height="28" rx="14" fill="var(--surface)" stroke="var(--warm)" strokeWidth="1.4" />
-          <text x="280" y="236" fill="var(--warm)" fontSize="11" fontWeight="700" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x="280" y="236" fill="var(--warm)" fontSize="11" fontWeight="700" textAnchor="middle" className={styles.tabularNums}>
             {v.barrier}
           </text>
 
@@ -179,10 +179,10 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           {/* Lock icon */}
           <rect x="40" y="297" width="20" height="16" rx="3" fill="none" stroke="var(--accent)" strokeWidth="1.75" />
           <path d="M45 297 V292 A5 5 0 0 1 55 292 V297" fill="none" stroke="var(--accent)" strokeWidth="1.75" />
-          <text x="74" y="297" fill="var(--text)" fontSize="16.5" fontWeight="700" style={{ fontVariantNumeric: "tabular-nums" }}>{v.valBox}</text>
-          <text x="74" y="319" fill="var(--muted)" fontSize="11.5" style={{ fontVariantNumeric: "tabular-nums" }}>{v.valSub}</text>
+          <text x="74" y="297" fill="var(--text)" fontSize="16.5" fontWeight="700" className={styles.tabularNums}>{v.valBox}</text>
+          <text x="74" y="319" fill="var(--muted)" fontSize="11.5" className={styles.tabularNums}>{v.valSub}</text>
           <rect x="420" y="287" width="100" height="28" rx="14" fill="var(--surface)" stroke="var(--border)" />
-          <text x="470" y="305" fill="var(--accent)" fontSize="10.5" fontWeight="700" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x="470" y="305" fill="var(--accent)" fontSize="10.5" fontWeight="700" textAnchor="middle" className={styles.tabularNums}>
             0% synthetic
           </text>
         </svg>
@@ -220,12 +220,12 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           {/* Frozen Apertus 8B */}
           <rect x="126" y="28" width="218" height="48" rx="8" fill="var(--surface)" stroke="var(--border)" />
           <text x="138" y="49" fill="var(--text)" fontSize="11" fontWeight="700">{v.frozenLabel}</text>
-          <text x="138" y="65" fill="var(--muted)" fontSize="10" style={{ fontVariantNumeric: "tabular-nums" }}>z_base · frozen weights</text>
+          <text x="138" y="65" fill="var(--muted)" fontSize="10" className={styles.tabularNums}>z_base · frozen weights</text>
 
           {/* 4,097-param residual head */}
           <rect x="126" y="98" width="218" height="50" rx="8" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.6" />
           <text x="138" y="119" fill="var(--accent)" fontSize="11" fontWeight="700">{v.residualLabel}</text>
-          <text x="138" y="136" fill="var(--text)" fontSize="10.5" style={{ fontVariantNumeric: "tabular-nums" }}>s · wᵀh + b (4,096 + 1)</text>
+          <text x="138" y="136" fill="var(--text)" fontSize="10.5" className={styles.tabularNums}>s · wᵀh + b (4,096 + 1)</text>
 
           {/* Sum node */}
           <path d="M344 52 H374 V74" fill="none" stroke="var(--muted)" strokeWidth="1.5" />
@@ -237,7 +237,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           <rect x="404" y="54" width="130" height="70" rx="8" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.4" />
           <text x="469" y="79" fill="var(--accent)" fontSize="10.5" fontWeight="700" textAnchor="middle">{v.formulaLabel}</text>
           <text x="469" y="100" fill="var(--text)" fontSize="10.5" fontWeight="650" textAnchor="middle">PAY / HOLD</text>
-          <text x="469" y="115" fill="var(--muted)" fontSize="9" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>BCE 10.37 → 3.68</text>
+          <text x="469" y="115" fill="var(--muted)" fontSize="9" textAnchor="middle" className={styles.tabularNums}>BCE 10.37 → 3.68</text>
 
           {/* Bottom: Decision Benchmark Horizontal Bars */}
           <rect x="14" y="178" width="532" height="198" rx="10" fill="var(--raised)" stroke="var(--border)" />
@@ -258,7 +258,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
                   fill={bar.textFill}
                   fontSize="11.5"
                   fontWeight="700"
-                  style={{ fontVariantNumeric: "tabular-nums" }}
+                  className={styles.tabularNums}
                 >
                   {bar.score}
                 </text>
@@ -268,7 +268,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
                   fill="var(--muted)"
                   fontSize="9.5"
                   textAnchor="end"
-                  style={{ fontVariantNumeric: "tabular-nums" }}
+                  className={styles.tabularNums}
                 >
                   {bar.sub}
                 </text>
@@ -316,7 +316,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
                 strokeDasharray="4 2"
               />
               <text x="36" y={field.y + 19} fill="var(--accent)" fontSize="10.5" fontWeight="700">{field.tag}</text>
-              <text x="36" y={field.y + 35} fill="var(--muted)" fontSize="9.5" style={{ fontVariantNumeric: "tabular-nums" }}>{field.sample}</text>
+              <text x="36" y={field.y + 35} fill="var(--muted)" fontSize="9.5" className={styles.tabularNums}>{field.sample}</text>
               {/* Wire to SQLite gate */}
               <path
                 d={`M214 ${field.y + 23} C244 ${field.y + 23}, 248 92, 276 92`}
@@ -331,7 +331,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           <rect x="276" y="34" width="270" height="114" rx="10" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.65" />
           <text x="292" y="62" fill="var(--text)" fontSize="13.5" fontWeight="700">{v.gateHeading}</text>
           <rect x="292" y="74" width="238" height="28" rx="14" fill="var(--raised)" stroke="var(--accent)" />
-          <text x="411" y="92" fill="var(--accent)" fontSize="11.5" fontWeight="700" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x="411" y="92" fill="var(--accent)" fontSize="11.5" fontWeight="700" textAnchor="middle" className={styles.tabularNums}>
             {v.extractionBadge}
           </text>
           <text x="292" y="128" fill="var(--muted)" fontSize="10">Apertus v1.5 8B + SQLite registry checks</text>
@@ -341,16 +341,16 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
 
           {/* 4/4 True Holds Caught */}
           <rect x="276" y="176" width="270" height="64" rx="10" fill="var(--raised)" stroke="var(--accent)" strokeWidth="1.4" />
-          <text x="292" y="214" fill="var(--accent)" fontSize="22" fontWeight="700" style={{ fontVariantNumeric: "tabular-nums" }}>4/4</text>
+          <text x="292" y="214" fill="var(--accent)" fontSize="22" fontWeight="700" className={styles.tabularNums}>4/4</text>
           <text x="344" y="213" fill="var(--text)" fontSize="12" fontWeight="650">{v.holdsCaught}</text>
 
           {/* 0/4 Payable Released */}
           <rect x="276" y="252" width="270" height="52" rx="10" fill="var(--raised)" stroke="var(--warm)" strokeWidth="1.3" />
-          <text x="292" y="282" fill="var(--warm)" fontSize="11.5" fontWeight="650" style={{ fontVariantNumeric: "tabular-nums" }}>{v.payableHeld}</text>
+          <text x="292" y="282" fill="var(--warm)" fontSize="11.5" fontWeight="650" className={styles.tabularNums}>{v.payableHeld}</text>
 
           {/* Product Formula */}
           <rect x="276" y="316" width="270" height="44" rx="9" fill="var(--surface)" stroke="var(--border)" />
-          <text x="411" y="343" fill="var(--text)" fontSize="12.5" fontWeight="700" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <text x="411" y="343" fill="var(--text)" fontSize="12.5" fontWeight="700" textAnchor="middle" className={styles.tabularNums}>
             {v.productFormula}
           </text>
         </svg>
@@ -392,7 +392,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
           return (
             <g key={tick}>
               <line x1="62" y1={y} x2="530" y2={y} stroke="var(--soft-border)" strokeDasharray="3 3" />
-              <text x="54" y={y + 4} fill="var(--muted)" fontSize="10" textAnchor="end" style={{ fontVariantNumeric: "tabular-nums" }}>
+              <text x="54" y={y + 4} fill="var(--muted)" fontSize="10" textAnchor="end" className={styles.tabularNums}>
                 {tick.toFixed(2)}
               </text>
             </g>
@@ -430,17 +430,17 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
                   fontSize="10.5"
                   fontWeight="650"
                   textAnchor="middle"
-                  style={{ fontVariantNumeric: "tabular-nums" }}
+                  className={styles.tabularNums}
                 >
                   {pt.pubText}
                 </text>
               )}
               {idx === 3 && (
                 <>
-                  <text x={pt.x - 6} y={yPriv - 10} fill="var(--warm)" fontSize="10" fontWeight="650" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  <text x={pt.x - 6} y={yPriv - 10} fill="var(--warm)" fontSize="10" fontWeight="650" textAnchor="middle" className={styles.tabularNums}>
                     {pt.privText}
                   </text>
-                  <text x={pt.x + 8} y={yPub + 18} fill="var(--accent)" fontSize="10.5" fontWeight="700" textAnchor="start" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  <text x={pt.x + 8} y={yPub + 18} fill="var(--accent)" fontSize="10.5" fontWeight="700" textAnchor="start" className={styles.tabularNums}>
                     {pt.pubText}
                   </text>
                 </>
@@ -448,11 +448,11 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
               {isFinal && (
                 <>
                   <rect x={pt.x - 74} y={yPub - 24} width="64" height="20" rx="10" fill="var(--accent)" />
-                  <text x={pt.x - 42} y={yPub - 10} fill="var(--on-accent)" fontSize="10.5" fontWeight="750" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  <text x={pt.x - 42} y={yPub - 10} fill="var(--on-accent)" fontSize="10.5" fontWeight="750" textAnchor="middle" className={styles.tabularNums}>
                     {pt.pubText}
                   </text>
                   <rect x={pt.x - 74} y={yPriv + 5} width="64" height="20" rx="10" fill="var(--raised)" stroke="var(--warm)" strokeWidth="1.3" />
-                  <text x={pt.x - 42} y={yPriv + 19} fill="var(--warm)" fontSize="10.5" fontWeight="750" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  <text x={pt.x - 42} y={yPriv + 19} fill="var(--warm)" fontSize="10.5" fontWeight="750" textAnchor="middle" className={styles.tabularNums}>
                     {pt.privText}
                   </text>
                 </>
@@ -462,7 +462,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
               <text x={pt.x} y="326" fill="var(--text)" fontSize="10.5" fontWeight={isFinal ? "700" : "600"} textAnchor="middle">
                 {v.stepLabels[idx]}
               </text>
-              <text x={pt.x} y="340" fill="var(--muted)" fontSize="9" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+              <text x={pt.x} y="340" fill="var(--muted)" fontSize="9" textAnchor="middle" className={styles.tabularNums}>
                 {pt.time}
               </text>
             </g>
@@ -470,7 +470,7 @@ export function SlideVisual({ slideIndex, visuals }: SlideVisualProps) {
         })}
 
         {/* Provenance footer strip */}
-        <text x="280" y="362" fill="var(--muted)" fontSize="9.5" textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>
+        <text x="280" y="362" fill="var(--muted)" fontSize="9.5" textAnchor="middle" className={styles.tabularNums}>
           {v.rankedEntry}
         </text>
       </svg>
