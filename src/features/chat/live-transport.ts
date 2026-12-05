@@ -1,3 +1,5 @@
+import { openSpeakerSocket } from "./live-socket";
+
 const endpoint = "/api/diarize/live";
 const bytesPerSecond = 32_000;
 const frameMs = 10;
@@ -95,6 +97,12 @@ export async function openSpeakerStream(signal: AbortSignal): Promise<SpeakerStr
   signal.throwIfAborted();
   if (!secureBrowser()) throw new SpeakerStreamError(0, "secure_context_required");
 
+  const socket = await openSpeakerSocket(signal, (status) => new SpeakerStreamError(status));
+  signal.throwIfAborted();
+  if (socket) {
+    return session(signal, (pcm, final, sequence) => socket.send(pcm, final, sequence), () => socket.close());
+  }
+
   // An abort can race an accepted start. Read its bounded response and release
   // the resulting handle even when the caller has already left the page.
   const opening = json({
@@ -121,6 +129,20 @@ export async function openSpeakerStream(signal: AbortSignal): Promise<SpeakerStr
     throw new SpeakerStreamError(0);
   } finally { signal.removeEventListener("abort", abortOpen); }
 
+  return session(signal, (pcm, final, sequence, lifetime) => json({
+    method: "POST", signal: AbortSignal.any([lifetime, AbortSignal.timeout(requestTimeout)]),
+    headers: {
+      "X-Foster-Action": final ? "final" : "chunk", "X-Foster-Handle": handle,
+      "X-Foster-Sequence": String(sequence), "Content-Type": "application/octet-stream",
+    }, body: pcm,
+  }, 768 * 1024), () => release(handle));
+}
+
+function session(
+  signal: AbortSignal,
+  exchange: (pcm: ArrayBuffer, final: boolean, sequence: number, lifetime: AbortSignal) => Promise<unknown>,
+  dispose: () => void,
+): SpeakerStream {
   let sequence = 0;
   let submittedBytes = 0;
   let confirmedMs = 0;
@@ -132,7 +154,7 @@ export async function openSpeakerStream(signal: AbortSignal): Promise<SpeakerStr
     closed = true;
     signal.removeEventListener("abort", close);
     lifetime.abort();
-    release(handle);
+    dispose();
   }
   signal.addEventListener("abort", close, { once: true });
   if (signal.aborted) { close(); signal.throwIfAborted(); }
@@ -145,13 +167,7 @@ export async function openSpeakerStream(signal: AbortSignal): Promise<SpeakerStr
     }
     busy = true;
     try {
-      const body = await json({
-        method: "POST", signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(requestTimeout)]),
-        headers: {
-          "X-Foster-Action": final ? "final" : "chunk", "X-Foster-Handle": handle,
-          "X-Foster-Sequence": String(sequence), "Content-Type": "application/octet-stream",
-        }, body: pcm,
-      }, 768 * 1024);
+      const body = await exchange(pcm, final, sequence, lifetime.signal);
       lifetime.signal.throwIfAborted();
       const frames = checkedFrames(body, sequence, confirmedMs, submittedBytes + length, final);
       sequence = frames.next_seq;
