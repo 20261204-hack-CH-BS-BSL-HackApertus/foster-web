@@ -281,4 +281,27 @@ export const experiments: Experiment[] = [
     },
     source: "/evidence/native-70b/historical24.json",
   },
+  {
+    id: "foster-one-focused32",
+    kind: "document",
+    title: {
+      en: "Foster-One · Historical payment decisions",
+      es: "Foster-One · Decisiones de pago históricas",
+      de: "Foster-One · Frühere Zahlungsentscheide",
+      fr: "Foster-One · Décisions de paiement historiques",
+      it: "Foster-One · Decisioni di pagamento storiche",
+    },
+    detail: {
+      en: "On 24 previously examined invoices from 24 suppliers, only three were payable. Foster-One correctly approved two and held 20 of the 21 that required a hold. Raw Apertus 8B approved all three payables and ten payments in error. The second comparison uses eight previously examined controls with corrected fields. A human reviewer authorizes payments.",
+      es: "Solo tres de las 24 facturas ya examinadas, una por proveedor, debían pagarse. Foster-One aprobó correctamente dos y retuvo 20 de las 21 que debían retenerse. Apertus 8B sin adaptador aprobó las tres pagaderas y diez pagos por error. La segunda comparación usa ocho controles ya examinados con campos corregidos. Una persona autoriza los pagos tras revisarlos.",
+      de: "Von 24 bereits geprüften Rechnungen unterschiedlicher Lieferanten waren nur drei zahlbar. Foster-One gab zwei korrekt frei und stellte 20 der 21 zu sperrenden Rechnungen korrekt zurück. Apertus 8B ohne Adapter gab alle drei zahlbaren Rechnungen und zehn weitere irrtümlich frei. Der zweite Vergleich nutzt acht bereits geprüfte Kontrollrechnungen mit korrigierten Feldern. Eine Fachperson prüft und bewilligt Zahlungen.",
+      fr: "Sur 24 factures déjà examinées de 24 fournisseurs, seules trois étaient à payer. Foster-One en a approuvé deux et a retenu 20 des 21 paiements à suspendre. Apertus 8B sans adaptateur a approuvé les trois paiements dus et dix autres à tort. La seconde comparaison porte sur huit factures témoins déjà examinées dont les champs ont été corrigés. Une personne autorise les paiements après vérification.",
+      it: "Su 24 fatture già esaminate di 24 fornitori, solo tre erano da pagare. Foster-One ne ha approvate due e ha sospeso 20 dei 21 pagamenti da bloccare. Apertus 8B senza adattatore ha approvato tutti e tre i pagamenti dovuti e altri dieci per errore. Il secondo confronto usa otto fatture di controllo già esaminate con campi corretti. Una persona autorizza i pagamenti dopo averli verificati.",
+    },
+    result: {
+      en: "1/21 false approvals", es: "1/21 aprobaciones indebidas", de: "1/21 Fehlfreigaben",
+      fr: "1/21 approbations erronées", it: "1/21 approvazioni errate",
+    },
+    source: "/evidence/decision-controls/foster-one-focused32.json",
+  },
 ];

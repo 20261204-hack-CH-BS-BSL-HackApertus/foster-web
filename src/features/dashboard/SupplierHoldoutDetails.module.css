@@ -4,6 +4,7 @@
 .comparison th:first-child { text-align: start; padding-inline-start: 0; }
 .comparison thead th { font-size: .85rem; color: var(--muted); }
 .comparison tbody th { font-weight: 500; }
+.tableViewport { max-width: 100%; overflow-x: auto; }
 @media (max-width: 32rem) {
   .comparison { font-size: .88rem; }
   .comparison th, .comparison td { padding-inline: .25rem; }

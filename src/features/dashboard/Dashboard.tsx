@@ -22,6 +22,7 @@ const experimentDetails = new Map([
   ["supplier-extraction-holdout", lazy(() => import("./SupplierHoldoutDetails"))],
   ["native-70b-decisions", lazy(() => import("./Native70bDetails"))],
   ["native-70b-historical24", lazy(() => import("./Historical70bDetails"))],
+  ["foster-one-focused32", lazy(() => import("./FosterOneHistoricalDetails"))],
 ]);
 
 function Dataset({ locale }: { locale: Locale }) {
