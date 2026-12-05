@@ -59,7 +59,7 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
   const [speaking, setSpeaking] = useState(false);
   const [clipRecording, setClipRecording] = useState(false);
   const [liveRecording, setLiveRecording] = useState(false);
-  const [localPackReady, setLocalPackReady] = useState(false);
+  const [canRequestDictation, setCanRequestDictation] = useState(false);
   const [voice, setVoice] = useState<SpeechSynthesisVoice>();
   const recorder = useRef<Recognition | null>(null);
   const playback = useRef<SpeechSynthesisUtterance | null>(null);
@@ -78,19 +78,11 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
     refresh();
     synth?.addEventListener("voiceschanged", refresh);
     const supported = Boolean(localRecognizer());
-    const recognizer = localRecognizer();
-    let currentLocale = true;
-    setLocalPackReady(false);
-    if (recognizer?.available) {
-      void recognizer.available({ langs: [labels.lang], processLocally: true })
-        .then((availability) => { if (currentLocale) setLocalPackReady(availability === "available"); })
-        .catch(() => { if (currentLocale) setLocalPackReady(false); });
-    }
+    setCanRequestDictation(supported);
     setMic(supported ? "ready" : "unavailable");
     setStatus(supported ? undefined : "unsupported");
     setSpeaking(false);
     return () => {
-      currentLocale = false;
       generation.current++;
       const current = recorder.current;
       recorder.current = null;
@@ -139,6 +131,30 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
     setMic("listening");
   }
 
+  async function prepareDictation(attempt = ++generation.current) {
+    const source = localRecognizer();
+    if (!source || recorder.current) return false;
+    setStatus(undefined);
+    setMic("checking");
+    try {
+      const availability = await source.available?.({ langs: [labels.lang], processLocally: true });
+      if (attempt !== generation.current) return false;
+      if (source.install && (availability === "downloadable" || availability === "downloading")) {
+        setMic("install");
+        return false;
+      }
+      if (availability && availability !== "available") {
+        setMic("unavailable"); setStatus("unsupported");
+        return false;
+      }
+      setMic("ready");
+      return true;
+    } catch {
+      if (attempt === generation.current) { setStatus("failed"); setMic("ready"); }
+      return false;
+    }
+  }
+
   async function toggleMic() {
     if (recorder.current) {
       setMic("muting");
@@ -156,16 +172,10 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
         const installed = await source.install?.(options);
         if (attempt !== generation.current) return;
         setMic(installed ? "ready" : "install");
-        setLocalPackReady(Boolean(installed));
         if (!installed) setStatus("failed");
         return;
       }
-      setMic("checking");
-      const availability = await source.available?.(options);
-      if (attempt !== generation.current) return;
-      if (availability === "downloadable" && source.install) { setMic("install"); return; }
-      if (availability === "downloading" && source.install) { setMic("install"); return; }
-      if (availability && availability !== "available") { setMic("unavailable"); setStatus("unsupported"); return; }
+      if (!await prepareDictation(attempt)) return;
       if (playback.current) { window.speechSynthesis.cancel(); playback.current = null; setSpeaking(false); }
       listen(source);
     } catch {
@@ -218,7 +228,7 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
       <small role="status">{status ? labels[status] : recording ? labels.listening : ""}</small>
       <ClipDiarization locale={locale} micBusy={liveRecording || busy || recording || speaking} onMicBusy={setClipRecording} />
       <LiveSpeakers key={locale} locale={locale} disabled={clipRecording || busy || recording || speaking}
-        onBusy={setLiveRecording} allowDictation={localPackReady}
+        onBusy={setLiveRecording} allowDictation={canRequestDictation} prepareDictation={prepareDictation}
         startDictation={() => {
           const source = localRecognizer();
           if (!source || recorder.current) return;

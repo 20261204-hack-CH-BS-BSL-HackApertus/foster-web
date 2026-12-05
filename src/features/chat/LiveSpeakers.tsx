@@ -24,11 +24,12 @@ interface Props {
   disabled: boolean;
   onBusy: (busy: boolean) => void;
   allowDictation: boolean;
+  prepareDictation: () => Promise<boolean>;
   startDictation: () => void;
   stopDictation: (discardInterim?: boolean) => void;
 }
 
-export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation, startDictation, stopDictation }: Props) {
+export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation, prepareDictation, startDictation, stopDictation }: Props) {
   const copy = liveCopy[locale as keyof typeof liveCopy] ?? liveCopy.en;
   const [available, setAvailable] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -158,8 +159,11 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
     <details data-live-speakers className={styles.clip} onToggle={(event) => { if (!event.currentTarget.open) cancel(); }}>
       <summary>{copy.title}</summary>
       <p>{copy.consent}</p>
-      {allowDictation && !active && <label><input type="checkbox" checked={dictate}
-        onChange={(event) => setDictate(event.currentTarget.checked)} /> {copy.dictation}</label>}
+      {allowDictation && !active && <label><input type="checkbox" checked={dictate} disabled={disabled}
+        onChange={(event) => {
+          if (event.currentTarget.checked) void prepareDictation().then(setDictate);
+          else setDictate(false);
+        }} /> {copy.dictation}</label>}
       <div className={styles.actions}>
         {!active && <button type="button" onClick={start} disabled={disabled || !supported}>{copy.start}</button>}
         {phase === "streaming" && <>
