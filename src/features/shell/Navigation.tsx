@@ -157,7 +157,7 @@ const SECTION_ORDER: Array<{ id: SectionAnchorId; tag: string }> = [
   { id: "explorer", tag: "CSV" },
   { id: "live-review", tag: "SSE" },
   { id: "formula-studio", tag: "f(z)" },
-  { id: "experiments", tag: "#1" },
+  { id: "experiments", tag: "E×B" },
   { id: "infrastructure", tag: "L1–9" },
 ];
 
