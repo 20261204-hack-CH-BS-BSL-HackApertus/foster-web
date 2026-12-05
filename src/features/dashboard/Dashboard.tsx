@@ -18,7 +18,10 @@ import styles from "./Dashboard.module.css";
 type Locale = keyof typeof dashboardCopy;
 type Filter = Experiment["kind"] | "all";
 const sectors: Filter[] = ["all", ...new Set(experiments.map((experiment) => experiment.kind))];
-const SupplierHoldoutDetails = lazy(() => import("./SupplierHoldoutDetails"));
+const experimentDetails = new Map([
+  ["supplier-extraction-holdout", lazy(() => import("./SupplierHoldoutDetails"))],
+  ["native-70b-decisions", lazy(() => import("./Native70bDetails"))],
+]);
 
 function Dataset({ locale }: { locale: Locale }) {
   const t = dashboardCopy[locale];
@@ -91,15 +94,27 @@ function Pipeline({ locale }: { locale: Locale }) {
   );
 }
 
+function ExperimentRow({ item, locale }: { item: Experiment; locale: Locale }) {
+  const t = dashboardCopy[locale];
+  const [open, setOpen] = useState(false);
+  const Detail = experimentDetails.get(item.id);
+  const resultLabel = typeof item.result === "string" ? item.result : item.result[locale];
+  return (
+    <li data-experiment={item.id}>
+      <details onToggle={Detail ? (event) => setOpen(event.currentTarget.open) : undefined}>
+        <summary title={t.seeDetails}><span>{item.title[locale]}</span><b>{item.kind === "pending" ? t.pending : resultLabel}</b></summary>
+        <p>{item.detail[locale]}</p>
+        {open && Detail && <Suspense fallback={null}><Detail locale={locale} /></Suspense>}
+        {item.source && <a className={styles.source} href={item.source}>{t.source} ↗</a>}
+      </details>
+    </li>
+  );
+}
+
 function Experiments({ locale }: { locale: Locale }) {
   const t = dashboardCopy[locale];
   const [filter, setFilter] = useState<Filter>("all");
-  const [holdoutOpen, setHoldoutOpen] = useState(false);
   const visible = experiments.filter((entry) => filter === "all" || entry.kind === filter);
-  function resultLabel(item: Experiment) {
-    if (item.kind === "pending") return t.pending;
-    return typeof item.result === "string" ? item.result : item.result[locale];
-  }
   return (
     <section className={styles.block} id="experiments" aria-labelledby="experiments-title">
       <div className={styles.sectionHead}><div><p className={styles.eyebrow}>{t.compare}</p><h2 id="experiments-title">{t.experiments}</h2></div></div>
@@ -108,14 +123,7 @@ function Experiments({ locale }: { locale: Locale }) {
       ))}</div>
       <p className={styles.count} aria-live="polite">{t.filtered} · {visible.length} / {experiments.length}</p>
       <ul className={styles.experiments}>{visible.map((item) => (
-        <li key={item.id} data-experiment={item.id}>
-          <details onToggle={item.id === "supplier-extraction-holdout" ? (event) => setHoldoutOpen(event.currentTarget.open) : undefined}>
-            <summary title={t.seeDetails}><span>{item.title[locale]}</span><b>{resultLabel(item)}</b></summary>
-            <p>{item.detail[locale]}</p>
-            {item.id === "supplier-extraction-holdout" && holdoutOpen && <Suspense fallback={null}><SupplierHoldoutDetails locale={locale} /></Suspense>}
-            {item.source && <a className={styles.source} href={item.source}>{t.source} ↗</a>}
-          </details>
-        </li>
+        <ExperimentRow key={item.id} item={item} locale={locale} />
       ))}</ul>
       <aside className={styles.scoring}><h3>{t.scoreTitle}</h3><p>{t.scoreDescription} {t.noScore}</p></aside>
       <KaggleLeaderboard locale={locale} receipt={kaggleScore} />

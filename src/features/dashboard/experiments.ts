@@ -237,4 +237,25 @@ export const experiments: Experiment[] = [
     result: { en: "Inconclusive", es: "No concluyente", de: "Nicht schlüssig", fr: "Non concluant", it: "Inconcludente" },
     source: "/evidence/supplier-holdout/assessment.json",
   },
+  {
+    id: "native-70b-decisions",
+    kind: "document",
+    title: {
+      en: "Payment decisions · Apertus 8B and 70B", es: "Decisiones de pago · Apertus 8B y 70B",
+      de: "Zahlungsentscheide · Apertus 8B und 70B", fr: "Décisions de paiement · Apertus 8B et 70B",
+      it: "Decisioni di pagamento · Apertus 8B e 70B",
+    },
+    detail: {
+      en: "Both runs used the same eight labeled development PDFs and the same corrected fields. Switching the model checkpoint and prompt together recovered all four payable invoices but introduced three false approvals. The official scorer describes this replay only. It produced no new Kaggle score and triggered no payments.",
+      es: "Ambas pruebas reutilizaron los mismos ocho PDF de desarrollo etiquetados y los mismos campos corregidos. Al cambiar a la vez los pesos del modelo y las instrucciones, se aprobaron las cuatro facturas que debían pagarse, pero también se aprobaron tres por error. El evaluador oficial solo describe esta repetición. No se obtuvo una nueva puntuación en Kaggle ni se efectuaron pagos.",
+      de: "Beide Läufe verwendeten dieselben acht bereits ausgewerteten, annotierten Entwicklungsrechnungen und dieselben korrigierten Felder. Mit den neuen Modellgewichten und dem zugleich geänderten Prompt wurden alle vier fälligen Zahlungen korrekt und drei weitere fälschlich freigegeben. Die offizielle Bewertungssoftware beschreibt nur diese Wiederholung. Es gab weder eine neue Kaggle-Wertung noch tatsächliche Zahlungen.",
+      fr: "Les deux essais ont repris les huit mêmes PDF de développement annotés et les mêmes champs corrigés. Changer à la fois les poids du modèle et la consigne a permis d’autoriser les quatre paiements dus, mais a aussi entraîné trois autorisations erronées. Le score officiel décrit uniquement cette répétition. Aucun nouveau score Kaggle ni aucun paiement réel n’en a résulté.",
+      it: "Le due prove hanno riutilizzato gli stessi otto PDF di sviluppo annotati e gli stessi campi corretti. Cambiando insieme i pesi del modello e le istruzioni, sono stati approvati tutti e quattro i pagamenti dovuti, ma anche tre pagamenti per errore. Il valutatore ufficiale descrive solo questa ripetizione. Non è stato ottenuto un nuovo punteggio Kaggle né è stato eseguito alcun pagamento.",
+    },
+    result: {
+      en: "0.33125 → 0.4140625", es: "0,33125 → 0,4140625", de: "0,33125 → 0,4140625",
+      fr: "0,33125 → 0,4140625", it: "0,33125 → 0,4140625",
+    },
+    source: "/evidence/native-70b/assessment.json",
+  },
 ];

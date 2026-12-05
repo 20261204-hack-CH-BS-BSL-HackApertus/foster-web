@@ -1,0 +1,54 @@
+{
+  "scope": "exploratory-native-decision-replay",
+  "description": "Replayed decisions on eight previously evaluated labeled organizer training PDFs. Both methods used the same corrected field extractions and issue-date ledger facts. The decision prompt and model checkpoint both changed.",
+  "invoice_count": 8,
+  "supplier_count": 8,
+  "expected": {
+    "pay": 4,
+    "hold": 4
+  },
+  "methods": {
+    "corrected_8b": {
+      "weighted_extraction": 0.6625,
+      "balanced_decision_accuracy": 0.5,
+      "product": 0.33125,
+      "correct": {
+        "pay": 0,
+        "hold": 4
+      },
+      "false_approvals": 0,
+      "false_holds": 4
+    },
+    "native_70b": {
+      "weighted_extraction": 0.6625,
+      "balanced_decision_accuracy": 0.625,
+      "product": 0.4140625,
+      "correct": {
+        "pay": 4,
+        "hold": 1
+      },
+      "false_approvals": 3,
+      "false_holds": 0
+    }
+  },
+  "ledger_veto": {
+    "decisions_changed": 0,
+    "false_approvals_prevented": 0,
+    "correct_approvals_withheld": 0,
+    "product": 0.4140625
+  },
+  "new_kaggle_score": false,
+  "changed_live_payment_policy": false,
+  "provenance": {
+    "repository": "20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph",
+    "commit": "f26de2f7b4a988def96516132acf6cb8a539301b7edb7b401bb22dbf0213a6a0",
+    "path": "deepsearch/benchmark/size70-decisions/proof.json",
+    "sha256": "edade1131cb5cf70c930eb9a795e5a78109c98cfea7abec14b42d1a020b385ae",
+    "scorer": "HackApertus/basel-artificialy@78fedf6778571e2060b3d35bcb26f5ce3eb8d0e4",
+    "scoring_completed_utc": "2026-12-05T08:47:02+00:00",
+    "official_score_sha256": "51d6184ded2ae781a166384395c48bf90e0ae81e69d68df4b841e6acbfbf7b5a",
+    "verified_score_sha256": "85468ee7a319abed3bff57bf2b201abaaef56f3945c7c29244d058b97db5c06c",
+    "native_70b_checkpoint": "swiss-ai/Apertus-v1.5-70B",
+    "native_70b_revision": "b212ebf8758bcd8200cc26b83a3f14759a94aa56"
+  }
+}
