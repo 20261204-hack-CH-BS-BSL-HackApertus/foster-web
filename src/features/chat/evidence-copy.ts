@@ -203,7 +203,7 @@ const tieNotes = {en:"Kaggle reports a tied rank.", es:"Kaggle indica un puesto 
 export function publicScoreCard(locale: Locale, result: PublicScore, controls?: OfficialPdfScore): Evidence {
   const [title, comparison, team, score, rank, utc, missing, note, scope] = publicScoreCopy[locale];
   const position = result.rank == null ? missing : result.ranked_teams == null ? String(result.rank) : `${result.rank} / ${result.ranked_teams}`;
-  const rows = [
+  const rows: Evidence["rows"] = [
     { label: team, value: result.team }, { label: score, value: result.public_score },
     { label: rank, value: position },
     { label: utc, value: result.observed_utc },
