@@ -229,6 +229,7 @@ export default function VoiceControls({ locale, answer, onTranscript, onInterim 
       <ClipDiarization locale={locale} micBusy={liveRecording || busy || recording || speaking} onMicBusy={setClipRecording} />
       <LiveSpeakers key={locale} locale={locale} disabled={clipRecording || busy || recording || speaking}
         onBusy={setLiveRecording} allowDictation={canRequestDictation} prepareDictation={prepareDictation}
+        onTranscript={onTranscript} onInterim={onInterim}
         startDictation={() => {
           const source = localRecognizer();
           if (!source || recorder.current) return;

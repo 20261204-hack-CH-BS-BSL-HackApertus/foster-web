@@ -1,9 +1,11 @@
+import type { Locale } from "./protocol";
+
 interface SpeakerSocket {
   send(pcm: ArrayBuffer, final: boolean, sequence: number): Promise<unknown>;
   close(): void;
 }
 
-export function openSpeakerSocket(signal: AbortSignal, failure: (status: number) => Error): Promise<SpeakerSocket | null> {
+export function openSpeakerSocket(signal: AbortSignal, failure: (status: number) => Error, language?: Locale): Promise<SpeakerSocket | null> {
   signal.throwIfAborted();
   if (typeof WebSocket === "undefined") return Promise.resolve(null);
   const url = new URL("/api/diarize/live/socket", window.location.origin);
@@ -71,7 +73,7 @@ export function openSpeakerSocket(signal: AbortSignal, failure: (status: number)
           // From this send onwards even a missing reply may have opened a model session.
           stage = "starting";
           startDeadline();
-          socket.send(JSON.stringify({ type: "start" }));
+          socket.send(JSON.stringify({ type: "start", language }));
           return;
         }
         if (stage === "starting" && packet.type === "opened" && "next_seq" in packet && packet.next_seq === 0) {

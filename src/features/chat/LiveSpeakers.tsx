@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { openLiveCapture } from "./live-capture";
 import { liveCopy } from "./live-speaker-copy";
 import { appendConfirmedFrames, type SpeakerTimeline } from "./live-timeline";
-import { hasLiveSpeakers, openSpeakerStream, SpeakerStreamError } from "./live-transport";
+import { getLiveCapabilities, openSpeakerStream, SpeakerStreamError } from "./live-transport";
+import { privateTranscriptCopy } from "./private-transcript-copy";
+import type { Locale } from "./protocol";
 import styles from "./ClipDiarization.module.css";
 
 type Phase = "idle" | "connecting" | "streaming" | "finishing" | "done";
 type Failure = "busy" | "failed" | "denied" | "backpressure" | "unsupported";
+type WordsMode = "none" | "device" | "private";
+type WordsStage = "interim" | "final" | "empty" | "error";
 const empty = (): SpeakerTimeline => ({ confirmed: 0, turns: [] });
 
 function describeFailure(error: unknown): Failure {
@@ -27,22 +31,36 @@ interface Props {
   prepareDictation: () => Promise<boolean>;
   startDictation: () => void;
   stopDictation: (discardInterim?: boolean) => void;
+  onTranscript: (text: string) => void;
+  onInterim?: (text: string) => void;
 }
 
-export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation, prepareDictation, startDictation, stopDictation }: Props) {
+export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation, prepareDictation, startDictation,
+  stopDictation, onTranscript, onInterim }: Props) {
   const copy = liveCopy[locale as keyof typeof liveCopy] ?? liveCopy.en;
-  const [available, setAvailable] = useState(false);
+  const language = Object.hasOwn(privateTranscriptCopy, locale) ? locale as Locale : undefined;
+  const wordsCopy = language && privateTranscriptCopy[language];
+  const consentId = useId();
+  const [capabilities, setCapabilities] = useState({ available: false, transcription: false });
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<Failure>();
-  const [dictate, setDictate] = useState(false);
+  const [mode, setMode] = useState<WordsMode>("none");
+  const [wordsStage, setWordsStage] = useState<WordsStage>();
   const [muted, setMuted] = useState(false);
   const [sent, setSent] = useState(0);
   const [timeline, setTimeline] = useState<SpeakerTimeline>(empty);
   const controller = useRef<AbortController | null>(null);
   const capture = useRef<Awaited<ReturnType<typeof openLiveCapture>> | null>(null);
   const stopWords = useRef<Props["stopDictation"] | null>(null);
-  const busyChanged = useRef(onBusy);
-  useEffect(() => { busyChanged.current = onBusy; }, [onBusy]);
+  const choice = useRef(0);
+  const privatePreview = useRef(false);
+  const callbacks = useRef({ onBusy, onInterim, onTranscript });
+  useEffect(() => { callbacks.current = { onBusy, onInterim, onTranscript }; }, [onBusy, onInterim, onTranscript]);
+  function clearPreview() {
+    if (!privatePreview.current) return;
+    privatePreview.current = false;
+    callbacks.current.onInterim?.("");
+  }
   useEffect(() => {
     const probe = new AbortController();
     let requesting = false;
@@ -50,12 +68,13 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
     async function check(allowColdStartRetry = false) {
       if (requesting || probe.signal.aborted || controller.current) return;
       requesting = true;
-      const ok = await hasLiveSpeakers(probe.signal);
+      const result = await getLiveCapabilities(probe.signal);
       requesting = false;
       if (probe.signal.aborted || controller.current) return;
-      setAvailable(ok);
-      if (ok) clearTimeout(retry);
-      if (!ok && allowColdStartRetry) retry = window.setTimeout(() => { void check(); }, 10_000);
+      setCapabilities(result);
+      if (!result.transcription) setMode(current => current === "private" ? "none" : current);
+      if (result.available && result.transcription) clearTimeout(retry);
+      else if (allowColdStartRetry) retry = window.setTimeout(() => { void check(); }, 10_000);
     }
     function refresh() { if (!controller.current) void check(); }
     void check(true);
@@ -70,7 +89,9 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
       controller.current = null;
       stopWords.current?.(true);
       stopWords.current = null;
-      busyChanged.current(false);
+      choice.current++;
+      clearPreview();
+      callbacks.current.onBusy(false);
     };
   }, []);
 
@@ -85,6 +106,10 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
     stopWords.current?.(true);
     stopWords.current = null;
     onBusy(false);
+    choice.current++;
+    clearPreview();
+    setMode(current => current === "private" ? "none" : current);
+    setWordsStage(undefined);
     setMuted(false);
     setPhase("idle"); setError(undefined); setSent(0); setTimeline(empty());
   }
@@ -97,7 +122,7 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
     if (next) {
       stopWords.current?.(true);
       stopWords.current = null;
-    } else if (dictate && allowDictation) {
+    } else if (mode === "device" && allowDictation) {
       stopWords.current = stopDictation;
       startDictation();
     }
@@ -108,17 +133,37 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
     const attempt = new AbortController();
     const { signal } = attempt;
     controller.current = attempt;
+    choice.current++;
+    const selectedLanguage = mode === "private" && capabilities.transcription ? language : undefined;
     let clock = 0;
     let current = empty();
+    let wordsComplete = false;
     let stream: Awaited<ReturnType<typeof openSpeakerStream>> | undefined;
     function publish(packet: Parameters<typeof appendConfirmedFrames>[1]) {
       signal.throwIfAborted();
       current = appendConfirmedFrames(current, packet);
       setTimeline(current);
+      if (!selectedLanguage || wordsComplete) return;
+      const words = packet.transcript;
+      if (words?.status === "interim" && !packet.final) {
+        privatePreview.current = true;
+        callbacks.current.onInterim?.(words.text);
+        setWordsStage("interim");
+      } else if (words?.status === "error" || packet.final) {
+        wordsComplete = true;
+        clearPreview();
+        if (words?.status === "final" && packet.final) {
+          const text = words.text.trim();
+          if (text) callbacks.current.onTranscript(text);
+          setWordsStage(text ? "final" : "empty");
+        } else {
+          setWordsStage("error");
+        }
+      }
     }
-    setPhase("connecting"); setMuted(false); setSent(0); setTimeline(current); setError(undefined); onBusy(true);
+    setPhase("connecting"); setMuted(false); setSent(0); setTimeline(current); setError(undefined); setWordsStage(undefined); onBusy(true);
     try {
-      const opening = openSpeakerStream(signal).then((session) => { stream = session; return session; });
+      const opening = openSpeakerStream(signal, selectedLanguage).then((session) => { stream = session; return session; });
       const microphone = openLiveCapture(signal, async (pcm) => {
         clock += pcm.byteLength / 32;
         setSent(clock);
@@ -129,7 +174,7 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
       const [device, remote] = await Promise.all([microphone, opening]);
       signal.throwIfAborted();
       capture.current = device;
-      if (dictate && allowDictation) { stopWords.current = stopDictation; startDictation(); }
+      if (mode === "device" && allowDictation) { stopWords.current = stopDictation; startDictation(); }
       setPhase("streaming");
       await device.finished;
       signal.throwIfAborted();
@@ -138,7 +183,10 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
       publish(await remote.send(new ArrayBuffer(0), true));
       setPhase("done");
     } catch (problem) {
-      if (!signal.aborted) { setError(describeFailure(problem)); setPhase("idle"); }
+      if (!signal.aborted) {
+        setError(describeFailure(problem)); setPhase("idle");
+        if (selectedLanguage && !wordsComplete) setWordsStage("error");
+      }
     } finally {
       attempt.abort();
       stream?.close();
@@ -147,23 +195,36 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
         capture.current = null;
         stopWords.current?.(true);
         stopWords.current = null;
+        clearPreview();
+        if (selectedLanguage) setMode("none");
         onBusy(false);
       }
     }
   }
 
-  if (!available && !active && phase !== "done") return null;
+  if (!capabilities.available && !active && phase !== "done") return null;
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const seconds = (ms: number) => `${format.format(ms / 1000)} s`;
   return (
     <details data-live-speakers className={styles.clip} onToggle={(event) => { if (!event.currentTarget.open) cancel(); }}>
       <summary>{copy.title}</summary>
       <p>{copy.consent}</p>
-      {allowDictation && !active && <label><input type="checkbox" checked={dictate} disabled={disabled}
+      {allowDictation && !active && <label><input type="checkbox" checked={mode === "device"} disabled={disabled}
         onChange={(event) => {
-          if (event.currentTarget.checked) void prepareDictation().then(setDictate);
-          else setDictate(false);
+          const selected = ++choice.current;
+          setMode("none");
+          if (event.currentTarget.checked) void prepareDictation().then(ready => {
+            if (ready && selected === choice.current) setMode("device");
+          });
         }} /> {copy.dictation}</label>}
+      {capabilities.available && capabilities.transcription && wordsCopy && !active &&
+        <div><label><input type="checkbox" data-private-transcription checked={mode === "private"} disabled={disabled}
+          aria-describedby={mode === "private" ? consentId : undefined}
+          onChange={(event) => {
+            choice.current++;
+            setMode(event.currentTarget.checked ? "private" : "none");
+          }} /> {wordsCopy.optIn}</label></div>}
+      {mode === "private" && wordsCopy && <p id={consentId}>{wordsCopy.consent}</p>}
       <div className={styles.actions}>
         {!active && <button type="button" onClick={start} disabled={disabled || !supported}>{copy.start}</button>}
         {phase === "streaming" && <>
@@ -175,6 +236,10 @@ export default function LiveSpeakers({ locale, disabled, onBusy, allowDictation,
       </div>
       <p role="status">{error ? copy[error] : !supported ? copy.unsupported : phase === "idle" ? "" :
         phase === "streaming" && muted ? copy.muted : copy[phase]}</p>
+      {wordsStage && wordsCopy && <p role="status" data-private-transcript data-stage={wordsStage === "empty" ? "final" : wordsStage}>
+        {wordsStage === "error" ? wordsCopy.interrupted : wordsStage === "empty" ? wordsCopy.empty :
+          wordsStage === "interim" ? wordsCopy.status.live : wordsCopy.status.final}
+      </p>}
       {(timeline.confirmed > 0 || sent > 0) && <p data-confirmed-ms={timeline.confirmed} data-received-ms={Math.round(sent)}>
         {copy.confirmed} · {seconds(timeline.confirmed)}
         {active && sent > timeline.confirmed && <> · {copy.pending} · {seconds(sent - timeline.confirmed)}</>}

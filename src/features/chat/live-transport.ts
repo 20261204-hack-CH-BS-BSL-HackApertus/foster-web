@@ -1,10 +1,15 @@
 import { openSpeakerSocket } from "./live-socket";
+import type { Locale } from "./protocol";
 
 const endpoint = "/api/diarize/live";
 const bytesPerSecond = 32_000;
 const frameMs = 10;
 const requestTimeout = 30_000;
 const common: RequestInit = { mode: "same-origin", credentials: "same-origin", cache: "no-store", redirect: "error" };
+const transcriptionLanguages: ReadonlySet<Locale> = new Set(["en", "es", "de", "fr", "it"]);
+
+export type LiveTranscript = { status: "interim" | "final"; text: string } | { status: "error" };
+export interface LiveCapabilities { available: boolean; transcription: boolean }
 
 export interface SpeakerFrames {
   start_ms: number;
@@ -12,6 +17,7 @@ export interface SpeakerFrames {
   activity: number[][];
   final: boolean;
   next_seq: number;
+  transcript?: LiveTranscript;
 }
 
 export class SpeakerStreamError extends Error {
@@ -57,12 +63,18 @@ async function json(init: RequestInit, maxBytes: number): Promise<unknown> {
   }
 }
 
-export async function hasLiveSpeakers(signal: AbortSignal): Promise<boolean> {
-  if (!secureBrowser() || signal.aborted) return false;
+export async function getLiveCapabilities(signal: AbortSignal): Promise<LiveCapabilities> {
+  const unavailable = { available: false, transcription: false };
+  if (!secureBrowser() || signal.aborted) return unavailable;
   try {
     const body = await json({ signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]) }, 1024);
-    return object(body) && body.available === true;
-  } catch { return false; }
+    if (!object(body) || body.available !== true) return unavailable;
+    return { available: true, transcription: body.transcription === true };
+  } catch { return unavailable; }
+}
+
+export async function hasLiveSpeakers(signal: AbortSignal): Promise<boolean> {
+  return (await getLiveCapabilities(signal)).available;
 }
 
 function release(handle: string): void {
@@ -73,7 +85,16 @@ function release(handle: string): void {
   }).then((response) => response.body?.cancel()).catch(() => undefined);
 }
 
-function checkedFrames(body: unknown, sequence: number, confirmedMs: number, submittedBytes: number, final: boolean): SpeakerFrames {
+function checkedTranscript(value: unknown, final: boolean): LiveTranscript | undefined {
+  if (value === undefined && !final) return undefined;
+  const expected = final ? "final" : "interim";
+  if (object(value) && value.status === expected && typeof value.text === "string" && value.text.length <= 1800) {
+    return { status: expected, text: value.text };
+  }
+  return { status: "error" };
+}
+
+function checkedFrames(body: unknown, sequence: number, confirmedMs: number, submittedBytes: number, final: boolean, transcribing: boolean): SpeakerFrames {
   if (!object(body) || body.start_ms !== confirmedMs || body.frame_ms !== frameMs || body.final !== final
     || body.next_seq !== sequence + 1 || !Array.isArray(body.activity)) {
     throw new SpeakerStreamError(0, "invalid_speaker_response");
@@ -85,7 +106,12 @@ function checkedFrames(body: unknown, sequence: number, confirmedMs: number, sub
     (row: unknown): row is number[] => Array.isArray(row) && row.length === 8 &&
       row.every((p: unknown) => typeof p === "number" && Number.isFinite(p) && p >= 0 && p <= 1),
   )) throw new SpeakerStreamError(0, "invalid_speaker_response");
-  return { start_ms: confirmedMs, frame_ms: frameMs, activity, final, next_seq: sequence + 1 };
+  const frames: SpeakerFrames = { start_ms: confirmedMs, frame_ms: frameMs, activity, final, next_seq: sequence + 1 };
+  if (transcribing) {
+    const transcript = checkedTranscript(body.transcript, final);
+    if (transcript) frames.transcript = transcript;
+  }
+  return frames;
 }
 
 interface SpeakerStream {
@@ -93,20 +119,22 @@ interface SpeakerStream {
   close(): void;
 }
 
-export async function openSpeakerStream(signal: AbortSignal): Promise<SpeakerStream> {
+export async function openSpeakerStream(signal: AbortSignal, language?: Locale): Promise<SpeakerStream> {
   signal.throwIfAborted();
   if (!secureBrowser()) throw new SpeakerStreamError(0, "secure_context_required");
+  if (language !== undefined && !transcriptionLanguages.has(language)) throw new SpeakerStreamError(400, "invalid_transcription_language");
 
-  const socket = await openSpeakerSocket(signal, (status) => new SpeakerStreamError(status));
+  const socket = await openSpeakerSocket(signal, (status) => new SpeakerStreamError(status), language);
   signal.throwIfAborted();
   if (socket) {
-    return session(signal, (pcm, final, sequence) => socket.send(pcm, final, sequence), () => socket.close());
+    return session(signal, language !== undefined, (pcm, final, sequence) => socket.send(pcm, final, sequence), () => socket.close());
   }
 
   // An abort can race an accepted start. Read its bounded response and release
   // the resulting handle even when the caller has already left the page.
   const opening = json({
-    method: "POST", headers: { "X-Foster-Action": "start" }, signal: AbortSignal.timeout(requestTimeout),
+    method: "POST", headers: { "X-Foster-Action": "start", ...(language && { "X-Foster-Transcription-Language": language }) },
+    signal: AbortSignal.timeout(requestTimeout),
   }, 2048).then((body) => {
     if (!object(body) || typeof body.handle !== "string" || !/^[a-f0-9]{32}$/.test(body.handle) || body.next_seq !== 0) {
       throw new SpeakerStreamError(0, "invalid_speaker_response");
@@ -129,7 +157,7 @@ export async function openSpeakerStream(signal: AbortSignal): Promise<SpeakerStr
     throw new SpeakerStreamError(0);
   } finally { signal.removeEventListener("abort", abortOpen); }
 
-  return session(signal, (pcm, final, sequence, lifetime) => json({
+  return session(signal, language !== undefined, (pcm, final, sequence, lifetime) => json({
     method: "POST", signal: AbortSignal.any([lifetime, AbortSignal.timeout(requestTimeout)]),
     headers: {
       "X-Foster-Action": final ? "final" : "chunk", "X-Foster-Handle": handle,
@@ -140,6 +168,7 @@ export async function openSpeakerStream(signal: AbortSignal): Promise<SpeakerStr
 
 function session(
   signal: AbortSignal,
+  transcribing: boolean,
   exchange: (pcm: ArrayBuffer, final: boolean, sequence: number, lifetime: AbortSignal) => Promise<unknown>,
   dispose: () => void,
 ): SpeakerStream {
@@ -169,7 +198,7 @@ function session(
     try {
       const body = await exchange(pcm, final, sequence, lifetime.signal);
       lifetime.signal.throwIfAborted();
-      const frames = checkedFrames(body, sequence, confirmedMs, submittedBytes + length, final);
+      const frames = checkedFrames(body, sequence, confirmedMs, submittedBytes + length, final, transcribing);
       sequence = frames.next_seq;
       submittedBytes += length;
       confirmedMs += frames.activity.length * frameMs;
