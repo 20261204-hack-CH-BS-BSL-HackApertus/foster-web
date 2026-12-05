@@ -66,15 +66,15 @@ export const englishDeck: DeckCopy = {
       note: "H200 holds caught rose from 2/8 to 3/8. A separate NF4 adapter trained on organizer data on a T4 fell from 18/32 to 17/32 on held-out organizer records and from 9/16 to 8/16 on the same synthetic cases.",
     },
     {
-      short: "PDF replay",
-      title: "Two real PDF runs showed where review matters",
-      body: "Two team-authored, image-only PDFs passed through OCR, live Apertus inference and SQLite. The payable invoice exposed a missed supplier ID.",
+      short: "Organizer PDFs",
+      title: "Foster held all eight invoices",
+      body: "We ran the PDFs through OCR, Apertus 8B and SQLite. The organizer’s scorer evaluated the printed fields and payment decisions on eight labeled training invoices.",
       items: [
-        { value: "15/15", label: "Exact fields on the invoice correctly held" },
-        { value: "13/15", label: "Exact fields on the payable invoice held in error" },
-        { value: "1/2", label: "Correct payment decisions" },
+        { value: "61.44%", label: "Weighted field extraction" },
+        { value: "50.00%", label: "Balanced decision accuracy" },
+        { value: "0.3072", label: "Product on these eight controls" },
       ],
-      note: "Warm PDF-to-CSV time was 17.445 seconds and 21.575 seconds, respectively. Exact field counts include expected empty values.",
+      note: "Foster released 0/4 payable invoices and correctly held 4/4. This score covers the labeled controls. Kaggle evaluates a separate hidden test set.",
     },
     {
       short: "Pilot",
