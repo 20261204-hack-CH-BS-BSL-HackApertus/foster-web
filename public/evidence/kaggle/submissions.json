@@ -2,22 +2,30 @@
   "scope": "kaggle-team-submissions",
   "team": "Foster",
   "public_leaderboard": {
-    "score": "0.32604",
+    "score": "0.35982",
     "rank": 8,
     "ranked_teams": 8,
     "tied": false,
-    "observed_utc": "2026-12-05T12:51:14Z",
-    "provenance_sha256": "922b5b08805113dae5a2d1982e3dbf77c44c9fbde2d184bec5681ff15c23251a"
+    "observed_utc": "2026-12-05T13:19:43Z",
+    "provenance_sha256": "f857addd4309f121df78fbb910e7ec0b40f480f38a0f9e9267a38ab5b3be88ff"
   },
   "private_leaderboard": null,
   "submissions": [
     {
       "ref": 59378143,
       "method": "original8",
-      "submitted_utc": "2026-12-05T06:22Z",
+      "submitted_utc": "2026-12-05T06:22:49.857000Z",
       "public_score": "0.32604",
       "private_score": null,
-      "provenance_sha256": "2edf8b626bdb6a96568a6ff26ae423bc302473e51cdee6020da0890fec0b29fa"
+      "provenance_sha256": "f857addd4309f121df78fbb910e7ec0b40f480f38a0f9e9267a38ab5b3be88ff"
+    },
+    {
+      "ref": 59392546,
+      "method": "focused8",
+      "submitted_utc": "2026-12-05T13:18:55.073000Z",
+      "public_score": "0.35982",
+      "private_score": null,
+      "provenance_sha256": "f857addd4309f121df78fbb910e7ec0b40f480f38a0f9e9267a38ab5b3be88ff"
     }
   ]
 }
