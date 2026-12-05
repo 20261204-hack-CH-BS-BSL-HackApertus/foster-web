@@ -1,0 +1,10 @@
+.comparison { width: min(100%, 62rem); margin: 1rem 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.comparison caption { text-align: start; font-weight: 650; padding-bottom: .55rem; }
+.comparison th, .comparison td { text-align: end; padding: .45rem .6rem; border-bottom: 1px solid var(--soft-border); }
+.comparison th:first-child { text-align: start; padding-inline-start: 0; }
+.comparison thead th { font-size: .85rem; color: var(--muted); }
+.comparison tbody th { font-weight: 500; }
+@media (max-width: 32rem) {
+  .comparison { font-size: .88rem; }
+  .comparison th, .comparison td { padding-inline: .25rem; }
+}

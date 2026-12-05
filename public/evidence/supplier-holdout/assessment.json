@@ -1,0 +1,72 @@
+{
+  "scope": "prospective-supplier-extraction",
+  "description": "One previously unused, labeled organizer training invoice per supplier. Both methods used the same 24 invoices. The challenger reread the printed supplier tax ID and payment IBAN before a fresh native payment decision.",
+  "invoice_count": 24,
+  "supplier_count": 24,
+  "expected": {
+    "pay": 3,
+    "hold": 21
+  },
+  "methods": {
+    "baseline": {
+      "weighted_extraction": 0.7060897435897436,
+      "balanced_decision_accuracy": 0.5,
+      "product": 0.3530448717948718,
+      "predicted": {
+        "pay": 0,
+        "hold": 24
+      },
+      "correct": {
+        "pay": 0,
+        "hold": 21
+      }
+    },
+    "challenger": {
+      "weighted_extraction": 0.7493589743589744,
+      "balanced_decision_accuracy": 0.5,
+      "product": 0.3746794871794872,
+      "predicted": {
+        "pay": 0,
+        "hold": 24
+      },
+      "correct": {
+        "pay": 0,
+        "hold": 21
+      }
+    }
+  },
+  "gain": {
+    "weighted_extraction": 0.043269230769230727,
+    "product": 0.021634615384615363
+  },
+  "target_fields": {
+    "issuer_uid": {
+      "baseline_correct_printed": 0,
+      "baseline_wrong_printed": 0,
+      "challenger_correct_printed": 6,
+      "challenger_wrong_printed": 1
+    },
+    "payment_iban": {
+      "baseline_correct_printed": 13,
+      "baseline_wrong_printed": 1,
+      "challenger_correct_printed": 18,
+      "challenger_wrong_printed": 1
+    }
+  },
+  "assessment": {
+    "outcome": "inconclusive",
+    "minimum_product_gain": 0.025,
+    "minimum_per_class": 5,
+    "bootstrap_replicates": 0,
+    "submitted_to_kaggle": false
+  },
+  "provenance": {
+    "repository": "20261204-hack-CH-BS-BSL-HackApertus/project-knowledge-graph",
+    "commit": "076d620dda8e62ac8b227d3d9d4cc0d2e7bdab2b9ccc836796a513baa3a8b2c5",
+    "path": "deepsearch/benchmark/official-controls-holdouts-proof.json",
+    "sha256": "7d8d3e7c996a19a404da426cf64d76c4d65b21f9c3612a73d70cea13bd31c5b8",
+    "scorer_commit": "78fedf6778571e2060b3d35bcb26f5ce3eb8d0e4",
+    "confirmation_sha256": "c656401d5edfccd842fcdcafdfae7bb09488870f36a257d7d511f30b9070559a",
+    "metrics_sha256": "efdbcef0781fe57fb63fdd579a0d8cbe212150238c26d0a1449878f482bd7c9a"
+  }
+}

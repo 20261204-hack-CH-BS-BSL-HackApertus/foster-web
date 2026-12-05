@@ -10,7 +10,7 @@ export interface Experiment {
   kind: "document" | "text" | "pending";
   title: Translation;
   detail: Translation;
-  result: string;
+  result: string | Translation;
   source?: string;
 }
 
@@ -218,5 +218,23 @@ export const experiments: Experiment[] = [
     },
     result: organizerPdfScore.metrics.product.toFixed(4),
     source: "/evidence/organizer-pdf/score.json",
+  },
+  {
+    id: "supplier-extraction-holdout",
+    kind: "document",
+    title: {
+      en: "24 new suppliers · Printed UID and IBAN", es: "24 proveedores nuevos · UID e IBAN impresos",
+      de: "24 neue Lieferanten · Gedruckte UID und IBAN", fr: "24 nouveaux fournisseurs · IDE et IBAN imprimés",
+      it: "24 nuovi fornitori · IDI e IBAN stampati",
+    },
+    detail: {
+      en: "Each method processed one labeled PDF per previously unused supplier. Both held all 24 payments, including all 3 payable invoices and all 21 that required a hold. The product score gained 0.02163, below the preregistered 0.025 target. With only three payable cases, the study could not run its planned bootstrap analysis, which required five per class. The team made no Kaggle submission for this experiment.",
+      es: "Cada método procesó un PDF etiquetado de cada proveedor reservado para esta prueba. Ambos retuvieron los 24 pagos, tanto los 3 que debían pagarse como los 21 que debían retenerse. La puntuación combinada mejoró 0,02163 y quedó por debajo del objetivo prefijado de 0,025. El análisis por remuestreo exigía cinco casos por clase y solo había tres facturas pagaderas. El equipo no presentó este experimento a Kaggle.",
+      de: "Beide Verfahren verarbeiteten je eine annotierte PDF-Rechnung von jedem bisher ungenutzten Lieferanten. Beide stellten alle 24 Zahlungen zurück, einschliesslich der 3 zahlbaren Rechnungen und der 21 berechtigten Rückstellungen. Der Gesamtwert stieg um 0,02163 und blieb unter dem vorab festgelegten Ziel von 0,025. Bei nur drei zahlbaren Fällen konnte die geplante Bootstrap-Auswertung mit mindestens fünf Fällen je Klasse nicht durchgeführt werden. Das Team reichte diesen Versuch bei Kaggle nicht ein.",
+      fr: "Chaque méthode a traité un PDF annoté par fournisseur jusque-là réservé. Les deux méthodes ont bloqué les 24 paiements, dont 3 étaient dus et 21 devaient être suspendus. Le gain de 0,02163 du score combiné est inférieur au seuil de 0,025 fixé à l’avance. Avec trois factures à payer, le minimum de cinq cas par classe requis pour l’analyse par rééchantillonnage n’était pas atteint. L’équipe n’a soumis aucun résultat de cet essai à Kaggle.",
+      it: "Ciascun metodo ha elaborato un PDF annotato per ciascun fornitore riservato a questa prova. Entrambi hanno bloccato tutti i 24 pagamenti, compresi i 3 dovuti e i 21 da sospendere. Il punteggio complessivo è aumentato di 0,02163, al di sotto della soglia prefissata di 0,025. Con sole tre fatture da pagare non è stato possibile eseguire l’analisi bootstrap, che richiedeva cinque casi per classe. Il team non ha inviato a Kaggle i risultati di questa prova.",
+    },
+    result: { en: "Inconclusive", es: "No concluyente", de: "Nicht schlüssig", fr: "Non concluant", it: "Inconcludente" },
+    source: "/evidence/supplier-holdout/assessment.json",
   },
 ];

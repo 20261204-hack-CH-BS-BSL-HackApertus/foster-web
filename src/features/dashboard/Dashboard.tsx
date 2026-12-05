@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { usePreferences } from "@/features/shell/preferences";
 import LiveReview from "@/features/review/LiveReview";
 import { dashboardCopy } from "./dashboard-copy";
@@ -18,6 +18,7 @@ import styles from "./Dashboard.module.css";
 type Locale = keyof typeof dashboardCopy;
 type Filter = Experiment["kind"] | "all";
 const sectors: Filter[] = ["all", ...new Set(experiments.map((experiment) => experiment.kind))];
+const SupplierHoldoutDetails = lazy(() => import("./SupplierHoldoutDetails"));
 
 function Dataset({ locale }: { locale: Locale }) {
   const t = dashboardCopy[locale];
@@ -93,7 +94,12 @@ function Pipeline({ locale }: { locale: Locale }) {
 function Experiments({ locale }: { locale: Locale }) {
   const t = dashboardCopy[locale];
   const [filter, setFilter] = useState<Filter>("all");
+  const [holdoutOpen, setHoldoutOpen] = useState(false);
   const visible = experiments.filter((entry) => filter === "all" || entry.kind === filter);
+  function resultLabel(item: Experiment) {
+    if (item.kind === "pending") return t.pending;
+    return typeof item.result === "string" ? item.result : item.result[locale];
+  }
   return (
     <section className={styles.block} id="experiments" aria-labelledby="experiments-title">
       <div className={styles.sectionHead}><div><p className={styles.eyebrow}>{t.compare}</p><h2 id="experiments-title">{t.experiments}</h2></div></div>
@@ -102,9 +108,12 @@ function Experiments({ locale }: { locale: Locale }) {
       ))}</div>
       <p className={styles.count} aria-live="polite">{t.filtered} · {visible.length} / {experiments.length}</p>
       <ul className={styles.experiments}>{visible.map((item) => (
-        <li key={item.id}>
-          <details><summary title={t.seeDetails}><span>{item.title[locale]}</span><b>{item.kind === "pending" ? t.pending : item.result}</b></summary>
-            <p>{item.detail[locale]}</p>{item.source && <a className={styles.source} href={item.source}>{t.source} ↗</a>}
+        <li key={item.id} data-experiment={item.id}>
+          <details onToggle={item.id === "supplier-extraction-holdout" ? (event) => setHoldoutOpen(event.currentTarget.open) : undefined}>
+            <summary title={t.seeDetails}><span>{item.title[locale]}</span><b>{resultLabel(item)}</b></summary>
+            <p>{item.detail[locale]}</p>
+            {item.id === "supplier-extraction-holdout" && holdoutOpen && <Suspense fallback={null}><SupplierHoldoutDetails locale={locale} /></Suspense>}
+            {item.source && <a className={styles.source} href={item.source}>{t.source} ↗</a>}
           </details>
         </li>
       ))}</ul>
