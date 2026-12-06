@@ -82,3 +82,7 @@ private/
 *.tfvars.json
 !.tfvars.example
 !*.tfvars.example
+
+# Nested secrets and temporary workspaces
+secrets/
+tmp/
